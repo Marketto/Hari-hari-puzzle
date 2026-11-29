@@ -7,12 +7,9 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
-- [ ] Hari Metro (0.33.0, branch `wip/metro`): metro kawaii su 20 città (10 italiane con Ostia dai dati OSM, 10 europee),
-  sblocco a fragoline, premi della settimana, ponti e gallerie, zoom a due dita; da provare su telefono vero (precisione
-  dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale, fluidità). 63 chiavi nuove `r_metro`,
-  `tu_metro_*`, `mt_*` (tradotte in tutte le lingue, da rivedere con `i18n-translator`)
 
 ## Prossimo
+- [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità
 - [ ] Hari Express su telefono vero (fluidità, comandi di costruzione)
 - [ ] Hari Express fase 2: navi e porti, dirigibili, invecchiamento e guasti, primi avversari, livelli 7–12
 - [ ] Hari Express fase 3: modulo condiviso `src/maps/` (Hari Taxi spostato su di esso), mappe reali Ostia, Desenzano, Ortigia, avversari con tutti i mezzi, livelli 13–18
@@ -43,6 +40,12 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.33.0)
+- [x] Hari Metro: metro kawaii su 20 città (10 italiane con Ostia dai dati OSM, 10 europee),
+  sblocco a fragoline, premi della settimana, ponti e gallerie, zoom a due dita; da provare su telefono vero (precisione
+  dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale, fluidità). 63 chiavi nuove `r_metro`,
+  `tu_metro_*`, `mt_*` (tradotte in tutte le lingue, da rivedere con `i18n-translator`)
 
 ## Fatto (v0.32.5)
 - [x] Hari Taxi: al ritorno in primo piano su Android la città poteva restare vuota (solo prato, Hari "fuori mappa"): blocchi, sprite e minimappa in cache si ridipingono se il sistema ne butta la memoria grafica; Hari riportato sulla strada più vicina se un salvataggio lo mette fuori posto e mai fuori dalla zona giocabile in gioco; test su partenza, ripresa e bordi per ogni mappa
