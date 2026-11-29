@@ -70,6 +70,17 @@
       files: [...f('express.css'), 'src/vendor/three.min.js', ...f('express-map.js', 'express-net.js', 'express-sim.js', 'express-logic.js', 'express-sky.js',
         'express-art.js', 'express-3d.js', 'express-tracks.js', 'express-vehicles.js', 'express-hud.js', 'express-input.js', 'express-ui.js')],
       slots: ['express@free'] },
+    // mini metro kawaii su mappe vere (canvas 2D): logica in metro-geo (città, griglie) + metro-logic (simulazione);
+    // grafica in metro-art e metro-draw, montate da metro-ui.js che va per ultimo. Ogni città è un file dati piccolo
+    // (extra, scaricato solo scegliendola) e un posto di salvataggio proprio (metro@<città>)
+    { id: 'metro', name: 'Hari Metro', since: '0.33.0', rules: 'r_metro',
+      rulesEn: 'Draw metro lines between the stations of real cities in Italy and Europe, Ostia included! Passengers want to reach any station with their own shape: drag from station to station to draw a line, drag a line end to extend it and the middle of a line onto a station to add it. Every Sunday Hari brings a gift: lines, carriages, bridges and tunnels. If a station stays too crowded the game ends: carry as many passengers as you can!',
+      files: f('metro.css', 'metro-geo.js', 'metro-logic.js', 'metro-art.js', 'metro-draw.js', 'metro-ui.js'),
+      extra: f(...['roma', 'ostia', 'milano', 'parigi', 'firenze', 'londra', 'bologna', 'berlino', 'torino', 'madrid', 'napoli', 'barcellona', 'genova',
+        'amsterdam', 'palermo', 'vienna', 'praga', 'lisbona', 'atene', 'venezia'].map((c) => 'metro-city-' + c + '.js')),
+      slots: ['metro@roma', 'metro@ostia', 'metro@milano', 'metro@parigi', 'metro@firenze', 'metro@londra', 'metro@bologna', 'metro@berlino', 'metro@torino',
+        'metro@madrid', 'metro@napoli', 'metro@barcellona', 'metro@genova', 'metro@amsterdam', 'metro@palermo', 'metro@vienna', 'metro@praga', 'metro@lisbona',
+        'metro@atene', 'metro@venezia'] },
     { id: 'memory', name: 'Hari Memory', since: '0.15.0', rules: 'r15',
       rulesEn: 'Turn over two cards at a time and find the pairs: forest animals, nuts, berries, trees and leaves. Remember where each picture hides: fewer moves, more strawberries!',
       files: f('memory.css', 'memory-logic.js', 'memory-art.js', 'memory-ui.js') },

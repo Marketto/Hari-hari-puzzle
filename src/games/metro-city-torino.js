@@ -1,0 +1,7 @@
+/* Hari Metro — città "Torino" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["torino"] = {"W":40,"H":30,"c":[18,14],"water":[{"k":"river","w":0.8,"p":[24.5,30,23.5,26,23.2,22,22.2,19,21,16.8,21.2,14.5,22.4,12.6,22,10.5,21.6,8.8,23,6,24.6,3,25.6,0]},{"k":"river","w":0.45,"p":[0,8.5,5,9.2,10,8.4,14,9.4,17.5,9,21.6,9]},{"k":"river","w":0.4,"p":[0,27,10,27.5,18,28.8,23.4,27.6]},{"k":"river","w":0.45,"p":[8,0,16,2.5,21,3,24.4,3.4]}],"hills":[{"k":"hill","p":[25.6,0,40,0,40,30,26.6,30,26,22,25.4,14,26.4,6]},{"k":"park","p":[19.8,18.4,21.8,17.6,22.4,20.6,20.6,21]}],"foot":[1,1,24,1,26.5,6,25.6,14,26,22,26.5,29,1,29],"d":[["Centro",18,14],["Porta Nuova",16.4,17.4],["Porta Susa",15,13.4],["San Salvario",18.6,19.4],["Vanchiglia",20.4,12.4],["Aurora",19.4,10.6],["Borgo Po",23.4,15.6],["Crocetta",14.6,19.4],["Lingotto",17.2,25.4],["Mirafiori",11,25.6],["Santa Rita",11.6,21.4],["Pozzo Strada",8.6,16],["Cit Turin",13.4,12.6],["San Donato",13,10.6],["Barriera di Milano",19.6,6.4],["Regio Parco",22.4,7.2],["Madonna di Campagna",13,6],["Vallette",7,4.4],["Nizza Millefonti",20.2,23],["Crimea",23.8,19.4],["Lucento",9.4,7.6],["Parella",6.6,12],["Falchera",20,1.6],["San Paolo",11.4,16.4],["Vanchiglietta",23.2,11.4],["Mirafiori Sud",14,28.4]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

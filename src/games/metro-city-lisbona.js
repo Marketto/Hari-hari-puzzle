@@ -1,0 +1,7 @@
+/* Hari Metro — città "Lisboa" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["lisbona"] = {"W":40,"H":35,"c":[23.6,25],"water":[{"k":"sea","p":[0,35,0,34.6,4,34.8,6.7,34.4,10,32.5,14.1,30.9,20,29.8,25.1,29.3,28.8,27.3,32.5,23.1,35.2,16,36.5,8.9,37.3,0,40,0,40,35]},{"k":"canal","w":0.25,"p":[4,15,8,20,11,26,14.2,30.8]}],"deco":[{"k":"bridge","w":0.4,"p":[14.4,30.2,16.2,35]}],"hills":[{"k":"park","p":[6,15,12,13,16,16.5,15.5,23,11,25.5,6.5,23]},{"k":"park","p":[26.4,25.2,27.6,24.8,28,25.8,26.8,26.2]},{"k":"park","p":[20,17.6,21.6,17.2,22,19.4,20.4,19.6]}],"d":[["Baixa",24.6,27.4],["Alfama",27.6,26],["Bairro Alto",22,26.4],["Belém",6.4,32.4],["Alcântara",14.6,29],["Estrela",19,27],["Campo de Ourique",17.4,24.6],["Marquês de Pombal",21.8,21.2],["Saldanha",24,18.4],["Avenidas Novas",23.6,15.6],["Alvalade",25.6,10.6],["Campo Grande",22.6,8.6],["Lumiar",19,4.6],["Benfica",10.6,10],["Areeiro",27.4,14.6],["Arroios",25.8,20.6],["Graça",27.2,23.2],["Penha de França",29.6,20.4],["Olivais",32.4,8.6],["Oriente",34.6,6.4],["Marvila",32,17],["Chelas",30.4,14.6],["Santa Apolónia",28.6,25.6],["Cais do Sodré",22.8,28.6],["Campolide",18.4,19.6],["Sete Rios",17.2,15.8],["Restelo",5,30],["Ajuda",9.6,28.6],["Carnide",13.4,4],["Telheiras",16.8,6.6],["Xabregas",31.4,22.2]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

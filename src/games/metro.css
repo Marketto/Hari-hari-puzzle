@@ -1,0 +1,164 @@
+/* Hari Metro — stile. Il canvas legge i token --mt-* con getComputedStyle (nessun colore nel JavaScript).
+ * Linee: 7 colori ben distinti (rosa fragola, cielo, miele, menta, lavanda, cacao, blu); per i daltonici ([data-cvd])
+ * la palette Okabe-Ito e, sul canvas, un disegno a trattini diverso per ogni linea (--mt-cvd: 1) oltre al numero sul tappo.
+ * Interfaccia: prefisso mt-, colori dai token del nucleo (--ink, --accent, --card …).
+ */
+:root {
+  --tint-metro: #ffe3d6;
+  --mt-bg: #efe4da; --mt-land: #fbf3e8; --mt-land-2: #fffaf3; --mt-hill: #dcebc8; --mt-park: #e3f2d0; --mt-water: #a9dcf2; --mt-canal: #c4e8f6;
+  --mt-shore: rgba(75, 46, 40, .16); --mt-bridge: #d9c3a6;
+  --mt-ink: #4b2e28; --mt-station: #fffdf8; --mt-selst: #ffe2ec; --mt-pax: #4b2e28; --mt-face: #fffdf8; --mt-blush: rgba(255, 130, 160, .55);
+  --mt-warn: #ff4f6d; --mt-warnbg: rgba(255, 79, 109, .16); --mt-glow: rgba(255, 220, 120, .75); --mt-pattern: #ffffff; --mt-num: #ffffff;
+  --mt-label: #6d4c44; --mt-labelbg: rgba(255, 250, 243, .9);
+  --mt-l1: #ff5f8f; --mt-l2: #3aa9e0; --mt-l3: #f5a623; --mt-l4: #2fb57c; --mt-l5: #9a72e0; --mt-l6: #8a5a44; --mt-l7: #2457c5;
+  --mt-cvd: 0; --mt-cap: #3f5fb0; --mt-cap-2: #2d4486;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tint-metro: #3a2c48;
+    --mt-bg: #171226; --mt-land: #241c38; --mt-land-2: #2c2344; --mt-hill: #2b3a3a; --mt-park: #29403a; --mt-water: #24456e; --mt-canal: #2e5580;
+    --mt-shore: rgba(255, 230, 240, .14); --mt-bridge: #6a5a70;
+    --mt-ink: #1a1026; --mt-station: #fff6ee; --mt-selst: #ffd3e3; --mt-pax: #f4e6f0; --mt-face: #fff6ee; --mt-blush: rgba(255, 120, 160, .55);
+    --mt-warn: #ff6f86; --mt-warnbg: rgba(255, 111, 134, .2); --mt-glow: rgba(255, 220, 140, .45); --mt-label: #e8d6e4; --mt-labelbg: rgba(36, 28, 56, .9);
+    --mt-l1: #ff7aa4; --mt-l2: #5cc0f0; --mt-l3: #ffbd4a; --mt-l4: #4fd29a; --mt-l5: #b597f2; --mt-l6: #c4906f; --mt-l7: #6f95ff;
+    --mt-cap: #6f8ae0; --mt-cap-2: #4d63b0;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --mt-ink: #1e0d09; --mt-shore: #4b2e28; --mt-label: #1e0d09; --mt-labelbg: #ffffff; --mt-warn: #c8102e; --mt-pax: #1e0d09; --mt-water: #7cc4ea; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --mt-ink: #000000; --mt-shore: #f3e6ee; --mt-label: #ffffff; --mt-labelbg: #000000; --mt-warn: #ff9aa9; --mt-pax: #ffffff; --mt-water: #2f5f9a; }
+}
+:root[data-cvd] {
+  --mt-l1: #e69f00; --mt-l2: #56b4e9; --mt-l3: #009e73; --mt-l4: #f0e442; --mt-l5: #0072b2; --mt-l6: #d55e00; --mt-l7: #cc79a7;
+  --mt-cvd: 1; --mt-warn: #d55e00; --mt-warnbg: rgba(213, 94, 0, .18); --mt-pattern: #1e0d09; --mt-num: #1e0d09;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-cvd]:not([data-theme="light"]) { --mt-warn: #ff8a3d; --mt-warnbg: rgba(255, 138, 61, .2); }
+}
+
+.mt-wrap { position: relative; width: min(var(--game-w, 520px), 100%); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 22px; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; touch-action: none; background: var(--mt-bg); color: var(--ink); font-family: var(--font-body); }
+.fs-on .plate.fs-fill .mt-wrap { aspect-ratio: auto; height: 100%; border-radius: 0; }
+.mt-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.mt-btn { border: 2px solid var(--line); background: var(--card-solid); color: var(--ink); border-radius: 14px; min-width: 40px; min-height: 40px; display: inline-flex;
+  align-items: center; justify-content: center; gap: 4px; padding: 0 8px; box-shadow: var(--shadow-s); }
+.mt-btn svg { width: 20px; height: 20px; }
+.mt-btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-2); }
+
+/* barra in alto */
+.mt-top { position: absolute; inset: 8px 8px auto 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; z-index: 3; pointer-events: none; }
+.mt-top > * { pointer-events: auto; }
+.mt-city { max-width: 38%; }
+.mt-city b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.mt-clock, .mt-score { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; min-height: 40px; padding: 2px 8px 2px 4px; box-shadow: var(--shadow-s); }
+.mt-clock svg { width: 30px; height: 30px; transform: rotate(-90deg); }
+.mt-ring-bg { fill: var(--card-solid); stroke: var(--line-2); stroke-width: 4; }
+.mt-ring { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0 100; }
+.mt-clock span { display: flex; flex-direction: column; line-height: 1.05; }
+.mt-day { font-size: 13px; text-transform: capitalize; }
+.mt-wk { font-size: 10.5px; color: var(--ink-2); }
+.mt-score svg { width: 18px; height: 18px; }
+.mt-score b { font-family: var(--font-display); font-size: 17px; min-width: 2ch; }
+.mt-goals { display: inline-flex; }
+.mt-goals i, .mt-cb i { display: inline-flex; opacity: .28; filter: grayscale(1); }
+.mt-goals i.on, .mt-cb i.on { opacity: 1; filter: none; }
+.mt-goals svg { width: 15px; height: 15px; }
+.mt-spd { display: inline-flex; gap: 3px; margin-inline-start: auto; }
+.mt-spd .mt-btn { min-width: 38px; padding: 0 6px; }
+
+/* barra in basso: linee e risorse */
+.mt-bot { position: absolute; inset: auto 8px 8px 8px; display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; z-index: 3; pointer-events: none; }
+.mt-bot > * { pointer-events: auto; }
+.mt-lines, .mt-res { display: flex; gap: 5px; align-items: center; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 4px 6px; box-shadow: var(--shadow-s); }
+.mt-lc { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--c); background: var(--card-solid); color: var(--ink-2); font-weight: 800; font-size: 12px; padding: 0; }
+.mt-lc.on { background: var(--c); color: var(--mt-num); border-color: var(--mt-ink); }
+.mt-lc.sel { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mt-lc:disabled { cursor: default; opacity: .9; }
+.mt-chip { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 13px; }
+.mt-chip svg { width: 18px; height: 18px; }
+.mt-tools { position: absolute; inset: auto 8px 62px 8px; display: flex; gap: 8px; align-items: center; z-index: 4; background: var(--card-solid); border: 2px solid var(--line-2);
+  border-radius: 16px; padding: 6px 8px; box-shadow: var(--shadow); }
+.mt-selchip { width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: var(--mt-num); justify-content: center; border: 2px solid var(--mt-ink); }
+.mt-tools .mt-rmst { flex: 1; color: var(--ink-2); line-height: 1.2; }
+.mt-del span { font-size: 13px; font-weight: 700; }
+
+/* Hari capotreno */
+.mt-hari { position: absolute; inset-inline-start: 8px; bottom: 64px; display: flex; align-items: flex-end; gap: 6px; z-index: 2; pointer-events: none; max-width: calc(100% - 16px); }
+.mt-pic { position: relative; display: inline-block; width: 46px; height: 46px; flex: none; }
+.mt-pic > svg, .mt-pic > img { width: 100%; height: 100%; }
+.mt-pic.big { width: 78px; height: 78px; }
+.mt-cap { position: absolute; left: 14%; top: -14%; width: 72%; }
+.mt-cap svg { width: 100%; height: auto; display: block; }
+.mt-nod { animation: mt-nod .6s ease-out; }
+@keyframes mt-nod { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-8deg) translateY(-3px); } 70% { transform: rotate(5deg); } }
+.mt-bubble { margin: 0 0 18px; background: var(--card-solid); border: 2px solid var(--line-2); border-radius: 16px 16px 16px 4px; padding: 6px 10px; font-size: 13px; font-weight: 700;
+  line-height: 1.25; box-shadow: var(--shadow-s); max-width: 260px; }
+[dir="rtl"] .mt-bubble { border-radius: 16px 16px 4px 16px; }
+.mt-osm { position: absolute; inset-inline-end: 8px; bottom: 58px; font-size: 9.5px; color: var(--ink-2); background: var(--card); border-radius: 6px; padding: 0 4px; z-index: 2; pointer-events: none; }
+
+/* finestre: città, premi, fine */
+.mt-ov { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 12px; background: color-mix(in srgb, var(--mt-bg) 55%, transparent); }
+.mt-panel { background: var(--card-solid); border: 2px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px; max-width: 560px; width: 100%; max-height: 100%; display: flex; flex-direction: column; }
+.mt-ph { display: flex; align-items: center; gap: 8px; }
+.mt-ph h2 { flex: 1; margin: 0; font-family: var(--font-display); font-size: 19px; }
+.mt-scroll { overflow: auto; min-height: 0; margin-top: 6px; }
+.mt-cities h3 { margin: 10px 0 6px; font-size: 14px; color: var(--ink-2); }
+.mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.mt-cc { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start; border: 2px solid var(--line); border-radius: 16px; background: var(--mt-land-2);
+  color: var(--ink); padding: 8px 10px; min-height: 66px; }
+.mt-cc b { font-size: 14px; }
+.mt-cc small { display: inline-flex; align-items: center; gap: 3px; color: var(--ink-2); font-size: 11.5px; line-height: 1.2; }
+.mt-cc small svg { width: 13px; height: 13px; }
+.mt-cc.cur { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.mt-cc.lock { opacity: .62; background: var(--card); }
+.mt-cb { display: inline-flex; color: var(--ink-2); }
+.mt-cb svg { width: 16px; height: 16px; }
+.mt-gift { align-items: center; text-align: center; gap: 10px; }
+.mt-gh { display: flex; align-items: center; gap: 8px; }
+.mt-gh p { margin: 0; font-weight: 800; font-size: 15px; text-align: start; }
+.mt-ups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.mt-up { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 2px solid var(--line-2); border-radius: 18px; background: var(--mt-land-2); color: var(--ink); padding: 12px 8px; box-shadow: var(--shadow-s); }
+.mt-up:hover, .mt-up:focus-visible { border-color: var(--accent); }
+.mt-upi { display: inline-flex; width: 46px; height: 46px; border-radius: 50%; align-items: center; justify-content: center; background: var(--tint-metro); }
+.mt-upi svg { width: 30px; height: 30px; }
+.mt-up b { font-size: 14px; }
+.mt-up small { color: var(--ink-2); font-size: 12px; line-height: 1.25; }
+.mt-over { align-items: center; text-align: center; gap: 4px; max-width: 360px; }
+.mt-over h2 { margin: 4px 0 0; font-family: var(--font-display); font-size: 18px; }
+.mt-over p { margin: 0; color: var(--ink-2); }
+.mt-big { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 30px; color: var(--ink) !important; }
+.mt-big svg { width: 28px; height: 28px; }
+.mt-acts { display: flex; gap: 8px; margin-top: 10px; justify-content: center; flex-wrap: wrap; }
+.mt-pill { border-radius: 999px; padding: 0 16px; min-height: 44px; font-weight: 800; }
+.mt-pill.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-2); }
+.mt-load { align-items: center; text-align: center; max-width: 320px; font-weight: 700; }
+
+/* card della home e tutorial */
+.mt-card-train { animation: mt-ride 3.2s ease-in-out infinite; }
+@keyframes mt-ride { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-12px); } }
+.mt-tut-draw { stroke-dashoffset: 96; animation: mt-draw 2.6s ease-in-out infinite; }
+@keyframes mt-draw { 0%, 15% { stroke-dashoffset: 96; } 55%, 100% { stroke-dashoffset: 0; } }
+.mt-tut-ride { animation: mt-ride2 2.6s ease-in-out infinite; }
+@keyframes mt-ride2 { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(46px); } }
+@media (prefers-reduced-motion: reduce) { .mt-card-train, .mt-tut-draw, .mt-tut-ride, .mt-nod { animation: none !important; } .mt-tut-draw { stroke-dashoffset: 0; } }
+
+/* schermi bassi (telefono in orizzontale): barre più compatte */
+@media (max-height: 460px) {
+  .mt-btn { min-height: 34px; min-width: 34px; }
+  .mt-clock, .mt-score { min-height: 34px; }
+  .mt-clock svg { width: 24px; height: 24px; }
+  .mt-lc { width: 26px; height: 26px; }
+  .mt-hari { bottom: 52px; }
+  .mt-pic { width: 38px; height: 38px; }
+  .mt-tools { bottom: 52px; }
+}
+/* telefono in verticale: il nome della città va nella finestra delle città, qui resta l'icona */
+@media (max-width: 520px) {
+  .mt-city b, .mt-goals { display: none; }
+  .mt-city { padding: 0 6px; }
+  .mt-top { gap: 5px; }
+  .mt-spd .mt-btn { min-width: 34px; padding: 0 4px; }
+  .mt-clock { padding-inline-end: 6px; }
+}

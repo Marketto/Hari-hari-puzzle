@@ -1,0 +1,7 @@
+/* Hari Metro — città "Praha" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["praga"] = {"W":40,"H":34,"c":[18.4,14],"water":[{"k":"river","w":0.65,"p":[14,34,14,29.5,17,23.3,17.6,20.5,16.6,17.1,16.4,15.2,16.3,13.5,16.8,12.4,17.6,11.5,19.6,10.9,21.4,10.3,24,9.8,25.4,8.4,23.6,6.6,20.4,5.6,16,4,13,3.1,10,0]},{"k":"river","w":0.3,"p":[0,30.4,6,28,11,27.4,14.2,26.8]}],"hills":[{"k":"park","p":[12.6,12.2,15,12,15.2,16.2,12.8,16.4]},{"k":"park","p":[18,6.4,22,6.4,22,7.8,18.2,8]},{"k":"park","p":[0,9,4,8.4,4.4,12.4,0,13]},{"k":"park","p":[19.8,3.2,23.4,2.8,23.2,4.4,20,4.6]}],"d":[["Staroměstské náměstí",18.6,13.2],["Václavské náměstí",19.8,15.6],["Malá Strana",14.8,11.4],["Hradčany",12.6,10.2],["Nové Město",18.6,17.4],["Vinohrady",22.6,17.6],["Žižkov",24.4,13.6],["Karlín",22.6,11.8],["Holešovice",21.4,8.6],["Letná",17.6,9.6],["Dejvice",11,7.6],["Smíchov",14.4,19.6],["Vyšehrad",19,21.4],["Nusle",21,22.2],["Pankrác",21.6,26],["Libeň",27,6.4],["Vysočany",31,8],["Strašnice",29.6,19],["Vršovice",24,21],["Břevnov",7,13.6],["Anděl",14.4,17.4],["Troja",18.6,2],["Kobylisy",24.6,1.6],["Florenc",21.2,12.8],["Podolí",18.8,24.8],["Barrandov",11,29.6],["Michle",24,24.6],["Jinonice",8.6,22],["Bubeneč",15.4,6.6],["Hostivař",35,23.4]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

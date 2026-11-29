@@ -18,6 +18,7 @@ Puzzle di logica kawaii con **Hari**, un riccio dagli occhioni dolci. Tutto **of
 | **Yarn Link** | collega i gomitoli dello stesso colore riempiendo tutta la griglia (stile Flow) |
 | **Hari Snack Rush** | corri lungo il sentiero e lancia semi e frutta agli animaletti affamati; scegli le porte giuste e riempi la pancia dell'animalone goloso (azione stile mob control, senza violenza) |
 | **Hari Taxi** | guida per la città vista dall'alto: porta i passeggeri col taxi, il cibo caldo con lo scooter e i pacchi col furgone prima che scada il tempo, schivando auto, autobus, bici e pedoni (senza violenza) |
+| **Hari Metro** | disegna le linee della metro tra le stazioni di vere città italiane ed europee (Roma, Ostia, Milano, Venezia, Parigi, Londra…): passeggeri a forme, fiumi e mari da attraversare con ponti e gallerie, premi ogni domenica; 3 fragoline per città e nuove città da sbloccare |
 | **Hari Snack Street** | avventura a scorrimento per le strade (mercato, città, porto, fiera, treno) con Hari e la scoiattolina Kiki: si "combatte" sfamando gli animali affamati da vicino, da lontano, con la presa e lo speciale; da soli, con Kiki CPU o in due (stesso dispositivo o Wi-Fi) |
 | **Hari Rally** | rally 3D in prima persona nel bosco: Hari accelera da solo, tu sterzi (inclinando il telefono a schermo intero, o col tocco) e freni seguendo le note del navigatore; arriva tra i primi 3 contro coniglietta, volpe e panda (senza violenza) |
 | **Hari Fishing** | pesca in 3D cel shading dal pontile, al lago o al mare: lanci muovendo il telefono come una canna (o trascinando col mouse), recuperi inclinandolo e tieni la lenza nel verde; ogni pesce va nell'album con la foto e torna in acqua con un cuoricino |
@@ -55,3 +56,5 @@ e Baloo Bhaijaan 2 inclusi nell'app in `assets/fonts/` (SIL Open Font License 1.
 Le mappe reali di Hari Taxi (Ostia, Desenzano del Garda, Ortigia) sono dati derivati da **OpenStreetMap**,
 © OpenStreetMap contributors, disponibili con licenza [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 (https://www.openstreetmap.org/copyright). Fonte, date e come rigenerarle: [docs/osm-attribution.md](docs/osm-attribution.md).
+In Hari Metro la costa, il Tevere e il Canale dei Pescatori di Ostia sono ricavati da quegli stessi dati (stessa licenza);
+le altre città sono disegnate a mano.

@@ -58,9 +58,10 @@
   "author": "© OpenStreetMap contributors",
   "license": "Open Database License (ODbL) 1.0",
   "url": "https://www.openstreetmap.org/copyright",
-  "notice": "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0: https://www.openstreetmap.org/copyright. The real maps of Hari Taxi (Ostia, Desenzano del Garda, Ortigia) are a derived database distributed under the same license.",
+  "notice": "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0: https://www.openstreetmap.org/copyright. The real maps of Hari Taxi (Ostia, Desenzano del Garda, Ortigia) and the coast, Tiber and Canale dei Pescatori of Ostia in Hari Metro are a derived database distributed under the same license.",
   "used": [
-   "drive"
+   "drive",
+   "metro"
   ],
   "text": "docs/licenses/ODbL-1.0.txt"
  },

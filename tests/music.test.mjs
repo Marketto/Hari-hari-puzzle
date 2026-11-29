@@ -7,7 +7,7 @@ const HH = load('src/core/audio.js');
 const { TRACKS, deg } = HH.music;
 
 test('brani: menu + uno per gioco', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'memory', 'menu', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'memory', 'menu', 'metro', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
 });
 
 for (const [name, tr] of Object.entries(TRACKS)) {
@@ -48,6 +48,13 @@ test('effetti di Hari Fishing (senza audio non fanno niente e non si rompono)', 
 test('effetti di Hari Express: fischio, cassa, clacson (senza audio non fanno niente e non si rompono)', () => {
   const { sfx } = HH.audio;
   for (const k of ['whistle', 'cash', 'horn']) {
+    assert.equal(typeof sfx[k], 'function', k);
+    assert.doesNotThrow(() => sfx[k]());
+  }
+});
+test('effetti di Hari Metro: stazione nuova, arrivo, treno, affollamento (senza audio non fanno niente e non si rompono)', () => {
+  const { sfx } = HH.audio;
+  for (const k of ['mtDing', 'mtPop', 'mtArrive', 'mtWarn']) {
     assert.equal(typeof sfx[k], 'function', k);
     assert.doesNotThrow(() => sfx[k]());
   }

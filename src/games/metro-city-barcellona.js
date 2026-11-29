@@ -1,0 +1,7 @@
+/* Hari Metro — città "Barcelona" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["barcellona"] = {"W":40,"H":38,"c":[24,23.4],"water":[{"k":"sea","p":[14,38,20,36,22.5,33.5,24.2,30.6,25.2,28.4,27,29,28.6,29.6,29.8,27,31.4,24.4,34.3,21.7,35.7,20.2,37.7,17.1,39.4,15.2,40,13,40,38]},{"k":"river","w":0.5,"p":[31,0,34,3.5,37.5,7,40,10.8]}],"hills":[{"k":"hill","p":[16.5,31,19.5,29.5,22.5,30.5,23,33,20.5,35,17,34]},{"k":"hill","p":[0,0,18,0,14,4,10,8.5,6,12.5,2,16,0,17]},{"k":"park","p":[26.4,25,28.4,25,28.4,26.6,26.4,26.6]},{"k":"park","p":[23.4,12.4,25.6,12,25.8,13.8,23.6,14.2]}],"d":[["Plaça Catalunya",23,24],["Rambla",23.8,26.6],["El Born",26.2,26.8],["Barceloneta",28.2,28],["Raval",22.4,27.2],["Eixample",20.4,21],["Passeig de Gràcia",22.6,20.6],["Sagrada Família",28,18.6],["Gràcia",21.4,15],["Sants",14.6,25.6],["Poble-sec",21.4,29.4],["Poblenou",33,20.4],["Glòries",30.6,21],["Clot",32,17.4],["Sant Andreu",31.6,7.4],["Horta",24.6,8],["Sarrià",12.6,15],["Les Corts",11.4,21],["Camp Nou",9.4,23.4],["Hostafrancs",16.6,27.6],["Vila Olímpica",31,23.6],["Nou Barris",27.6,5],["Guinardó",27,12.6],["Diagonal Mar",37,15.6],["Sant Martí",34.4,13],["Zona Franca",14.4,34],["Pedralbes",8.4,18.4],["Vallcarca",19.4,10.4],["Gòtic",25,25.6]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -39,3 +39,13 @@ Nel gioco l'attribuzione "© OpenStreetMap contributors" è sempre visibile sull
 nell'angolo della minimappa ("© OpenStreetMap") e nel selettore delle mappe.
 
 Per rigenerare: vedi `docs/tools.md` (sezione "Mappe reali di Hari Taxi").
+
+## Hari Metro (Ostia)
+
+La mappa di Ostia di **Hari Metro** (`src/games/metro-city-ostia.js`) è anch'essa un database derivato, con licenza
+**ODbL 1.0**: `tools/metro-cities.mjs` legge le zone d'acqua di `src/games/drive-map-ostia.js` (nessun nuovo
+download), ne ricava i contorni del mare, del Tevere e del Canale dei Pescatori (celle da 27 m, componenti grandi,
+Douglas-Peucker) e li porta nel riquadro del gioco (lon 12,228–12,322, lat 41,715–41,755). La foce del Tevere
+(Fiumara Grande) e la costa verso Fiumicino, a ovest dell'area di Hari Taxi, sono disegnate a mano. Nel gioco
+l'attribuzione "© OpenStreetMap contributors" è sempre visibile sulla mappa di Ostia; le altre città di Hari Metro sono
+disegnate a mano, senza dati esterni.

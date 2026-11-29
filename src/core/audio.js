@@ -245,6 +245,14 @@
       mel: ['5 . 5 6 5 . 3 .', '4 . 6 . 8 6 4 .', '5 6 7 . 5 . 2 .', '1 3 5 . 8 - - .',
         '6 . 6 8 6 . 5 .', '4 . 6 4 1 . 4 .', '2 . 4 6 5 . 4 2', '1 . 5 . 1 - - .'],
     },
+    // Hari Metro: viaggio in metropolitana, arpeggi che "girano" come le linee sulla mappa (carillon + marimba), basso
+    // regolare come le rotaie; con la pressione (stazioni affollate) arrivano percussioni, arpeggio e tempo più svelto
+    metro: {
+      bpm: 100, root: 65, lead: 'musicbox', arp: 'marimba', swing: 0.04, perc: 'bubbly',
+      chords: [1, 5, 6, 4, 1, 5, 4, 1], bass: 'R . R . F . R .',
+      mel: ['1 3 5 . 3 5 8 .', '7 . 5 . 2 . 5 .', '6 . 8 6 3 . 1 .', '4 . 6 8 6 - - .',
+        '8 . 5 . 3 5 8 .', '9 . 7 5 2 . 5 7', '6 8 6 4 1 . 4 6', '8 . 5 . 1 - - .'],
+    },
     // Hari Rally: corsa nel bosco, galoppo energico in Re con le sincopi (pluck + marimba), basso che spinge sulle ottave
     rally: {
       bpm: 138, root: 62, lead: 'pluck', arp: 'marimba', swing: 0.06, perc: 'pop',
@@ -491,6 +499,11 @@
       osc(lowpass(env(sfxBus, t, 0.01, 0.05, t + 0.22), 1400), 'sawtooth', 311, t, t + 0.22);
       osc(lowpass(env(sfxBus, t, 0.01, 0.04, t + 0.22), 1400), 'sawtooth', 392, t, t + 0.22);
     }),
+    // Hari Metro: "din" di una stazione nuova, "pop" del passeggero arrivato, arrivo morbido del treno, avviso di affollamento
+    mtDing: S((t) => { V.bell(sfxBus, sc(5), t, 0.35, 0.05); V.bell(sfxBus, sc(8), t + 0.09, 0.5, 0.045); }),
+    mtPop: S((t) => osc(env(sfxBus, t, 0.003, 0.035, t + 0.08), 'sine', 880, t, t + 0.08, 0, 1320, 0.05)),
+    mtArrive: S((t) => { V.marimba(sfxBus, sc(3), t, 0.18, 0.04); noiseHit(sfxBus, t + 0.02, 0.12, 0.012, 'bandpass', 1800, 0.8); }),
+    mtWarn: S((t) => [0, 0.22, 0.44].forEach((dt) => osc(lowpass(env(sfxBus, t + dt, 0.01, 0.05, t + dt + 0.16), 2200), 'triangle', 740, t + dt, t + dt + 0.16, 0, 660, 0.15))),
     // "bonk" morbido: rimbalzo di gomma
     boing: S((t) => {
       osc(env(sfxBus, t, 0.004, 0.13, t + 0.28), 'sine', 380, t, t + 0.28, 0, 120, 0.25);

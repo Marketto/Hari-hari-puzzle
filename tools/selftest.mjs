@@ -495,6 +495,34 @@ for (const level of [1, 4, 8, 16]) {
   }
 }
 
+// Hari Metro: per ogni città (Italia ed Europa, Ostia compresa) partita nuova (< 10 ms in media, griglia della città già
+// pronta), partite intere del bot dei test (tests/_metro-bot.mjs, stesse azioni del giocatore) con 8 semi: passeggeri
+// (minimo e media), quante volte arriva alla 1ª / 2ª / 3ª fragolina, settimane giocate; costo di un passo della
+// simulazione a fine partita (molte stazioni e treni)
+{
+  for (const f of ['metro-geo.js', 'metro-logic.js', ...fs.readdirSync(path.join(root, 'src/games')).filter((x) => x.startsWith('metro-city-'))]) vm.runInThisContext(fs.readFileSync(path.join(root, 'src/games', f), 'utf8'), { filename: f });
+  const MT = globalThis.HH.metro, GEO = globalThis.HH.metroGeo;
+  const { metroBot } = await import('../tests/_metro-bot.mjs');
+  const bot = metroBot(globalThis.HH);
+  for (const c of GEO.CITIES) {
+    const t0 = performance.now(); GEO.prep(c.id); const prep = performance.now() - t0;
+    let gen = 0, sim = 0, ticks = 0, wk = 0;
+    const sc = [];
+    const T = 8;
+    for (let k = 1; k <= T; k++) {
+      const t1 = performance.now();
+      const s = MT.newGame(c.id, k * 1013 + c.id.length * 31);
+      gen += performance.now() - t1;
+      const t2 = performance.now(), n0 = s.t;
+      bot.play(s, 3000);
+      sim += performance.now() - t2; ticks += (s.t - n0) / MT.DT;
+      sc.push(s.score); wk += s.t / MT.WEEK;
+    }
+    const g = (i) => sc.filter((x) => x >= c.goals[i]).length;
+    ok(g(0) >= T - 1 && gen / T < 10, `Hari Metro ${c.id}: traguardi ${c.goals.join('/')}; bot ${g(0)}/${T} 1ª fragolina, ${g(1)}/${T} 2ª, ${g(2)}/${T} 3ª; passeggeri min ${Math.min(...sc)} media ${Math.round(sc.reduce((a, b) => a + b) / T)}, ${(wk / T).toFixed(1)} settimane; griglia ${prep.toFixed(1)} ms, partita nuova ${(gen / T).toFixed(2)} ms, passo con il bot ${(sim / ticks * 1000).toFixed(1)} µs`);
+  }
+}
+
 const L = vm.runInThisContext(fs.readFileSync(path.join(root, 'src/i18n/locales.js'), 'utf8'));
 ok(Object.keys(globalThis.HH.LOCALES).length >= 43, `Lingue: ${Object.keys(globalThis.HH.LOCALES).length}`);
 process.exit(fail ? 1 : 0);

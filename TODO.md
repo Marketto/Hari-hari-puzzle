@@ -7,6 +7,10 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [ ] Hari Metro (0.33.0, branch `wip/metro`): metro kawaii su 20 città (10 italiane con Ostia dai dati OSM, 10 europee),
+  sblocco a fragoline, premi della settimana, ponti e gallerie, zoom a due dita; da provare su telefono vero (precisione
+  dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale, fluidità). 63 chiavi nuove `r_metro`,
+  `tu_metro_*`, `mt_*` (tradotte in tutte le lingue, da rivedere con `i18n-translator`)
 
 ## Prossimo
 - [ ] Hari Express su telefono vero (fluidità, comandi di costruzione)

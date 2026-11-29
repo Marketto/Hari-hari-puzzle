@@ -1,0 +1,7 @@
+/* Hari Metro — città "Milano" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["milano"] = {"W":40,"H":30,"c":[20,15],"water":[{"k":"canal","w":0.35,"p":[0,23.6,5,22.6,10,21.2,14,20,16.4,19.4]},{"k":"canal","w":0.35,"p":[17.2,19.6,17.4,23,17.6,26.5,17.9,30]},{"k":"lake","p":[15.8,18.9,17.6,18.7,17.9,19.6,16.1,19.9]},{"k":"canal","w":0.3,"p":[40,2.6,35,3.6,30,5,27,6.2,25,8.2,24.2,9.2]},{"k":"river","w":0.45,"p":[33.2,0,33.8,6,34.6,12,34,18,35,24,36.4,30]},{"k":"lake","p":[38.4,15.5,40,15.2,40,23,38.8,23.2,38.2,19]}],"hills":[{"k":"park","p":[15.4,10.4,17.6,9.6,18.4,11,16.4,12.4]}],"d":[["Duomo",20,15],["Brera",19.2,12.2],["Centrale",23.6,8.8],["Garibaldi",19.6,9.4],["Isola",20.4,7.2],["Porta Venezia",23.2,12],["Città Studi",27.6,13],["Lambrate",31,11.4],["Navigli",15.4,21.2],["Porta Romana",22.4,19],["Corvetto",25,23.6],["Bocconi",19.8,21.6],["San Siro",8.6,14],["CityLife",13.2,12],["Sempione",15,9],["Bovisa",15,4.2],["Niguarda",21.6,2.6],["Loreto",25.4,10],["Lorenteggio",10,18.6],["Barona",12.8,25.4],["Rogoredo",27.4,27.2],["Bicocca",25.4,3],["Gorla",27.4,5.4],["QT8",9.6,9.6],["Gratosoglio",15.4,28.4],["Porta Genova",14.6,18],["Forlanini",31.6,18.6],["Gallaratese",5,8],["Baggio",3.6,17],["Crescenzago",30.6,6.6]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

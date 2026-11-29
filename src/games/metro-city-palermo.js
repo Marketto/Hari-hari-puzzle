@@ -1,0 +1,7 @@
+/* Hari Metro — città "Palermo" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["palermo"] = {"W":40,"H":36,"c":[19.5,19],"water":[{"k":"sea","p":[23,0,40,0,40,32.8,37.1,31.7,32.9,29.2,28.6,26.6,25.1,23.7,24.3,20.8,23.2,19.4,22.3,18.4,21.8,17,23.4,15.5,22.9,12.8,22,9,22,7.3,22.9,5.5]},{"k":"river","w":0.4,"p":[15,36,17.4,31,21.4,27,25.1,23.8]}],"hills":[{"k":"hill","p":[14.6,0,22.8,0,22.4,4,21.6,6.6,19.4,8.6,16.4,8,14.6,4]},{"k":"hill","p":[0,18,3.6,20,5.4,24,6.4,30,9,36,0,36]},{"k":"hill","p":[0,0,6,0,4.6,3,2,5.6,0,6]},{"k":"park","p":[10.4,9.8,13.4,9.4,13.8,11.6,10.8,12]}],"d":[["Quattro Canti",20.4,19.7],["Kalsa",22.6,21.4],["Politeama",19.4,15.4],["Libertà",17.4,12.4],["Stazione Centrale",21.4,24],["La Cala",21.2,17.4],["Zisa",14.2,17.4],["Noce",13.4,14.2],["Cuba",15,21.6],["Brancaccio",26,28.6],["Oreto",20.6,28.4],["Borgo Nuovo",5.4,13.6],["Uditore",9.6,15],["Resuttana",14.2,9.6],["San Lorenzo",9.6,7.4],["Arenella",21,9.8],["Bandita",31.4,27.4],["Settecannoli",28.4,24.8],["Altarello",10.6,22],["Villagrazia",15,31],["Falsomiele",19.4,33],["Borgo Vecchio",21,13.6],["Mondello",9,2.6],["Boccadifalco",6.4,19.4],["Sperone",24.6,25.4],["Malaspina",15.6,14.4]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

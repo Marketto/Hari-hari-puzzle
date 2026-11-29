@@ -1,0 +1,7 @@
+/* Hari Metro — città "Madrid" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["madrid"] = {"W":40,"H":36,"c":[21,17],"water":[{"k":"river","w":0.4,"p":[3,0,5.5,3.7,9,8,12,12,14,15.5,15.1,18.7,16.9,24.7,19.5,26.8,22.3,27.3,24.3,29.9,27.5,33.5,30,36]},{"k":"lake","p":[7.6,17.4,9.2,17,9.6,18.4,8,18.8]}],"hills":[{"k":"park","p":[0,11,10,10,12.8,13,14,17,15.2,22.6,12,26.4,5,26,0,24]},{"k":"park","p":[24.5,16.9,27.6,16.9,27.8,21,24.4,21]},{"k":"park","p":[13.4,12.4,15.6,12,16.2,14.4,14.4,15]},{"k":"park","p":[9,3,13,2.4,14,5.6,10.4,7]}],"d":[["Sol",20.4,18],["Gran Vía",20.6,16],["Malasaña",20.2,13.8],["Chueca",22,14.6],["Lavapiés",21.2,21.4],["Atocha",23.8,22.6],["Retiro",28.8,18.6],["Salamanca",27,13.4],["Chamberí",21.4,10.4],["Moncloa",16.6,10.6],["Argüelles",17.6,12.8],["Palacio Real",17.4,18],["La Latina",19,20.8],["Tetuán",21.8,4.4],["Chamartín",26.4,3.4],["Cuatro Caminos",20.6,7],["Nuevos Ministerios",24.6,7.8],["Prosperidad",28.6,7.4],["Ventas",31.4,13],["Moratalaz",34.6,22],["Vallecas",30.4,28],["Usera",21,30.2],["Carabanchel",13,29.4],["Arganzuela",22.4,25],["Legazpi",23.4,27.8],["Ciudad Universitaria",13.6,7.8],["Plaza de Castilla",24.4,1.6],["Pacífico",27.4,23.4],["Bernabéu",24.4,5.4],["Aluche",7,28.6],["Ciudad Lineal",33.4,9.4],["Delicias",24.6,24.8]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

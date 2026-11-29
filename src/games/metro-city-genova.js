@@ -1,0 +1,7 @@
+/* Hari Metro — città "Genova" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["genova"] = {"W":40,"H":22,"c":[17.5,12],"water":[{"k":"sea","p":[0,12.4,6.5,12.4,7.2,11,9,11.2,11,13.6,13,14.6,15,13.4,17,13.3,18.5,14.6,20,15.6,22,16.4,24.5,17.4,26.5,18.1,28.9,17.6,32.8,18.4,36,19.4,40,20.9,40,22,0,22]},{"k":"river","w":0.5,"p":[9.4,11.4,9.6,8,9.2,4,8.5,0]},{"k":"river","w":0.45,"p":[21.6,16.2,21.3,13,22,9,23.5,5,24.5,0]}],"hills":[{"k":"hill","p":[0,0,7.6,0,7.4,3,6.4,6.4,3,5.2,0,4.8]},{"k":"hill","p":[11,0,21.2,0,20,6.4,18,9.6,15,9.4,13,8.8,11,5.6]},{"k":"hill","p":[25.6,0,40,0,40,15.8,35,15,30,13.6,27,12.6,25,8.6]}],"d":[["Porto Antico",16.4,12.4],["De Ferrari",18.8,12.6],["Brignole",20.8,11.8],["Castelletto",17.2,10.6],["Principe",15,11.4],["Sampierdarena",11.6,12.2],["Cornigliano",7.8,9.8],["Sestri Ponente",2,7.6],["Rivarolo",10.4,6],["Bolzaneto",9.6,2],["Marassi",22.8,9.6],["Staglieno",23.6,5.4],["Foce",21.2,15],["Albaro",24.4,15.4],["Boccadasse",26.6,17],["Sturla",29,16.2],["Quarto",32.6,17.2],["Nervi",38.4,19.2],["Quinto",35.4,18],["Lanterna",13,13.2],["Carignano",19.4,14.2],["San Fruttuoso",23.8,12.6],["Certosa",10.6,9],["Molassana",24.4,1.6]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

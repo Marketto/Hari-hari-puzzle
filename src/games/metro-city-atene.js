@@ -1,0 +1,7 @@
+/* Hari Metro — città "Athína" (GENERATO da tools/metro-cities.mjs: non modificare a mano).
+ * Forme disegnate a mano, semplificate (nessun dato esterno).
+ */
+(function (G) {
+  const HH = (G.HH = G.HH || {});
+  (HH.metroCities = HH.metroCities || {})["atene"] = {"W":40,"H":33,"c":[23,15],"water":[{"k":"sea","p":[0,25.6,2,26,5,27.4,7.5,28.3,11.3,30,14.5,31.5,16.6,33,0,33]},{"k":"river","w":0.4,"p":[5,0,7,8,8.5,16,9.5,24,10.6,29.6]}],"hills":[{"k":"hill","p":[19.6,15.8,22,15.2,22.8,16.4,21.4,17.6,19.4,18]},{"k":"hill","p":[25,11.6,26.6,11.6,26.6,13,25,13.2]},{"k":"hill","p":[34,33,33,25,35,17,37,10,40,6,40,33]},{"k":"hill","p":[17.6,17.8,19.2,17.6,19.6,19.2,18,19.6]},{"k":"park","p":[23.4,15.4,25,15.2,25.2,16.6,23.6,16.8]},{"k":"hill","p":[26.4,4,28.6,3.6,29,5.6,26.8,6]}],"d":[["Syntagma",23.6,14.4],["Plaka",22.6,15.4],["Monastiraki",21,14.4],["Omonia",21.8,12.2],["Exarchia",23.4,11],["Kolonaki",25,14.2],["Pangrati",26.2,17.6],["Koukaki",21.4,19],["Kypseli",24,8.4],["Patisia",23,4.6],["Ambelokipi",28.6,11],["Zografou",30.6,15],["Kaisariani",29.6,18.6],["Neos Kosmos",22.4,21.6],["Kallithea",16.4,23],["Petralona",17.4,16.2],["Gazi",18.8,13.2],["Peristeri",11.4,8],["Egaleo",5,14],["Moschato",13,26],["Faliro",12,28.4],["Piraeus",3,24],["Nea Smyrni",20,25],["Ilisia",28,14.6],["Galatsi",27,7.2],["Psychiko",31.6,7],["Agios Dimitrios",24,26.4],["Tavros",14.6,19.6],["Metaxourgeio",19.6,11.6],["Vyronas",30,21.6],["Sepolia",15,7.4]]};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

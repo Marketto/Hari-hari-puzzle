@@ -39,8 +39,8 @@ export const COMPONENTS = [
     license: 'SIL Open Font License 1.1', url: 'https://github.com/coz-m/MPLUS_FONTS', text: 'docs/licenses/OFL-1.1.txt' },
   { id: 'font-baloo', name: 'Baloo Bhaijaan 2 (font)', author: 'Ek Type', notice: 'Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2). Included in the app (woff2 files in assets/fonts/, from the @fontsource packages): nothing is downloaded from external servers.',
     license: 'SIL Open Font License 1.1', url: 'https://github.com/EkType/Baloo2', text: 'docs/licenses/OFL-1.1.txt' },
-  { id: 'osm', name: 'OpenStreetMap (map data)', author: '© OpenStreetMap contributors', notice: 'Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0: https://www.openstreetmap.org/copyright. The real maps of Hari Taxi (Ostia, Desenzano del Garda, Ortigia) are a derived database distributed under the same license.',
-    license: 'Open Database License (ODbL) 1.0', url: 'https://www.openstreetmap.org/copyright', text: 'docs/licenses/ODbL-1.0.txt', used: ['drive'] },
+  { id: 'osm', name: 'OpenStreetMap (map data)', author: '© OpenStreetMap contributors', notice: 'Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0: https://www.openstreetmap.org/copyright. The real maps of Hari Taxi (Ostia, Desenzano del Garda, Ortigia) and the coast, Tiber and Canale dei Pescatori of Ostia in Hari Metro are a derived database distributed under the same license.',
+    license: 'Open Database License (ODbL) 1.0', url: 'https://www.openstreetmap.org/copyright', text: 'docs/licenses/ODbL-1.0.txt', used: ['drive', 'metro'] },
   { id: 'qr', name: 'QR Code', author: 'DENSO WAVE INCORPORATED', notice: 'QR Code is a registered trademark of DENSO WAVE INCORPORATED. The QR encoder and reader of the two-player mode are original code of this app (MIT License).',
     license: 'Trademark notice', url: 'https://www.qrcode.com/en/faq.html', used: ['street', 'rally'] },
 ];
