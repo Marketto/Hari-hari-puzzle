@@ -271,3 +271,29 @@ test('i file delle città sono aggiornati (tools/metro-cities.mjs) e Ostia porta
   for (const [f, txt] of Object.entries(out)) assert.equal(fs.readFileSync(path.join(root, f), 'utf8'), txt, `${f} non aggiornato: node tools/metro-cities.mjs`);
   assert.match(out['src/games/metro-city-ostia.js'], /© OpenStreetMap contributors/);
 });
+
+test('treni sempre sul tracciato disegnato della loro linea (anche al ritorno e dopo le modifiche del bot)', () => {
+  // oracolo: il disegno va nell'ordine della linea, prima in diagonale e poi dritto (piega a 45°)
+  const drawn = (s, a, b) => {
+    const A = s.st[a], B = s.st[b], dx = B.x - A.x, dy = B.y - A.y, m = Math.min(Math.abs(dx), Math.abs(dy));
+    return [A.x, A.y, A.x + Math.sign(dx) * m, A.y + Math.sign(dy) * m, B.x, B.y];
+  };
+  for (const city of ['roma', 'londra', 'ostia']) {
+    for (const seed of [3, 17]) {
+      const s = M.newGame(city, seed);
+      let checked = 0;
+      for (let k = 0; k < 400 && !s.over; k++) {
+        bot.act(s); M.step(s, 7);
+        for (const t of s.tr) {
+          const L = s.ln[t.l];
+          if (!M.lineOk(L)) continue;
+          const [x, y] = M.trainPos(s, t);
+          const d = Math.min(...M.segs(L).map(([a, b]) => distLine(drawn(s, a, b), x, y)));
+          assert.ok(d < 0.02, `${city}/${seed}: treno della linea ${t.l + 1} fuori linea di ${d.toFixed(2)}`);
+          checked++;
+        }
+      }
+      assert.ok(checked > 200);
+    }
+  }
+});

@@ -104,6 +104,15 @@
     return out;
   }
   function segPath(s, a, b) { const A = s.st[a], B = s.st[b]; return GEO.path(A.x, A.y, B.x, B.y); }
+  // tracciato del tratto tra le posizioni ia → ib di una linea, sempre con la stessa piega del disegno
+  // (il disegno va nell'ordine della linea: un treno che torna indietro percorre lo stesso tracciato al contrario)
+  function trackPath(s, L, ia, ib) {
+    const n = L.st.length, fwd = ib === ia + 1 || (L.loop && ia === n - 1 && ib === 0);
+    if (fwd) return segPath(s, L.st[ia], L.st[ib]);
+    const p = segPath(s, L.st[ib], L.st[ia]), out = [];
+    for (let i = p.length - 2; i >= 0; i -= 2) out.push(p[i], p[i + 1]);
+    return out;
+  }
   // ponti/gallerie di un tratto (in cache per coppia di stazioni)
   function segCost(s, a, b) {
     const P = geo(s);
@@ -207,7 +216,7 @@
       let dir = ia >= 0 && ib >= 0 ? (ib > ia ? 1 : -1) : t.dir;
       if (!L.loop && (a + dir < 0 || a + dir >= n)) dir = -dir;
       const [b, d2] = nxt(L, a, dir);
-      const len = GEO.pathLen(segPath(s, L.st[a], L.st[b]));
+      const len = GEO.pathLen(trackPath(s, L, a, b));
       t.a = a; t.b = b; t.dir = d2;
       t.u = ia >= 0 && ib >= 0 ? Math.min(t.u, len * 0.5) : 0;
       if (ia < 0) t.dw = Math.max(t.dw, 0.3);
@@ -343,7 +352,7 @@
     const L = s.ln[t.l];
     if (!lineOk(L)) return;
     if (t.dw > 0) { t.dw -= DT; return; }
-    const p = segPath(s, L.st[t.a], L.st[t.b]), len = GEO.pathLen(p);
+    const p = trackPath(s, L, t.a, t.b), len = GEO.pathLen(p);
     const v = Math.min(VMAX, Math.sqrt(2 * ACC * t.u) + 0.5, Math.sqrt(2 * ACC * Math.max(0, len - t.u)) + 0.5);
     t.u += v * DT;
     if (t.u >= len) {
@@ -432,8 +441,7 @@
   function trainPos(s, t) {
     const L = s.ln[t.l];
     if (!lineOk(L) || L.st[t.a] == null || L.st[t.b] == null) return [0, 0, 0];
-    const p = segPath(s, L.st[t.a], L.st[t.b]);
-    return GEO.pathAt(p, t.u);
+    return GEO.pathAt(trackPath(s, L, t.a, t.b), t.u);
   }
   function restore(o) {
     if (!o || o.v !== 1 || !GEO.city(o.city) || !Array.isArray(o.st) || !Array.isArray(o.ln) || o.ln.length !== MAXL) return null;
@@ -444,7 +452,7 @@
   HH.metro = {
     DT, DAY, WEEK, CAP, HUB_CAP, OVER, MAXL, MAXCAR, TCAP, GAP, BASIC, UPS,
     newGame, step, restore, choose, finish, newLine, extend, insert, removeStation, deleteLine, costOf,
-    dist, segs, segPath, segCost, tkUsed, tkFree, lineOk, linesUsed, freeSlot, freeTrains, trainsOn, nxt, cap,
+    dist, segs, segPath, trackPath, segCost, tkUsed, tkFree, lineOk, linesUsed, freeSlot, freeTrains, trainsOn, nxt, cap,
     rate, isWon, progress, goals, day, week, trainPos, R, rnd,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

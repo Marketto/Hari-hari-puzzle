@@ -41,6 +41,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.33.1)
+- [x] Hari Metro: i treni seguono sempre la piega disegnata della linea (prima tagliavano l'angolo quando andavano nel verso opposto al disegno) e stanno sulla propria corsia nei tratti condivisi; anteprima del trascinamento con la stessa piega del tratto costruito; test con oracolo sul tracciato
+
 ## Fatto (v0.33.0)
 - [x] Hari Metro: metro kawaii su 20 città (10 italiane con Ostia dai dati OSM, 10 europee),
   sblocco a fragoline, premi della settimana, ponti e gallerie, zoom a due dita; da provare su telefono vero (precisione

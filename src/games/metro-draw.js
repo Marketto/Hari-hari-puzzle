@@ -47,16 +47,22 @@
     return out;
   }
   // tracciati di tutte le linee con gli spostamenti per i tratti condivisi → [{ li, a, b, p }]
-  function lineGeom(s) {
-    const share = new Map(), out = [];
+  function shares(s) {
+    const share = new Map();
     s.ln.forEach((L, li) => { if (M.lineOk(L)) for (const [a, b] of M.segs(L)) { const k = a < b ? a + '-' + b : b + '-' + a; if (!share.has(k)) share.set(k, []); share.get(k).push(li); } });
+    return share;
+  }
+  // spostamento laterale del tratto a→b (nell'ordine della linea li)
+  function shift(share, li, a, b) {
+    const who = share.get(a < b ? a + '-' + b : b + '-' + a) || [li], i = Math.max(0, who.indexOf(li));
+    return (i - (who.length - 1) / 2) * 0.36 * (a < b ? 1 : -1);
+  }
+  function lineGeom(s) {
+    const share = shares(s), out = [];
     s.ln.forEach((L, li) => {
       if (!M.lineOk(L)) return;
       for (const [a, b] of M.segs(L)) {
-        const k = a < b ? a + '-' + b : b + '-' + a, who = share.get(k), i = who.indexOf(li);
-        const sgn = a < b ? 1 : -1;
-        const d = (i - (who.length - 1) / 2) * 0.36 * sgn;
-        out.push({ li, a, b, p: offset(M.segPath(s, a, b), d) });
+        out.push({ li, a, b, p: offset(M.segPath(s, a, b), shift(share, li, a, b)) });
       }
     });
     return out;
@@ -111,10 +117,15 @@
   /* ---------- treni ---------- */
   function drawTrains(g, V, s, C) {
     const len = Math.max(21, 1.25 * V.k), wid = Math.max(12, 0.62 * V.k), pr = Math.max(2.2, wid * 0.17);
+    const share = shares(s);
     for (const t of s.tr) {
       const L = s.ln[t.l];
-      if (!M.lineOk(L)) continue;
-      const [x, y, a] = M.trainPos(s, t);
+      if (!M.lineOk(L) || L.st[t.a] == null || L.st[t.b] == null) continue;
+      // sullo stesso tracciato disegnato, anche quando il tratto è condiviso e la linea è affiancata
+      const n = L.st.length, fwd = t.b === t.a + 1 || (L.loop && t.a === n - 1 && t.b === 0);
+      const sa = L.st[fwd ? t.a : t.b], sb = L.st[fwd ? t.b : t.a], d = shift(share, t.l, sa, sb);
+      const p0 = M.trackPath(s, L, t.a, t.b), p = offset(p0, fwd ? d : -d), l0 = GEO.pathLen(p0) || 1;
+      const [x, y, a] = GEO.pathAt(p, (t.u / l0) * GEO.pathLen(p));
       const dir = a, cx = V.ox + x * V.k, cy = V.oy + y * V.k;
       g.save(); g.translate(cx, cy); g.rotate(dir);
       const cars = 1 + t.car, tot = cars * len + (cars - 1) * 3;
@@ -184,11 +195,13 @@
     const w = Math.max(4, 0.3 * V.k);
     g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([w * 1.2, w * 0.9]);
     g.strokeStyle = drag.bad ? C.warn : C['l' + (drag.li + 1)]; g.lineWidth = w;
-    for (const id of drag.from || []) {
-      const S = s.st[id];
-      const p = GEO.path(S.x, S.y, (drag.fx - V.ox) / V.k, (drag.fy - V.oy) / V.k);
+    (drag.from || []).forEach((id, i) => {
+      const S = s.st[id], fx = (drag.fx - V.ox) / V.k, fy = (drag.fy - V.oy) / V.k;
+      // stessa piega che avrà il tratto costruito (nell'ordine della linea)
+      const rev = (drag.mode === 'ext' && drag.end === 0) || (drag.mode === 'mid' && i === 1);
+      const p = rev ? GEO.path(fx, fy, S.x, S.y) : GEO.path(S.x, S.y, fx, fy);
       poly(g, V, p, false); g.stroke();
-    }
+    });
     g.setLineDash([]);
   }
 
