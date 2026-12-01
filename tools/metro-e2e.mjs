@@ -170,6 +170,19 @@ for (const scheme of ['light', 'dark']) {
   await sleep(600);
   const back = await Q(page, (el) => { const s = el._metro.state(); return { city: s.city, st: s.st.length, t: s.t }; });
   check(back.city === 'londra' && back.st >= t1.st, `ripresa: Londra riaperta a ${back.t.toFixed(0)} s con ${back.st} stazioni (salvataggio ${before} caratteri)`);
+  // premio della settimana in sospeso nel salvataggio: riaprendo la finestra c'è, e scegliendo la partita riparte
+  await Q(page, (el) => { const s = el._metro.state(); s.choice = ['line', 'car']; el._metro.speed(1); });
+  await page.click('#gBack').catch(() => {});
+  await sleep(1500);
+  await page.evaluate(() => document.querySelector('[data-game="metro"]').click());
+  await page.waitForFunction(() => document.querySelector('#board') && document.querySelector('#board')._metro && document.querySelector('#board')._metro.state());
+  await sleep(800);
+  const gift = await page.$('.mt-gift') !== null;
+  const tg0 = await Q(page, (el) => el._metro.state().t);
+  if (gift) await page.click('.mt-up');
+  await sleep(1500);
+  const tg1 = await Q(page, (el) => { const s = el._metro.state(); return s.choice ? -1 : s.t; });
+  check(gift && tg1 > tg0, `ripresa con premio in sospeso: finestra del premio mostrata, poi la partita riparte (${tg0.toFixed(1)} → ${tg1.toFixed(1)} s)`);
   await ctx.close();
 }
 // ---------- 5. arabo (RTL) ----------

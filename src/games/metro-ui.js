@@ -142,6 +142,9 @@
       const dt = Math.min(0.1, last ? (now - last) / 1000 : 0);
       last = now;
       if (ov === 'gift' && s && !s.choice) closeOv();          // premio già scelto (anche da fuori: bot, test)
+      // premio in sospeso senza finestra (partita ripresa da un salvataggio, finestra chiusa da un'altra): la simulazione
+      // aspetta la scelta, quindi la finestra deve esserci sempre
+      if (s && P && s.choice && !s.over && !ov) showGift();
       if (s && !s.over && !s.choice && spd > 0 && !ov) {
         acc += dt * spd;
         let n = Math.floor(acc / M.DT);
@@ -280,7 +283,7 @@
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.close) { sfx('tap'); closeOv(); return; }
-      if (b.dataset.up != null) { if (M.choose(s, +b.dataset.up)) { sfx('place'); closeOv(); changed(); } return; }
+      if (b.dataset.up != null) { if (M.choose(s, +b.dataset.up)) { sfx('place'); closeOv(); if (spd === 0) setSpd(1); changed(); } return; }
       if (b.dataset.act === 'retry') { closeOv(); restart(); return; }
       if (b.dataset.act === 'cities') { showCities(false); return; }
       if (b.dataset.city) {

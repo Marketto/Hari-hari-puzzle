@@ -41,6 +41,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.33.2)
+- [x] Hari Metro: partita ferma riaprendo un salvataggio fatto con il premio della settimana in sospeso (la simulazione aspettava una scelta senza finestra): la finestra del premio ricompare sempre quando serve e, scelto il premio, la partita riparte; controllo nel test nel browser
+
 ## Fatto (v0.33.1)
 - [x] Hari Metro: i treni seguono sempre la piega disegnata della linea (prima tagliavano l'angolo quando andavano nel verso opposto al disegno) e stanno sulla propria corsia nei tratti condivisi; anteprima del trascinamento con la stessa piega del tratto costruito; test con oracolo sul tracciato
 
