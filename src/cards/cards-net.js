@@ -21,10 +21,12 @@
   const HH = (G.HH = G.HH || {});
   const V = 1;
   // campi che contengono carte nei messaggi (li controlla il test anti-trucco) e campi ammessi nella vista
-  const CARD_KEYS = ['hand', 'table', 'trump', 'trick', 'gone', 'lastPlay', 'lastTrick', 'rest', 'c', 'cards', 't'];
+  const CARD_KEYS = ['hand', 'table', 'trump', 'trick', 'gone', 'lastPlay', 'lastTrick', 'rest', 'c', 'cards', 't', 'known', 'piles'];
   const VIEW_KEYS = ['game', 'seat', 'opts', 'hand', 'dealer', 'scores', 'won', 'phase', 'winner', 'turn', 'seq', 'res', 'h'];
   const H_KEYS = ['n', 'me', 'hand', 'counts', 'table', 'deck', 'caps', 'scope', 'last', 'turn', 'dealer', 'played', 'total', 'gone', 'lastPlay', 'rest',
-    'trump', 'tsuit', 'trick', 'lead', 'pts', 'tricks', 'lastTrick', 'sig'];
+    'trump', 'tsuit', 'trick', 'lead', 'pts', 'tricks', 'lastTrick', 'sig',
+    // tresette (accusi dichiarati, segnali, semi finiti, carte note: accusate o pescate a 2) e rubamazzo (mazzetti scoperti)
+    'on', 'acc', 'accPts', 'sigLog', 'voids', 'known', 'lastDraw', 'piles', 'stolen'];
   const safeClose = (link) => { try { link.close(); } catch (e) { /* già chiuso */ } };
 
   /* ---------- chi ospita ----------

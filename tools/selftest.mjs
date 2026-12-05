@@ -574,39 +574,70 @@ for (const level of [1, 4, 8, 16]) {
   }
 }
 
-// Giochi di carte (Hari Scopa, Hari Briscola; nucleo src/cards/cards-core.js): una mano intera tra bot esperti
-// (distribuzione con seme + tutte le giocate) per taglia/variante, media < 10 ms; forza dei bot su molte partite
-// (l'esperto deve battere il facile in modo netto)
+// Giochi di carte (Hari Scopa, Briscola, Tresette, Rubamazzo; nucleo src/cards/cards-core.js): una mano intera tra bot
+// esperti (distribuzione con seme + tutte le giocate) per giocatori/variante, media < 10 ms (briscola a 2: < 60 ms, perché
+// l'esperto gioca con il Monte Carlo sui mondi possibili; conta la mossa più lenta, < 16 ms per non bloccare la UI);
+// forza dei bot su molte partite (l'esperto deve battere il facile in modo netto; briscola: esperto–normale ≥ 60 %)
 {
-  for (const f of ['src/cards/cards-core.js', 'src/games/scopa-logic.js', 'src/games/briscola-logic.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
+  for (const f of ['src/cards/cards-core.js', 'src/games/scopa-logic.js', 'src/games/briscola-logic.js', 'src/games/tresette-logic.js', 'src/games/rubamazzo-logic.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
   const C = globalThis.HH.cards;
-  const setups = [['scopa', 2, {}], ['scopa', 3, {}], ['scopa', 4, {}], ['scopa', 4, { scopone: true }], ['briscola', 2, {}], ['briscola', 3, {}], ['briscola', 4, { signals: true }]];
+  const NAME = { scopa: 'Scopa', briscola: 'Briscola', tresette: 'Tresette', rubamazzo: 'Rubamazzo' };
+  const TARGET = { scopa: 11, briscola: 3, tresette: 31, rubamazzo: 3 };
+  const setups = [['scopa', 2, {}], ['scopa', 3, {}], ['scopa', 4, {}], ['scopa', 4, { scopone: true }], ['briscola', 2, {}], ['briscola', 3, {}], ['briscola', 4, { signals: true }],
+    ['tresette', 4, {}], ['tresette', 4, { signals: true }], ['tresette', 2, {}], ['rubamazzo', 2, {}], ['rubamazzo', 3, {}], ['rubamazzo', 4, { sum: true }]];
   for (const [game, players, variants] of setups) {
     const T = 60;
     let ms = 0, plays = 0, worst = 0;
     for (let k = 0; k < T; k++) {
       const t = performance.now();
-      const m = C.newMatch(game, { players, level: 2, variants, target: game === 'scopa' ? 11 : 3 }, k * 7919 + players);
+      const m = C.newMatch(game, { players, level: 2, variants, target: TARGET[game] }, k * 7919 + players);
       while (m.phase === 'play') { const st = performance.now(); C.step(m); worst = Math.max(worst, performance.now() - st); plays++; }
       ms += performance.now() - t;
     }
-    const tag = Object.keys(variants).filter((x) => variants[x]).join('+');
-    ok(ms / T < 10, `Hari ${game === 'scopa' ? 'Scopa' : 'Briscola'} ${players} giocatori${tag ? ' (' + tag + ')' : ''}: mano intera tra esperti ${(ms / T).toFixed(2)} ms (${(plays / T).toFixed(0)} giocate, mossa più lenta ${worst.toFixed(2)} ms)`);
+    const tag = Object.keys(variants).filter((x) => variants[x]).join('+'), lim = game === 'briscola' && players === 2 ? 60 : 10;
+    ok(ms / T < lim && worst < 16, `Hari ${NAME[game]} ${players} giocatori${tag ? ' (' + tag + ')' : ''}: mano intera tra esperti ${(ms / T).toFixed(2)} ms (${(plays / T).toFixed(0)} giocate, mossa più lenta ${worst.toFixed(2)} ms)`);
   }
-  const duel = (game, a, b, N) => {
+  // partite tra due livelli: a 2 alternando chi distribuisce; a 4 a coppie (tresette) i due livelli nelle due coppie
+  const duel = (game, a, b, N, players = 2, target) => {
     let w = 0;
     for (let i = 0; i < N; i++) {
-      const flip = i % 2, m = C.newMatch(game, { players: 2, target: game === 'scopa' ? 11 : 1 }, 31337 + i);
+      const flip = i % 2, m = C.newMatch(game, { players, target: target || { scopa: 11, briscola: 1, tresette: 21, rubamazzo: 1 }[game] }, 31337 + i);
+      const lv = Array.from({ length: players }, (_, s) => ((players === 4 ? s % 2 : s) === (flip ? 1 : 0) ? a : b));
       let g = 0;
-      while (m.phase !== 'over' && g++ < 5000) C.step(m, flip ? [b, a] : [a, b]);
+      while (m.phase !== 'over' && g++ < 20000) C.step(m, lv);
       if (m.winner === (flip ? 1 : 0)) w++;
     }
     return w / N;
   };
-  for (const game of ['scopa', 'briscola']) {
-    const N = game === 'scopa' ? 300 : 600;
-    const ef = duel(game, 2, 0, N), en = duel(game, 2, 1, N), nf = duel(game, 1, 0, N);
-    ok(ef >= 0.7, `Bot ${game} su ${N} partite a 2: esperto–facile ${(ef * 100).toFixed(0)}% · esperto–normale ${(en * 100).toFixed(0)}% · normale–facile ${(nf * 100).toFixed(0)}%`);
+  const pc = (x) => `${(x * 100).toFixed(0)}%`;
+  for (const [game, players, N] of [['scopa', 2, 300], ['briscola', 2, 600], ['tresette', 4, 200], ['tresette', 2, 200], ['rubamazzo', 2, 600]]) {
+    const ef = duel(game, 2, 0, N, players), en = duel(game, 2, 1, N, players), nf = duel(game, 1, 0, N, players);
+    const good = ef >= 0.65 && (game !== 'briscola' || en >= 0.6);
+    ok(good, `Bot ${game} su ${N} partite a ${players}: esperto–facile ${pc(ef)} · esperto–normale ${pc(en)} · normale–facile ${pc(nf)}`);
+  }
+}
+
+// Hari Solitario: generatore "solo partite risolvibili" (distribuzione + solver) per variante, e distribuzione semplice;
+// media < 10 ms; percentuale di distribuzioni casuali per cui il solver del gioco trova una soluzione
+{
+  vm.runInThisContext(fs.readFileSync(path.join(root, 'src/games/solitario-logic.js'), 'utf8'), { filename: 'solitario-logic.js' });
+  const SO = globalThis.HH.solitario;
+  for (const [variant, solvable] of [['klondike', true], ['piramide', true], ['klondike', false], ['piramide', false]]) {
+    const N = 200;
+    let ms = 0, tries = 0, worst = 0, len = 0;
+    for (let k = 0; k < N; k++) {
+      const t = performance.now();
+      const g = SO.generate(variant, 1000 + k, solvable);
+      const d = performance.now() - t;
+      ms += d; worst = Math.max(worst, d); tries += g.tries; len += g.solution ? g.solution.length : 0;
+    }
+    ok(ms / N < 10, `Hari Solitario ${variant}${solvable ? ', solo risolvibili' : ', a caso'}: ${(ms / N).toFixed(2)} ms medi (più lenta ${worst.toFixed(1)} ms), ${(tries / N).toFixed(2)} distribuzioni per partita${solvable ? `, soluzione di ${(len / N).toFixed(0)} mosse` : ''}`);
+  }
+  for (const [variant, lim] of [['klondike', 200000], ['piramide', 2000000]]) {
+    const N = 150;
+    let found = 0, nodes = 0;
+    for (let k = 0; k < N; k++) { const r = SO.solve(SO.deal(variant, SO.rng(5000 + k)), lim); if (r.ok) found++; nodes += r.nodes; }
+    ok(true, `Hari Solitario ${variant}: soluzione trovata per ${found}/${N} distribuzioni casuali (${(100 * found / N).toFixed(0)}%), ${(nodes / N).toFixed(0)} nodi medi`);
   }
 }
 

@@ -126,6 +126,17 @@
     { id: 'briscola', name: 'Hari Briscola', since: '0.39.0', rules: 'r_briscola',
       rulesEn: 'The classic Italian trick-taking game with the 40-card regional decks: the card under the deck sets the trump suit. The highest trump takes the trick, otherwise the highest card of the suit led. Aces and threes are worth the most: score more than 60 of the 120 points! 2 players, 4 in pairs, or 3.',
       files: [...CARDS_CSS, 'src/games/briscola.css', ...NET, ...CARDS_JS('briscola')], extra: DECKS_IT },
+    { id: 'tresette', name: 'Hari Tresette', since: '0.40.0', rules: 'r_tresette',
+      rulesEn: 'The classic Italian trick-taking game, in pairs with the 40-card regional decks: follow suit, the 3 is the strongest card, then 2 and Ace. Aces are worth a point, 2, 3 and face cards a third. Declare your accusi and signal to your partner! 4 players in pairs or 2 players.',
+      files: [...CARDS_CSS, 'src/games/tresette.css', ...NET, ...CARDS_JS('tresette')], extra: DECKS_IT },
+    { id: 'rubamazzo', name: 'Hari Rubamazzo', since: '0.40.0', rules: 'r_rubamazzo',
+      rulesEn: 'The fun Italian card game with the 40-card regional decks: take the card of the same value from the table, or steal a whole pile when its top card matches yours! Whoever ends with the most cards wins. From 2 to 4 players, each for themselves.',
+      files: [...CARDS_CSS, 'src/games/rubamazzo.css', ...NET, ...CARDS_JS('rubamazzo')], extra: DECKS_IT },
+    // solitario: un posto solo, niente rete né turni (non usa cards-core/cards-net), ma i disegni e la scelta del mazzo
+    // comuni (cards-art.js, HH.cardDecks in cards-table.js)
+    { id: 'solitario', name: 'Hari Solitario', since: '0.40.0', rules: 'r_solitario',
+      rulesEn: 'Two solitaires with the 40-card regional decks: Klondike (build the foundations from Ace to King, columns going down with different suits) and the Pyramid of 11 (remove pairs of free cards that add up to 11). By default every deal is checked by a solver: it can always be won!',
+      files: [...CARDS_CSS, 'src/games/solitario.css', 'src/themes/index.js', 'src/cards/cards-art.js', 'src/cards/cards-table.js', 'src/games/solitario-logic.js', 'src/games/solitario-ui.js'], extra: DECKS_IT },
     // voce di sistema (speechSynthesis, solo voci locali) in colors-voice.js; senza voce il nome appare nel fumetto
     { id: 'colors', name: 'Hari Colors', since: '0.27.0', rules: 'r_colors',
       rulesEn: 'Hari says a colour out loud: tap the shape of that colour as fast as you can! Quick answers and streaks score more. Later, colour words appear written in a different ink: tap the INK colour you hear, not the word.',

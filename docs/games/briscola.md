@@ -49,11 +49,12 @@ segnali non ci sono.
 |---|---|
 | Facile | una carta a caso |
 | Normale | di mano un liscio (senza punti, non di briscola); se il compagno prende, carica; prende con lo stesso seme quando può; taglia con la briscola più bassa se in tavola ci sono almeno 10 punti; altrimenti scarta la carta meno preziosa |
-| Esperto | come il normale, più il **conto delle carte uscite**: esce con un carico se nessuna carta non vista può batterlo, non carica il compagno se un avversario dopo può ribaltare, non spreca asso e tre di briscola su poco, taglia anche per 4 punti quando il mazzo sta finendo; **a 2 giocatori, a mazzo finito**, conosce tutte le carte e gioca la mossa migliore con una ricerca completa (minimax sulle ultime ≤ 3 carte a testa) |
-Forza misurata (`npm run bench`, 600 partite a 2 da una mano): esperto–facile **90 %**, normale–facile **88 %**,
-esperto–normale **51 %** (nella briscola a 2 la fortuna delle carte pesa molto e il normale è già solido: l'esperto
-migliora soprattutto il finale). Test: l'esperto batte il facile in almeno il 70 % delle partite; la ricerca del finale
-coincide con un minimax scritto nel test.
+| Esperto | come il normale, più il **conto delle carte uscite**: esce con un carico se nessuna carta non vista può batterlo, non carica il compagno se un avversario dopo può ribaltare, non spreca asso e tre di briscola su poco, taglia anche per 4 punti quando il mazzo sta finendo. **A 2 giocatori** gioca col **Monte Carlo sui mondi possibili**: distribuisce a caso 48 volte le carte che non vede (mano dell'avversario e mazzo, con la briscola girata che resta l'ultima), gioca ogni mondo fino alla fine della mano per ognuna delle sue carte (con la politica del normale per entrambi; quando nel mondo il mazzo finisce, le ultime 3 carte con la ricerca esatta) e sceglie la carta con la differenza di punti media migliore; con ≤ 6 carte nel mazzo conta la probabilità di vincere la mano (più di 60) invece dei soli punti. **A mazzo finito** conosce tutte le carte e gioca la mossa migliore con una ricerca completa (minimax sulle ultime ≤ 3 carte a testa; a parità di valore preferisce la carta che rende di più contro un avversario "da manuale") |
+Forza misurata (`npm run bench`, 600 partite a 2 da una mano): esperto–facile **91 %**, normale–facile **88 %**,
+esperto–normale **63 %** (prima del Monte Carlo era 51 %: nella briscola a 2 la fortuna delle carte pesa molto e il
+normale è già solido). Costo: una mano intera tra due esperti a 2 ≈ 37 ms in Node (mossa più lenta ≈ 10 ms; il benchmark chiede < 60 ms e < 16 ms). Test:
+l'esperto batte il facile in almeno il 70 % delle partite; la ricerca del finale coincide con un minimax scritto nel test;
+il benchmark controlla esperto–normale ≥ 60 %.
 
 ## Fragoline
 Vittoria contro il computer: 3 fragoline con un distacco medio di almeno 40 punti carta per mano, 2 con almeno 15,

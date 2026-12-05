@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { load } from './_load.mjs';
 import { loadStub, virtualClock } from './_mp-stub.mjs';
 
-const HH = load('src/cards/cards-core.js', 'src/games/scopa-logic.js', 'src/games/briscola-logic.js', 'src/cards/cards-net.js');
+const HH = load('src/cards/cards-core.js', 'src/games/scopa-logic.js', 'src/games/briscola-logic.js', 'src/games/tresette-logic.js', 'src/games/rubamazzo-logic.js', 'src/cards/cards-net.js');
 loadStub();
 const C = HH.cards;
 const SLOW = process.env.CI ? 3 : 1;
@@ -20,9 +20,10 @@ const sortN = (a) => a.slice().sort((x, y) => x - y);
 // carte di una partita (dove stanno adesso), ricavate dallo stato grezzo
 function allCards(m) {
   const h = m.h;
-  const out = [...h.deck, ...h.hands.flat(), ...h.caps.flat()];
+  const out = [...h.deck, ...h.hands.flat(), ...(h.caps || []).flat()];
   if (h.table) out.push(...h.table);
   if (h.trick) out.push(...h.trick.map((p) => p[1]));
+  if (h.piles) out.push(...h.piles.flat());
   return out;
 }
 // carte che un posto NON deve vedere: mani degli altri e mazzo (tranne la briscola girata, che è pubblica)
@@ -32,13 +33,16 @@ function hiddenFor(m, seat) {
   h.deck.forEach((c) => hid.add(c));
   // la briscola girata è pubblica: tutti l'hanno vista e sanno chi la pesca (l'ultimo a pescare)
   if (m.game === 'briscola') hid.delete(h.trump);
+  // tresette: carte diventate pubbliche (accusate, o pescate e mostrate nel tresette a 2)
+  if (h.known) h.known.forEach(([, c]) => hid.delete(c));
   return hid;
 }
 // tutte le carte nei campi "di carte" di un oggetto (vista o messaggio): coppie [posto, carta] nelle mani della briscola
 const pairs = (x) => (Array.isArray(x) ? x.map((p) => (Array.isArray(p) ? p[1] : p)) : []);
 const EXTRACT = {
   hand: (x) => x, table: (x) => x, gone: (x) => x, cards: (x) => pairs(x), t: (x) => x, trump: (x) => [x], c: (x) => [x],
-  trick: (x) => pairs(x), lastTrick: (x) => (x ? pairs(x.cards) : []), lastPlay: (x) => (x ? [x.c, ...x.t] : []), rest: (x) => (x ? x.cards : []),
+  known: (x) => pairs(x), piles: (x) => x.map((p) => p.top),
+  trick: (x) => pairs(x), lastTrick: (x) => (x ? pairs(x.cards) : []), lastPlay: (x) => (x ? [x.c, ...(x.t || [])] : []), rest: (x) => (x ? x.cards : []),
 };
 function cardsIn(o, keys, out = []) {
   if (Array.isArray(o)) { o.forEach((x) => cardsIn(x, keys, out)); return out; }
@@ -68,12 +72,15 @@ test('mazzo: 40 carte distinte, 4 semi × 10 valori; mescolata deterministica co
 const SETUPS = [
   ['scopa', 2, {}], ['scopa', 3, {}], ['scopa', 4, {}], ['scopa', 4, { scopone: true }], ['scopa', 4, { scopone9: true }], ['scopa', 2, { rebello: true, napola: true }],
   ['briscola', 2, {}], ['briscola', 3, {}], ['briscola', 4, { signals: true }],
+  ['tresette', 4, {}], ['tresette', 4, { signals: true }], ['tresette', 2, {}], ['tresette', 4, { accusi: false }],
+  ['rubamazzo', 2, {}], ['rubamazzo', 3, {}], ['rubamazzo', 4, {}], ['rubamazzo', 2, { sum: true, all: true }],
 ];
+const TARGET = { scopa: 11, briscola: 2, tresette: 21, rubamazzo: 2 };
 
 test('partite intere tra bot: carte conservate a ogni passo, viste senza carte coperte degli altri', () => {
   for (const [game, players, variants] of SETUPS) {
     for (let seed = 1; seed <= 25 * SLOW; seed++) {
-      const m = C.newMatch(game, { players, target: game === 'scopa' ? 11 : 2, level: seed % 3, variants }, seed * 7919);
+      const m = C.newMatch(game, { players, target: TARGET[game], level: seed % 3, variants }, seed * 7919);
       const want = game === 'briscola' && players === 3 ? 39 : 40;
       let guard = 0;
       while (m.phase !== 'over' && guard++ < 20000) {
@@ -92,20 +99,20 @@ test('partite intere tra bot: carte conservate a ogni passo, viste senza carte c
       }
       assert.equal(m.phase, 'over', `${game}/${players} seme ${seed}: partita non finita`);
       assert.ok(m.winner >= 0 && m.winner < m.scores.length);
-      if (game === 'scopa') assert.ok(m.scores[m.winner] >= m.opts.target && m.scores.filter((x) => x === m.scores[m.winner]).length === 1);
+      if (game === 'scopa' || game === 'tresette') assert.ok(m.scores[m.winner] >= m.opts.target && m.scores.filter((x) => x === m.scores[m.winner]).length === 1);
       else assert.equal(m.won[m.winner], m.opts.target);
     }
   }
 });
 
 test('determinismo col seme e ripresa da JSON a metà partita identica', () => {
-  for (const [game, players] of [['scopa', 2], ['scopa', 4], ['briscola', 2], ['briscola', 3]]) {
+  for (const [game, players] of [['scopa', 2], ['scopa', 4], ['briscola', 2], ['briscola', 3], ['tresette', 4], ['tresette', 2], ['rubamazzo', 3]]) {
     const run = (m) => { let g = 0; while (m.phase !== 'over' && g++ < 20000) C.step(m); return JSON.stringify(m); };
-    const a = C.newMatch(game, { players, target: game === 'scopa' ? 11 : 2, level: 2 }, 12345);
-    const b = C.newMatch(game, { players, target: game === 'scopa' ? 11 : 2, level: 2 }, 12345);
+    const a = C.newMatch(game, { players, target: TARGET[game], level: 2 }, 12345);
+    const b = C.newMatch(game, { players, target: TARGET[game], level: 2 }, 12345);
     assert.equal(run(a), run(b), `${game}/${players}: stesso seme, partite diverse`);
     // a metà: salvo, riprendo da JSON, le due continuazioni coincidono
-    const c = C.newMatch(game, { players, target: game === 'scopa' ? 11 : 2, level: 2 }, 999);
+    const c = C.newMatch(game, { players, target: TARGET[game], level: 2 }, 999);
     for (let i = 0; i < 25; i++) C.step(c);
     const saved = JSON.parse(JSON.stringify(c));
     assert.ok(C.validate(saved));
@@ -130,9 +137,9 @@ test('mosse illegali o fuori turno rifiutate, la partita non cambia', () => {
 function netGame({ game, players, seed, mate = false, dropAt = -1, loss = 0 }) {
   const clock = virtualClock();
   let [hl, gl] = HH.mp.loopback({ latency: 30, jitter: 10, loss, clock, seed });
-  const gseat = players === 4 && mate ? 2 : 1;
+  const gseat = players === 4 && mate && game !== 'rubamazzo' ? 2 : 1;
   const seats = Array.from({ length: players }, (_, i) => (i === 0 ? 'me' : i === gseat ? 'net' : 'bot'));
-  const m = C.newMatch(game, { players, target: game === 'scopa' ? 11 : 1, level: 1, seats }, seed);
+  const m = C.newMatch(game, { players, target: { scopa: 11, briscola: 1, tresette: 21, rubamazzo: 1 }[game], level: 1, seats }, seed);
   const log = [], sentLog = [];
   let drops = 0, joins = 0, rejected = 0, guestMoves = 0, movesAtDrop = -1, botAfterDrop = 0;
   // ogni messaggio dell'ospite viene registrato con le carte coperte per il client in quel momento
@@ -182,7 +189,7 @@ function netGame({ game, players, seed, mate = false, dropAt = -1, loss = 0 }) {
     if (v && v.turn === v.seat && v.seq !== lastSeq) {
       lastSeq = v.seq;
       // una volta sola: prima una mossa illegale (carta non sua), che deve essere rifiutata
-      if (!tried) { tried = true; const bad = C.view(m, 0).h.hand[0]; guest.move(game === 'scopa' ? { c: bad, t: [] } : { c: bad }); clock.advance(200); }
+      if (!tried) { tried = true; const bad = C.view(m, 0).h.hand[0]; guest.move(game === 'scopa' ? { c: bad, t: [] } : game === 'rubamazzo' ? { c: bad, take: [] } : { c: bad }); clock.advance(200); }
       guest.move(HH.cards.rules[game].bot(v.h, 1, Math.random, v.opts));
     }
   }
@@ -191,7 +198,8 @@ function netGame({ game, players, seed, mate = false, dropAt = -1, loss = 0 }) {
 }
 
 test('rete: partita completa ospite/client (2, 3, 4 giocatori), computer ai posti vuoti, nessuna carta nascosta nei messaggi', () => {
-  const runs = [['scopa', 2, false], ['scopa', 3, false], ['scopa', 4, true], ['scopa', 4, false], ['briscola', 2, false], ['briscola', 3, false], ['briscola', 4, true]];
+  const runs = [['scopa', 2, false], ['scopa', 3, false], ['scopa', 4, true], ['scopa', 4, false], ['briscola', 2, false], ['briscola', 3, false], ['briscola', 4, true],
+    ['tresette', 4, true], ['tresette', 4, false], ['tresette', 2, false], ['rubamazzo', 2, false], ['rubamazzo', 3, false], ['rubamazzo', 4, false]];
   for (const [game, players, mate] of runs) {
     for (let seed = 1; seed <= 2 * SLOW; seed++) {
       const r = netGame({ game, players, seed: seed * 31, mate });
@@ -222,7 +230,7 @@ test('rete: partita completa ospite/client (2, 3, 4 giocatori), computer ai post
 });
 
 test('rete: caduta del collegamento (il posto passa al computer) e riconnessione di un nuovo client', () => {
-  for (const game of ['scopa', 'briscola']) {
+  for (const game of ['scopa', 'briscola', 'tresette', 'rubamazzo']) {
     const r = netGame({ game, players: 2, seed: 77, dropAt: 6 });
     assert.equal(r.drops, 1, `${game}: caduta vista una volta`);
     assert.equal(r.joins, 2, `${game}: il nuovo client è entrato`);

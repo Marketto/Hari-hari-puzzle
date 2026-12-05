@@ -30,6 +30,7 @@ let fails = 0;
 const ok = (c, msg) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${msg}`); if (!c) fails++; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+const NET2 = {};
 const CD = (page, fn, a) => page.evaluate(([src, x]) => new Function('c', 'x', 'return (' + src + ')(c, x)')(document.querySelector('#board')._cards, x), [fn.toString(), a]);
 
 async function open({ game, w = 402, h = 874, scheme = 'light', lang = 'it', reduced = false, store = {} }) {
@@ -48,7 +49,7 @@ async function open({ game, w = 402, h = 874, scheme = 'light', lang = 'it', red
   await page.waitForFunction(() => window.HH && HH.catalog);
   await sleep(400);
   await page.tap(`[data-game="${game}"]`);
-  await page.waitForFunction(() => document.querySelector('#board') && document.querySelector('#board')._cards, null, { timeout: 20000 });
+  await page.waitForFunction(() => document.querySelector('#board') && (document.querySelector('#board')._cards || document.querySelector('#board')._sol), null, { timeout: 20000 });
   await sleep(900);
   const v = await page.$('#fsVeil:not([hidden]), .fs-veil:not([hidden])');
   if (v) { await v.click().catch(() => {}); await sleep(300); }
@@ -71,11 +72,11 @@ async function setup(page, { players, level, target, variants = [] }) {
 }
 // scelta del mazzo dall'elenco: ricerca e tocco sulla riga
 async function pickDeck(page, id, query) {
-  await tapEl(page, '[data-act="deck"]');
+  await tapEl(page, (await page.$('.cd-sheet:not([hidden]) [data-act="deck"]')) ? '.cd-sheet:not([hidden]) [data-act="deck"]' : '[data-act="deck"]');
   await page.waitForSelector('.cd-pick');
   if (query) { await page.fill('.cd-pk-q', query); await sleep(150); }
   await tapEl(page, `.cd-pk-o[data-deck="${id}"]`);
-  await page.waitForFunction((d) => document.querySelector('#board')._cards.deck() === d && window.HH.decks && window.HH.decks[d], id, { timeout: 15000 });
+  await page.waitForFunction((d) => (document.querySelector('#board')._cards || document.querySelector('#board')._sol).deck() === d && window.HH.decks && window.HH.decks[d], id, { timeout: 15000 });
   await sleep(200);
   if (await page.$('.cd-pick')) await tapEl(page, '[data-pk="close"]');
 }
@@ -249,7 +250,7 @@ if (!ONLY || ONLY === 'views') {
 }
 
 /* ---------- multigiocatore tra due pagine (HH.mp vero) ---------- */
-if (!ONLY || ONLY === 'net') {
+{
   const INIT = () => {
     const realGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     let mic = null;
@@ -282,7 +283,7 @@ if (!ONLY || ONLY === 'net') {
       return start.apply(this, a);
     };
   };
-  async function phone(name, scheme) {
+  async function phone(name, scheme, game = 'scopa') {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme, serviceWorkers: 'block', hasTouch: true, isMobile: true });
     await ctx.grantPermissions(['microphone', 'camera'], { origin: `http://localhost:${PORT}` });
     await ctx.addInitScript(INIT);
@@ -291,31 +292,37 @@ if (!ONLY || ONLY === 'net') {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await page.goto(URL);
-    await page.evaluate(() => { for (const [k, v] of Object.entries({ 'tut:scopa': 1, lang: 'it', anConsent: false, legal: { v: 999, at: 1 }, wizard: { v: '999' } })) localStorage.setItem('harihari:' + k, JSON.stringify(v)); });
+    await page.evaluate((g) => { for (const [k, v] of Object.entries({ ['tut:' + g]: 1, lang: 'it', anConsent: false, legal: { v: 999, at: 1 }, wizard: { v: '999' } })) localStorage.setItem('harihari:' + k, JSON.stringify(v)); }, game);
     await page.goto(URL);
     await sleep(400);
-    await page.evaluate(() => document.querySelector('.card[data-game="scopa"]').click());
+    await page.evaluate((g) => document.querySelector(`.card[data-game="${g}"]`).click(), game);
     await page.waitForFunction(() => (document.querySelector('#board') || {})._cards, null, { timeout: 20000 });
     await sleep(900);
     const v = await page.$('#fsVeil:not([hidden]), .fs-veil:not([hidden])');
     if (v) { await v.click().catch(() => {}); await sleep(300); }
     return { name, ctx, page };
   }
+  // abbinamento col suono tra due pagine: il client si mette in ascolto, l'ospite canta (foglio della nuova partita: "Gioca insieme")
+  async function pairPhones(A, B, before) {
+    const relay = (from, to) => async (pcm, sr) => {
+      try { await to.page.evaluate(([p, s]) => window.__mic.play(p, s, 0.5), [pcm, sr]); } catch (e) { /* pagina chiusa */ }
+      try { await from.page.evaluate(([p, s]) => window.__mic.play(p, s, 0.3), [pcm, sr]); } catch (e) { /* pagina chiusa */ }
+    };
+    await Promise.all([A.page.exposeFunction('__mpTx', relay(A, B)), B.page.exposeFunction('__mpTx', relay(B, A))]);
+    await B.page.waitForSelector('.cd-setup'); await B.page.click('[data-act="netgo"]');
+    await B.page.waitForSelector('.mp-choose'); await B.page.click('[data-act="join"]');
+    await B.page.waitForSelector('.mp-listen', { timeout: 8000 });
+    await A.page.waitForSelector('.cd-setup');
+    if (before) await before(A.page);
+    await A.page.click('[data-act="netgo"]');
+    await A.page.waitForSelector('.mp-choose'); await A.page.click('[data-act="host"]');
+    await Promise.all([A.page.waitForSelector('.mp-sas', { timeout: 60000 }), B.page.waitForSelector('.mp-sas', { timeout: 60000 })]);
+    await A.page.click('[data-act="sas-yes"]'); await B.page.click('[data-act="sas-yes"]');
+    await Promise.all([A, B].map((ph) => ph.page.waitForFunction(() => { const c = document.querySelector('#board')._cards; return c.view() && c.view().phase === 'play' && !c.busy(); }, null, { timeout: 30000 })));
+  }
+  if (!ONLY || ONLY === 'net') {
   const A = await phone('host', 'light'), B = await phone('guest', 'dark');
-  const relay = (from, to) => async (pcm, sr) => {
-    try { await to.page.evaluate(([p, s]) => window.__mic.play(p, s, 0.5), [pcm, sr]); } catch (e) { /* pagina chiusa */ }
-    try { await from.page.evaluate(([p, s]) => window.__mic.play(p, s, 0.3), [pcm, sr]); } catch (e) { /* pagina chiusa */ }
-  };
-  await Promise.all([A.page.exposeFunction('__mpTx', relay(A, B)), B.page.exposeFunction('__mpTx', relay(B, A))]);
-  // l'ospite si mette in ascolto, poi l'host canta (dal foglio della nuova partita: "Gioca insieme")
-  await B.page.waitForSelector('.cd-setup'); await B.page.click('[data-act="netgo"]');
-  await B.page.waitForSelector('.mp-choose'); await B.page.click('[data-act="join"]');
-  await B.page.waitForSelector('.mp-listen', { timeout: 8000 });
-  await A.page.waitForSelector('.cd-setup'); await A.page.click('[data-act="netgo"]');
-  await A.page.waitForSelector('.mp-choose'); await A.page.click('[data-act="host"]');
-  await Promise.all([A.page.waitForSelector('.mp-sas', { timeout: 60000 }), B.page.waitForSelector('.mp-sas', { timeout: 60000 })]);
-  await A.page.click('[data-act="sas-yes"]'); await B.page.click('[data-act="sas-yes"]');
-  await Promise.all([A, B].map((ph) => ph.page.waitForFunction(() => { const c = document.querySelector('#board')._cards; return c.view() && c.view().phase === 'play' && !c.busy(); }, null, { timeout: 30000 })));
+  await pairPhones(A, B);
   ok(await CD(A.page, (c) => c.mode()) === 'host' && await CD(B.page, (c) => c.mode()) === 'guest', 'rete: abbinati col suono, uno ospita e uno si unisce');
   ok(await CD(B.page, (c) => c.match()) === null, 'rete: il client non ha la partita vera, solo la sua vista');
   const gv = await CD(B.page, (c) => c.view());
@@ -344,6 +351,321 @@ if (!ONLY || ONLY === 'net') {
   ok((await CD(A.page, (c) => c.match())).seq > seq0 + 2, "rete: dopo l'uscita la partita dell'ospite continua col computer");
   ok(!!(await B.page.$('.cd-setup')), 'rete: il client torna alle opzioni per giocare da solo');
   await Promise.all([shot(A.page, 'cards-net-host-after'), shot(B.page, 'cards-net-guest-after')]);
+  await A.ctx.close(); await B.ctx.close();
+  }
+  NET2.phone = phone; NET2.pair = pairPhones;
+}
+
+/* ---------- fase 2: Hari Tresette, Hari Rubamazzo, Hari Solitario ---------- */
+const SO = (page, fn, a) => page.evaluate(([src, x]) => new Function('c', 'x', 'return (' + src + ')(c, x)')(document.querySelector('#board')._sol, x), [fn.toString(), a]);
+// una giocata coi tocchi: due tocchi su una carta giocabile; se si apre la scelta (accuso e carta, segnale, presa o
+// furto) si tocca la prima voce (pick: preferenza su come scegliere la carta)
+async function playOne2(page, { pick = 'first', chooseShot = '' } = {}) {
+  const legal = await CD(page, (c) => c.legal());
+  if (!legal.length) return false;
+  const one = (m) => (Array.isArray(m) ? m[m.length - 1] : m);
+  let mv = legal[0];
+  if (pick === 'steal') mv = legal.find((m) => one(m).steal !== undefined) || legal.find((m) => one(m).take && one(m).take.length) || legal[0];
+  else if (pick === 'multi') mv = legal.find((m) => legal.filter((x) => one(x).c === one(m).c).length > 1) || legal[0];
+  const c = one(mv).c;
+  const at = await CD(page, (x, k) => x.at(k), 'c' + c);
+  if (!at) return false;
+  await page.touchscreen.tap(at[0], at[1]);
+  await sleep(320);                       // la carta scelta si alza (transizione): poi si tocca la parte che si vede
+  const at2 = await CD(page, (x, k) => x.at(k), 'c' + c);
+  if (!at2) return false;
+  await page.touchscreen.tap(at2[0], at2[1]);
+  await sleep(250);
+  if (await page.$('.cd-ch')) { if (chooseShot) await shot(page, chooseShot); await tapEl(page, '.cd-ch'); }
+  return true;
+}
+async function playMatch2(page, { max = 600, shots = {}, pick } = {}) {
+  let moves = 0, sums = 0;
+  for (let i = 0; i < 6000 && moves < max; i++) {
+    const st = await CD(page, (c) => { const m = c.match(); return { busy: c.busy(), phase: m && m.phase, legal: c.legal().length, sheet: !!document.querySelector('.cd-sheet:not([hidden]) .cd-sum') }; });
+    if (st.phase === 'over') break;
+    if (st.sheet && st.phase === 'end') {
+      if (!sums++ && shots.summary) await shot(page, shots.summary);
+      await tapEl(page, '[data-act="next"]');
+      await sleep(300);
+      continue;
+    }
+    if (!st.busy && st.legal) {
+      if (await playOne2(page, { pick, chooseShot: moves === 0 && shots.choose ? shots.choose : '' })) moves++;
+      if (moves === 3 && shots.first) { await sleep(150); await shot(page, shots.first); }
+      continue;
+    }
+    await sleep(100);
+  }
+  return moves;
+}
+async function startGame(page, opts, deck, query) {
+  await setup(page, opts);
+  if (deck) await pickDeck(page, deck, query);
+  await tapEl(page, '[data-act="start"]');
+  await page.waitForFunction(() => { const c = document.querySelector('#board')._cards; return c.match() && !c.busy(); }, null, { timeout: 15000 });
+}
+// trascinamento col dito vero (eventi touch di Chromium, come sul telefono)
+async function touchDrag(page, from, to) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from[0], y: from[1] }] });
+  const N = 8;
+  for (let i = 1; i <= N; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from[0] + (to[0] - from[0]) * i / N, y: from[1] + (to[1] - from[1]) * i / N }] }); await sleep(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+  await sleep(120);
+}
+
+if (!ONLY || ONLY === 'solo2') {
+  // Hari Tresette: 4 a coppie, computer facile, a 21, carte piacentine; partita intera coi tocchi (accusi e segnali attivi)
+  {
+    const { ctx, page } = await open({ game: 'tresette', reduced: true });
+    await shot(page, 'cards2-tresette-setup');
+    await startGame(page, { players: 4, level: 0, target: 21 }, 'piacentine', 'piac');
+    const moves = await playMatch2(page, { shots: { summary: 'cards2-tresette-summary', first: 'cards2-tresette-play', choose: 'cards2-tresette-choose' } });
+    const m = await CD(page, (c) => c.match());
+    ok(m.phase === 'over', `Hari Tresette: partita intera a coppie coi tocchi (${moves} giocate, ${m.hand + 1} mani, punti ${m.scores.join('-')})`);
+    ok(m.log.every((r) => r.detail.cards.reduce((a, b) => a + b, 0) === 11), 'tresette: 11 punti di carte in ogni mano');
+    await sleep(2800);
+    if (m.winner === 0) ok(!!(await page.$('#winDlg:not([hidden])')), 'tresette, vittoria: finestra con le fragoline');
+    else ok(!!(await page.$('.cd-sum [data-act="again"]')), 'tresette, sconfitta: riepilogo con la rivincita');
+    await shot(page, 'cards2-tresette-end');
+    await ctx.close();
+  }
+  // Hari Rubamazzo: 3 giocatori, normale, una mano, carte siciliane, tema scuro; si preferiscono i furti
+  {
+    const { ctx, page } = await open({ game: 'rubamazzo', scheme: 'dark', reduced: true });
+    await startGame(page, { players: 3, level: 1, target: 1 }, 'siciliane', 'sicil');
+    const moves = await playMatch2(page, { pick: 'steal', shots: { first: 'cards2-rubamazzo-play-dark', summary: 'cards2-rubamazzo-summary-dark' } });
+    const m = await CD(page, (c) => c.match());
+    ok(m.phase === 'over', `Hari Rubamazzo: partita intera a 3 coi tocchi (${moves} giocate, ${m.hand + 1} mani, carte ${m.log.map((r) => r.pts.join('-')).join(' · ')})`);
+    ok(m.log.every((r) => r.pts.reduce((a, b) => a + b, 0) + r.detail.left === 40), 'rubamazzo: 40 carte tra mazzetti e tavola');
+    await sleep(2800);
+    await shot(page, 'cards2-rubamazzo-end-dark');
+    await ctx.close();
+  }
+}
+
+if (!ONLY || ONLY === 'views2') {
+  // tresette: accuso col pulsante "Accusa" (si ridistribuisce finché la mano ha un accuso), segnali e carte in tavola
+  {
+    const { ctx, page } = await open({ game: 'tresette' });
+    await startGame(page, { players: 4, level: 1, target: 31 });
+    let tries = 0;
+    for (; tries < 40; tries++) {
+      const has = await page.evaluate(() => { const m = document.querySelector('#board')._cards.match(); return HH.tresette.accusiOf(m.h.hands[0]).length > 0; });
+      if (has) break;
+      await tapEl(page, '[data-act="opts"]'); await tapEl(page, '[data-act="start"]');
+      await page.waitForFunction(() => { const c = document.querySelector('#board')._cards; return c.match() && !c.busy(); }, null, { timeout: 15000 });
+    }
+    // aspetta il mio turno
+    await page.waitForFunction(() => { const c = document.querySelector('#board')._cards; return c.legal().length > 0 || c.match().h.tricks > 0; }, null, { timeout: 20000 });
+    const btn = await page.$('[data-act="tsacc"]');
+    ok(!!btn, `tresette: accuso riconosciuto, pulsante "Accusa" (${tries + 1} distribuzioni)`);
+    await shot(page, 'cards2-tresette-accusa');
+    if (btn) {
+      await tapEl(page, '[data-act="tsacc"]');
+      await page.waitForSelector('.ts-burst', { timeout: 3000 }).catch(() => {});
+      await sleep(350);
+      ok(!!(await page.$('.ts-burst')), 'tresette: fumetto dell\'accuso con le carte');
+      await shot(page, 'cards2-tresette-accuso');
+      await page.waitForFunction(() => !document.querySelector('#board')._cards.busy(), null, { timeout: 10000 });
+      const acc = await CD(page, (c) => c.match().h.acc.filter((a) => a.seat === 0).length);
+      ok(acc === 1, 'tresette: accuso registrato nella partita');
+    }
+    await playMatch2(page, { max: 4 });
+    await sleep(1200);
+    await shot(page, 'cards2-tresette-4p-light');
+    await ctx.close();
+  }
+  // tresette a 2 (con la pescata) in orizzontale, scuro, carte salisburghesi
+  {
+    const { ctx, page } = await open({ game: 'tresette', w: 874, h: 402, scheme: 'dark' });
+    await startGame(page, { players: 2, level: 2, target: 21 }, 'salisburghesi', 'salis');
+    await playMatch2(page, { max: 5 });
+    await sleep(1500);
+    const m = await CD(page, (c) => c.match());
+    ok(m.opts.players === 2 && m.h.deck.length < 20, 'tresette a 2: si pesca dopo ogni mano');
+    await shot(page, 'cards2-tresette-2p-landscape-dark');
+    await ctx.close();
+  }
+  // tresette in arabo (da destra a sinistra), poi ripresa dopo il ricaricamento
+  {
+    const { ctx, page } = await open({ game: 'tresette', lang: 'ar' });
+    await setup(page, { players: 4, level: 1 });
+    await shot(page, 'cards2-tresette-setup-ar');
+    await tapEl(page, '[data-act="start"]');
+    await sleep(2500);
+    await playMatch2(page, { max: 3 });
+    await sleep(1500);
+    await shot(page, 'cards2-tresette-ar');
+    // si fotografa la partita quando tocca a me (altrimenti il computer gioca mentre la pagina si ricarica)
+    await page.waitForFunction(() => { const c = document.querySelector('#board')._cards; return !c.busy() && c.legal().length > 0; }, null, { timeout: 20000 });
+    const before = await CD(page, (c) => JSON.stringify(c.match()));
+    await sleep(1200);
+    await page.reload();
+    await page.waitForFunction(() => window.HH && HH.catalog);
+    await sleep(600);
+    const v = await page.$('#fsVeil:not([hidden]), .fs-veil:not([hidden])');
+    if (v) { await v.click().catch(() => {}); await sleep(300); }
+    await page.waitForFunction(() => document.querySelector('#board') && document.querySelector('#board')._cards && document.querySelector('#board')._cards.match(), null, { timeout: 15000 });
+    ok(before === await CD(page, (c) => JSON.stringify(c.match())), 'tresette: ripresa dopo il ricaricamento, stessa partita');
+    await ctx.close();
+  }
+  // rubamazzo a 4 (ognuno per sé) in orizzontale, arabo, carte piemontesi (semi francesi)
+  {
+    const { ctx, page } = await open({ game: 'rubamazzo', w: 874, h: 402, lang: 'ar' });
+    await startGame(page, { players: 4, level: 2, target: 1 }, 'piemontesi', 'piem');
+    ok(await page.$$eval('.cd-left .cd-seat, .cd-right .cd-seat, .cd-top .cd-seat', (e) => e.length) === 3, 'rubamazzo a 4: tre avversari, nessuna coppia');
+    await playMatch2(page, { max: 4, pick: 'steal' });
+    await sleep(1500);
+    await shot(page, 'cards2-rubamazzo-4p-landscape-ar');
+    await ctx.close();
+  }
+  // rubamazzo a 2 verticale chiaro: la carta scelta mostra che cosa prende o ruba
+  {
+    const { ctx, page } = await open({ game: 'rubamazzo', w: 360, h: 760 });
+    await startGame(page, { players: 2, level: 1, target: 2, variants: ['sum'] }, 'napoletane', 'napol');
+    let hint = false;
+    for (let i = 0; i < 30 && !hint; i++) {
+      await page.waitForFunction(() => { const c = document.querySelector('#board')._cards; return !c.busy() && (c.legal().length || c.match().phase !== 'play'); }, null, { timeout: 20000 });
+      const hot = await page.$('.cd-h.hot');
+      if (hot) {
+        const r = await hot.boundingBox();
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        await sleep(250);
+        hint = !!(await page.$('.cd-t.can, .rb-pile.steal'));
+        await shot(page, 'cards2-rubamazzo-hint-360');
+      }
+      await playOne2(page, { pick: 'steal' });
+    }
+    ok(hint, 'rubamazzo: la carta scelta illumina la carta da prendere o il mazzetto da rubare');
+    await ctx.close();
+  }
+}
+
+if (!ONLY || ONLY === 'sol') {
+  // esegue una mossa del solitario coi tocchi veri: tocco (mazzo, carta in fondazione, coppia) o trascinamento
+  async function solMove(page, mv) {
+    const n0 = await SO(page, (c) => c.save().hist.length);
+    if (mv.t === 'draw') {
+      const at = (await SO(page, (c) => c.at('stock'))) || (await SO(page, (c) => c.dropAt('stock')));
+      await page.touchscreen.tap(at[0], at[1]);
+    } else if (mv.t === 'p') {
+      const key = (i) => SO(page, (c, j) => { const s = c.state(); return 'c' + (j < 0 ? s.waste[s.waste.length - 1] : s.pyr[j]); }, i);
+      const ka = await key(mv.a), kb = await key(mv.b);
+      const a = await SO(page, (c, k) => c.at(k), ka);
+      await page.touchscreen.tap(a[0], a[1]);
+      await sleep(150);
+      if ((await SO(page, (c) => c.save().hist.length)) === n0) { const b = await SO(page, (c, k) => c.at(k), kb); await page.touchscreen.tap(b[0], b[1]); }
+    } else {
+      const card = await SO(page, (c, m) => {
+        const s = c.state();
+        if (m.t === 'fb') return 'c' + (m.s * 10 + s.found[m.s] - 1);
+        return 'c' + (m.from < 0 ? s.waste[s.waste.length - 1] : s.cols[m.from][s.cols[m.from].length - (m.n || 1)]);
+      }, mv);
+      const from = await SO(page, (c, k) => c.at(k), card);
+      if (mv.t === 'f') await page.touchscreen.tap(from[0], from[1]);
+      else { const to = await SO(page, (c, d) => c.dropAt(d), 't' + mv.to); await touchDrag(page, from, to); }
+    }
+    await sleep(380);           // due tocchi vicini in meno di 300 ms sarebbero un doppio tocco (zoom), non due tocchi
+    return (await SO(page, (c) => c.save().hist.length)) > n0;
+  }
+  async function solveAndPlay(page, label) {
+    let real = 0, forced = 0, guard = 0;
+    while (guard++ < 400) {
+      if (await SO(page, (c) => c.save().won)) break;
+      const plan = await page.evaluate(() => { const c = document.querySelector('#board')._sol; const r = HH.solitario.solve(c.state(), 300000); return r.ok ? r.moves.slice(0, 1) : null; });
+      if (!plan) break;
+      if (await solMove(page, plan[0])) real++;
+      else { forced++; console.log('  (mossa forzata: ' + JSON.stringify(plan[0]) + ')'); await SO(page, (c, m) => c.move(m), plan[0]); await sleep(100); }
+    }
+    const won = await SO(page, (c) => c.save().won);
+    ok(won && forced <= Math.max(2, real / 20), `${label}: vinto con l'aiuto del solver (${real} mosse coi tocchi e trascinamenti, ${forced} forzate)`);
+    return won;
+  }
+  // Klondike, solo partite risolvibili (di base): suggerimento, annulla, poi vittoria; verticale chiaro, carte napoletane
+  {
+    const { ctx, page } = await open({ game: 'solitario', reduced: true });
+    await page.waitForFunction(() => { const s = document.querySelector('#board')._sol; return s && s.state(); }, null, { timeout: 15000 });
+    await shot(page, 'cards2-solitario-klondike');
+    const st = await SO(page, (c) => c.state());
+    ok(st.k === 'klondike' && st.cols.length === 7 && st.stock.length === 12, 'solitario: Klondike a 7 colonne, 12 carte nel mazzo');
+    await tapEl(page, '.so-tools [data-act="hint"]');
+    ok(!!(await page.$('.so-hint')) && (await SO(page, (c) => c.save().hints)) === 1, 'solitario: suggerimento dal solver (carta illuminata)');
+    await shot(page, 'cards2-solitario-hint');
+    // una mossa e poi Annulla dal menu del gioco
+    await solMove(page, { t: 'draw' });
+    const h1 = await SO(page, (c) => c.save().hist.length);
+    await tapEl(page, '#gFsMenu'); await tapEl(page, '[data-fs="undo"]');
+    await sleep(300);
+    ok((await SO(page, (c) => c.save().hist.length)) === h1 - 1, 'solitario: Annulla torna indietro di una mossa');
+    const won = await solveAndPlay(page, 'Solitario Klondike');
+    await sleep(1500);
+    if (won) ok(!!(await page.$('#winDlg:not([hidden])')), 'solitario: finestra della vittoria con le fragoline');
+    await shot(page, 'cards2-solitario-won');
+    await ctx.close();
+  }
+  // Piramide dell'11 dal foglio delle opzioni, tema scuro, carte trentine; vittoria
+  {
+    const { ctx, page } = await open({ game: 'solitario', scheme: 'dark', reduced: true });
+    await page.waitForFunction(() => { const s = document.querySelector('#board')._sol; return s && s.state(); }, null, { timeout: 15000 });
+    await tapEl(page, '.so-tools [data-act="opts"]');
+    await tapEl(page, '[data-o="variant"][data-v="piramide"]');
+    await pickDeck(page, 'trentine', 'trent');
+    await shot(page, 'cards2-solitario-setup-dark');
+    await tapEl(page, '[data-act="start"]');
+    await sleep(500);
+    ok((await SO(page, (c) => c.state().k)) === 'piramide', 'solitario: Piramide dell\'11 scelta dalle opzioni');
+    await shot(page, 'cards2-solitario-piramide-dark');
+    await solveAndPlay(page, 'Solitario Piramide');
+    await sleep(1500);
+    await shot(page, 'cards2-solitario-piramide-won-dark');
+    await ctx.close();
+  }
+  // orizzontale e arabo: impaginazione
+  {
+    const { ctx, page } = await open({ game: 'solitario', w: 874, h: 402, lang: 'ar' });
+    await page.waitForFunction(() => { const s = document.querySelector('#board')._sol; return s && s.state(); }, null, { timeout: 15000 });
+    for (let i = 0; i < 6; i++) { const pl = await page.evaluate(() => { const r = HH.solitario.solve(document.querySelector('#board')._sol.state(), 100000); return r.ok ? r.moves[0] : null; }); if (pl) await solMove(page, pl); }
+    await sleep(500);
+    await shot(page, 'cards2-solitario-landscape-ar');
+    const over = await page.evaluate(() => { const b = document.querySelector('.so-board').getBoundingClientRect(); return [...document.querySelectorAll('.so-c')].some((e) => { const r = e.getBoundingClientRect(); return r.right > b.right + 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1; }); });
+    ok(!over, 'solitario in orizzontale: tutte le carte dentro il tavolo');
+    await ctx.close();
+  }
+}
+
+if (!ONLY || ONLY === 'net2') {
+  // tresette in rete tra due pagine col vero HH.mp: a 4, l'amico in coppia con chi ospita (posto 2), computer agli altri
+  const A = await NET2.phone('host2', 'light', 'tresette'), B = await NET2.phone('guest2', 'dark', 'tresette');
+  await NET2.pair(A, B);
+  ok(await CD(A.page, (c) => c.mode()) === 'host' && await CD(B.page, (c) => c.mode()) === 'guest', 'tresette in rete: abbinati col suono');
+  const gv = await CD(B.page, (c) => c.view());
+  console.log('  vista del client: posto', gv.seat, 'carte', gv.h.hand.length, 'turno', gv.turn);
+  ok(gv.seat === 2 && gv.h.hand.length === 10 && !('hands' in gv.h) && (await CD(B.page, (c) => c.match())) === null, 'tresette in rete: il client è il compagno (posto 2) e ha solo la sua mano');
+  const played = { A: 0, B: 0 };
+  for (let i = 0; i < 400 && (played.A < 4 || played.B < 4); i++) {
+    for (const [ph, k] of [[A, 'A'], [B, 'B']]) {
+      const st = await CD(ph.page, (c) => ({ busy: c.busy(), legal: c.legal().length, sum: !!document.querySelector('.cd-sheet:not([hidden]) .cd-sum') }));
+      if (!st.busy && st.legal && await playOne2(ph.page)) played[k]++;
+    }
+    await sleep(150);
+  }
+  ok(played.A >= 4 && played.B >= 4, `tresette in rete: giocate coi tocchi da tutte e due le pagine (ospite ${played.A}, client ${played.B})`);
+  // il computer continua a giocare da chi ospita: si confrontano le due pagine quando hanno la stessa versione
+  let ha, vb, same = false;
+  for (let i = 0; i < 60 && !same; i++) {
+    await sleep(250);
+    ha = await CD(A.page, (c) => c.match()); vb = await CD(B.page, (c) => c.view());
+    same = ha.seq === vb.seq && JSON.stringify(ha.h.trick) === JSON.stringify(vb.h.trick) && JSON.stringify(ha.h.pts) === JSON.stringify(vb.h.pts);
+  }
+  ok(same, 'tresette in rete: mano in corso e punti uguali sulle due pagine');
+  ok(!ha.h.on.sig, 'tresette in rete: niente segnali (solo contro il computer)');
+  await Promise.all([shot(A.page, 'cards2-net-tresette-host'), shot(B.page, 'cards2-net-tresette-guest')]);
+  await B.page.click('[data-act="leave"]');
+  await A.page.waitForFunction(() => document.querySelector('#board')._cards.match().opts.seats[2] === 'bot', null, { timeout: 15000 });
+  ok(true, "tresette in rete: il client esce, il computer prende il suo posto");
   await A.ctx.close(); await B.ctx.close();
 }
 

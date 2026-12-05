@@ -102,9 +102,9 @@ test('variante russa di Hari Mahjong: balalajka in minore (centro sul sesto grad
   assert.doesNotThrow(() => { HH.music.variant('mahjong', 'mahjongRussia'); HH.music.play('mahjong', 0); HH.music.variant('mahjong', null); });
 });
 
-test('giochi di carte: brano da osteria (mandolino e fisarmonica) condiviso da Scopa e Briscola, effetti', () => {
+test('giochi di carte: brano da osteria (mandolino e fisarmonica) condiviso da tutti i giochi di carte, effetti', () => {
   const { sfx } = HH.audio;
-  for (const k of ['cdPlay', 'cdTake', 'cdScopa', 'cdShuffle', 'cdDeal']) {
+  for (const k of ['cdPlay', 'cdTake', 'cdScopa', 'cdShuffle', 'cdDeal', 'cdSteal', 'cdAccuso', 'soFound']) {
     assert.equal(typeof sfx[k], 'function', k);
     assert.doesNotThrow(() => sfx[k]());
   }
@@ -116,5 +116,6 @@ test('giochi di carte: brano da osteria (mandolino e fisarmonica) condiviso da S
   assert.equal(M.current(), 'cards');
   M.play('briscola', 0.5);
   assert.equal(M.current(), 'cards');
+  for (const id of ['tresette', 'rubamazzo', 'solitario']) { M.play(id, 0.3); assert.equal(M.current(), 'cards', id); }
   M.play('menu', 0);
 });

@@ -1,0 +1,15 @@
+/* Hari Rubamazzo — tinta della card, mazzetti scoperti, furto (il tavolo è in src/cards/cards.css). */
+:root { --tint-rubamazzo: #fde3ea; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tint-rubamazzo: #4a2d3a; } }
+.rb-pile { gap: 4px; }
+.rb-pile .rb-top { position: relative; display: block; width: calc(var(--cw) * .36); aspect-ratio: 3 / 4; filter: drop-shadow(1px 1px 0 var(--cd-felt-line)) drop-shadow(2px 2px 0 var(--cd-felt-2)); }
+.rb-pile .rb-top svg { display: block; width: 100%; height: 100%; }
+.rb-pile .rb-empty { border-radius: 4px; box-shadow: inset 0 0 0 2px var(--cd-felt-line); filter: none; }
+.cd-self .rb-pile .rb-top { width: calc(var(--cw) * .42); }
+.rb-pile.steal .rb-top { outline: 3px solid var(--cd-must); outline-offset: 1px; animation: cd-pulse 1s ease-in-out infinite; }
+.rb-burst b { color: var(--cd-must); }
+.rb-a-grab { transform-box: fill-box; transform-origin: 50% 50%; animation: rb-grab 2.4s ease-in-out infinite; }
+.rb-a-tw { transform-box: fill-box; transform-origin: center; animation: rb-tw 1.6s ease-in-out infinite; }
+@keyframes rb-grab { 0%, 100% { transform: translateX(0) rotate(0); } 50% { transform: translateX(-10px) rotate(-6deg); } }
+@keyframes rb-tw { 0%, 100% { transform: scale(.7); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rb-a-grab, .rb-a-tw, .rb-pile.steal .rb-top { animation: none; } }

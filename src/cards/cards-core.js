@@ -7,10 +7,11 @@
  *
  * Una partita (match) è un oggetto JSON (salvabile così com'è):
  *   { v, game, seed, opts, hand, dealer, scores[], won[], log[], h, phase, winner, moves, seq }
- *   opts = { players: 2|3|4, level: 0|1|2, target, variants: {…}, seats: ['me'|'bot'|'net', …], who: [personaggi] }
+ *   opts = { players: 2|3|4, pairs, level: 0|1|2, target, variants: {…}, seats: ['me'|'bot'|'net', …], who: [personaggi] }
  *   h    = stato della mano, deciso dalle regole del gioco (scopa-logic.js, briscola-logic.js)
  *   phase: 'play' (si gioca) · 'end' (mano finita, riepilogo) · 'over' (partita finita, winner = squadra)
- * Squadre: a 4 giocatori i posti 0-2 contro 1-3; a 2 o 3 ognuno per sé (squadra = posto).
+ * Squadre: a 4 giocatori i posti 0-2 contro 1-3 (opts.pairs; rules.pairs === false: ognuno per sé anche a 4, come nel
+ * rubamazzo); a 2 o 3 ognuno per sé (squadra = posto). rules.players: numeri di giocatori ammessi (di base 2, 3, 4).
  *
  * Le regole di un gioco sono un oggetto { id, deal(opts, rnd, dealer), turn(h), legal(h, seat), same(a, b),
  *   apply(h, seat, move) → eventi, done(h), score(h, opts) → { pts[], detail }, view(h, seat, opts),
@@ -18,7 +19,7 @@
  *   after(match) facoltativo: dopo ogni cambio (es. i segnali dei compagni al computer nella briscola) }.
  * I bot ricevono SOLO la vista del loro posto (rules.view): non possono vedere le carte coperte degli altri.
  *
- *   HH.cards = { rng, mix, shuffle, deck, suitOf, rankOf, teamOf, nTeams, newMatch, legal, play, nextHand, view,
+ *   HH.cards = { rng, mix, shuffle, deck, suitOf, rankOf, teamOf, nTeams, pairsOf, newMatch, legal, play, nextHand, view,
  *                botMove, isBot, turn, step, register, rules, validate, clone }
  */
 (function (G) {
@@ -50,8 +51,11 @@
   const deck = () => Array.from({ length: 40 }, (_, i) => i);
   const suitOf = (c) => Math.floor(c / 10);
   const rankOf = (c) => (c % 10) + 1;
-  const nTeams = (opts) => (opts.players === 4 ? 2 : opts.players);
-  const teamOf = (opts, seat) => (opts.players === 4 ? seat % 2 : seat);
+  // a coppie (posti 0-2 contro 1-3) solo a 4 giocatori e se il gioco lo prevede (rubamazzo: ognuno per sé anche a 4);
+  // le partite salvate prima di opts.pairs erano a coppie a 4
+  const pairsOf = (opts) => (opts.pairs === undefined ? opts.players === 4 : !!opts.pairs);
+  const nTeams = (opts) => (pairsOf(opts) ? 2 : opts.players);
+  const teamOf = (opts, seat) => (pairsOf(opts) ? seat % 2 : seat);
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const register = (rules) => { RULES[rules.id] = rules; return rules; };
   const R = (m) => { const r = RULES[m.game]; if (!r) throw new Error('cards: regole sconosciute ' + m.game); return r; };
@@ -63,13 +67,15 @@
   function newMatch(game, o, seed) {
     const rules = RULES[game];
     if (!rules) throw new Error('cards: gioco sconosciuto ' + game);
-    const players = [2, 3, 4].includes(o.players) ? o.players : 2;
+    const allowed = rules.players || [2, 3, 4];
+    const players = allowed.includes(o.players) ? o.players : allowed[0];
     const variants = Object.assign({}, o.variants || {});
     if (rules.fixVariants) rules.fixVariants(variants, players);
     const seats = Array.from({ length: players }, (_, i) => (o.seats && o.seats[i]) || (i === 0 ? 'me' : 'bot'));
     const who = Array.from({ length: players }, (_, i) => (o.who && o.who[i]) || (i === 0 ? 'hari' : CAST[(i - 1) % CAST.length]));
     const targets = rules.targets;
-    const opts = { players, level: [0, 1, 2].includes(o.level) ? o.level : 1, target: targets.includes(o.target) ? o.target : targets[0], variants, seats, who };
+    const opts = { players, pairs: players === 4 && rules.pairs !== false, level: [0, 1, 2].includes(o.level) ? o.level : 1,
+      target: targets.includes(o.target) ? o.target : targets[0], variants, seats, who };
     const m = { v: 1, game, seed: seed >>> 0, opts, hand: 0, dealer: players - 1, scores: Array(nTeams(opts)).fill(0), won: Array(nTeams(opts)).fill(0),
       log: [], h: null, phase: 'play', winner: -1, moves: 0, seq: 0 };
     m.h = rules.deal(opts, rng(mix(m.seed, 1)), m.dealer);
@@ -146,6 +152,6 @@
     return Math.max(0, Math.min(0.97, (best + hp * per * 0.5) / m.opts.target));
   }
 
-  HH.cards = { rng, mix, shuffle, deck, suitOf, rankOf, teamOf, nTeams, newMatch, legal, play, nextHand, view, botMove, isBot, turn, step,
+  HH.cards = { rng, mix, shuffle, deck, suitOf, rankOf, teamOf, nTeams, pairsOf, newMatch, legal, play, nextHand, view, botMove, isBot, turn, step,
     register, rules: RULES, validate, clone, progress, CAST };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -242,3 +242,7 @@
   .cd-wrap *, .cd-wrap *::before, .cd-wrap *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .cd-left .cd-nm, .cd-right .cd-nm { max-width: 84px; font-size: 11px; }
+/* in orizzontale a 2 giocatori il feltro è basso: le due carte della mano in corso stanno affiancate */
+.cd-land .br-trick[data-n="2"] { min-height: calc(var(--tw) * 1.45); }
+.cd-land .br-trick[data-n="2"] .br-b { transform: translate(calc(var(--tw) * -.6), 0) rotate(-3deg); }
+.cd-land .br-trick[data-n="2"] .br-t { transform: translate(calc(var(--tw) * .6), 0) rotate(4deg); }

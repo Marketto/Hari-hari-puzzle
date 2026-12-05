@@ -135,6 +135,8 @@
       const r = solve2(hand, opp, trick.length ? trick[0][1] : null, ts);
       if (r !== null) return { c: r };
     }
+    // esperto a 2 col mazzo ancora da pescare: mondi possibili (Monte Carlo) giocati fino in fondo
+    if (level >= 2 && vw.n === 2 && vw.deck > 0) { const r = pimc2(vw, rnd); if (r !== null) return { c: r }; }
     // carte non viste (per l'esperto): briscole alte ancora in giro
     const seen = new Set([...hand, ...vw.gone, ...trick.map((p) => p[1])]);
     if (vw.deck > 0) seen.add(vw.trump);
@@ -184,6 +186,116 @@
     if (lisci.length) return { c: cheapest(lisci) };
     return { c: cheapest(hand) };
   }
+  /* ---------- esperto a 2: Monte Carlo sui mondi possibili ----------
+   * Le carte non viste (mano dell'avversario e mazzo, tranne la briscola girata che è l'ultima) si distribuiscono a caso
+   * S volte; per ogni carta della mano si gioca ogni mondo fino alla fine della mano con una politica veloce (quella del
+   * normale, che è anche un buon modello di come gioca un avversario prudente) per entrambi; quando nel mondo il mazzo
+   * finisce (≤ 10 carte) le ultime 3 carte si giocano con la ricerca esatta. Si sceglie la carta con la differenza media di
+   * punti migliore; con ≤ 6 carte nel mazzo conta la probabilità di vincere la mano (più di 60 punti). Parità tra carte
+   * ottime nel finale vero (solve2): si preferisce quella che rende di più contro la politica del normale. */
+  const sval = (c, ts) => pts(c) + (suitOf(c) === ts ? 4 + STRENGTH[rankOf(c)] * 0.6 : STRENGTH[rankOf(c)] * 0.15);
+  function fastLead(hand, ts) {
+    let b = -1, bv = 1e9;
+    for (const c of hand) { const v = sval(c, ts) + (suitOf(c) === ts ? 20 : 0) + (pts(c) ? 10 : 0); if (v < bv) { bv = v; b = c; } }
+    return b;
+  }
+  function fastReply(hand, led, ts) {
+    const lp = pts(led);
+    let same = -1, sameP = -1, trump = -1, trumpS = 99, low = -1, lowV = 1e9;
+    for (const c of hand) {
+      if (suitOf(c) === suitOf(led) && STRENGTH[rankOf(c)] > STRENGTH[rankOf(led)] && suitOf(c) !== ts) { if (pts(c) > sameP) { sameP = pts(c); same = c; } }
+      else if (suitOf(c) === ts && suitOf(led) !== ts && STRENGTH[rankOf(c)] < trumpS) { trumpS = STRENGTH[rankOf(c)]; trump = c; }
+      else if (suitOf(c) === ts && suitOf(led) === ts && STRENGTH[rankOf(c)] > STRENGTH[rankOf(led)] && STRENGTH[rankOf(c)] < trumpS) { trumpS = STRENGTH[rankOf(c)]; trump = c; }
+      const v = sval(c, ts);
+      if (v < lowV) { lowV = v; low = c; }
+    }
+    if (same >= 0) return same;
+    if (trump >= 0 && lp >= 10) return trump;
+    return low;
+  }
+  // gioca fino in fondo: h0 = mia mano, h1 = sua, deck in ordine di pesca; leadMe = chi è di mano; led = carta già in tavola
+  function rollout(h0, h1, deck, leadMe, ts, exact) {
+    let diff = 0, di = 0;
+    while (h0.length || h1.length) {
+      if (exact && di >= deck.length && h0.length <= 3) return diff + endV(h0, h1, leadMe, ts);
+      const L = leadMe ? h0 : h1, F = leadMe ? h1 : h0;
+      const a = fastLead(L, ts); L.splice(L.indexOf(a), 1);
+      const b = fastReply(F, a, ts); F.splice(F.indexOf(b), 1);
+      const leaderWins = leadWins(a, b, ts), p = pts(a) + pts(b);
+      const meWins = leaderWins === leadMe;
+      diff += meWins ? p : -p;
+      if (di < deck.length) { const x = deck[di++], y = deck[di++]; if (meWins) { h0.push(x); h1.push(y); } else { h1.push(x); h0.push(y); } }
+      leadMe = meWins;
+    }
+    return diff;
+  }
+  // chi è di mano (a) tiene la mano contro la risposta b?
+  const leadWins = (a, b, ts) => (suitOf(b) === suitOf(a) ? STRENGTH[rankOf(b)] < STRENGTH[rankOf(a)] : suitOf(b) !== ts);
+  // valore esatto del finale a carte scoperte (minimax, ≤ 3 carte a testa; maschere di bit, niente allocazioni)
+  function endV(me, op, meLead, ts) { return endM(me, op, (1 << me.length) - 1, (1 << op.length) - 1, meLead, ts); }
+  function endM(me, op, mm, om, meLead, ts) {
+    if (!mm) return 0;
+    const L = meLead ? me : op, F = meLead ? op : me, lm = meLead ? mm : om, fm = meLead ? om : mm;
+    let best = meLead ? -1e9 : 1e9;
+    for (let i = 0; i < L.length; i++) {
+      if (!(lm & (1 << i))) continue;
+      const a = L[i];
+      let inner = meLead ? 1e9 : -1e9;
+      for (let k = 0; k < F.length; k++) {
+        if (!(fm & (1 << k))) continue;
+        const b = F[k], lw = leadWins(a, b, ts), p = pts(a) + pts(b), meW = lw === meLead;
+        const mm2 = meLead ? mm & ~(1 << i) : mm & ~(1 << k), om2 = meLead ? om & ~(1 << k) : om & ~(1 << i);
+        const v = (meW ? p : -p) + endM(me, op, mm2, om2, meW, ts);
+        if (meLead ? v < inner : v > inner) inner = v;
+      }
+      if (meLead ? inner > best : inner < best) best = inner;
+    }
+    return best;
+  }
+  // parametri misurati (npm run bench): 48 mondi; ricerca esatta del finale nei mondi con ≤ 10 carte nel mazzo; con
+  // ≤ 6 carte nel mazzo conta la mano vinta (più di 60) invece della sola differenza di punti
+  const EXACT = 10, SAMP = 48, WINP = 6;
+  function pimc2(vw, rnd) {
+    const hand = vw.hand, ts = vw.tsuit, trick = vw.trick;
+    if (hand.length < 2) return null;
+    const seen = new Set([...hand, ...vw.gone, ...trick.map((p) => p[1]), vw.trump]);
+    const unseen = [];
+    for (let c = 0; c < 40; c++) if (!seen.has(c)) unseen.push(c);
+    const opp = 1 - vw.me, kOpp = vw.counts[opp] - (trick.length ? 0 : 0);
+    const led = trick.length ? trick[0][1] : null;
+    const S = SAMP;
+    const exact = vw.deck <= EXACT;
+    const pm = vw.pts[vw.me], R = 120 - vw.pts[0] - vw.pts[1];
+    const tot = new Map(hand.map((c) => [c, 0]));
+    for (let k = 0; k < S; k++) {
+      const sh = unseen.slice();
+      for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = sh[i]; sh[i] = sh[j]; sh[j] = t; }
+      const oh = sh.slice(0, kOpp), dk = sh.slice(kOpp).concat(vw.trump);
+      for (const c of hand) {
+        const h0 = hand.filter((x) => x !== c), h1 = oh.slice();
+        let v;
+        if (led === null) {
+          const b = fastReply(h1, c, ts); h1.splice(h1.indexOf(b), 1);
+          const meWins = winnerOf([[0, c], [1, b]], ts) === 0, p = pts(c) + pts(b);
+          const d = dk.slice(); const x = d.shift(), y = d.shift();
+          if (meWins) { h0.push(x); h1.push(y); } else { h1.push(x); h0.push(y); }
+          v = (meWins ? p : -p) + rollout(h0, h1, d, meWins, ts, exact);
+        } else {
+          const meWins = winnerOf([[0, led], [1, c]], ts) === 1, p = pts(c) + pts(led);
+          const d = dk.slice(); const x = d.shift(), y = d.shift();
+          if (meWins) { h0.push(x); h1.push(y); } else { h1.push(x); h0.push(y); }
+          v = (meWins ? p : -p) + rollout(h0, h1, d, meWins, ts, exact);
+        }
+        // conta la mano vinta (più di 60), non solo i punti: valore = vittoria + un poco di differenza
+        const fin = pm + (R + v) / 2;
+        tot.set(c, tot.get(c) + (vw.deck <= WINP ? (fin > 60 ? 1 : fin === 60 ? 0.5 : 0) + v / 600 : v));
+      }
+    }
+    let best = null, bv = -Infinity;
+    for (const [c, v] of tot) if (v > bv) { bv = v; best = c; }
+    return best;
+  }
+
   // ricerca completa a 2 giocatori (mazzo finito): massimizza i punti miei meno quelli dell'avversario
   function solve2(mine, opp, led, ts) {
     function go(me, op, ledC, meToPlay) {
@@ -217,6 +329,7 @@
     }
     if (mine.length > 4 || opp.length > 4) return null;
     let bestC = null, bestV = -Infinity;
+    const vals = [];
     for (const c of mine) {
       const rest = mine.filter((x) => x !== c);
       let v;
@@ -225,9 +338,33 @@
         const w = winnerOf([[1, led], [0, c]], ts), p = pts(led) + pts(c);
         v = (w === 0 ? p : -p) + go(rest, opp, null, w === 0);
       }
+      vals.push([c, v]);
       if (v > bestV) { bestV = v; bestC = c; }
     }
+    // a parità di valore ottimo: la carta che rende di più se l'avversario gioca "da manuale" (politica del normale)
+    const ties = vals.filter((x) => x[1] === bestV);
+    if (ties.length > 1) {
+      let bm = -Infinity;
+      for (const [c] of ties) { const m = brV(mine.filter((x) => x !== c), opp, c, led, ts); if (m > bm) { bm = m; bestC = c; } }
+    }
     return bestC;
+  }
+  // valore della carta c (giocata da me, in risposta a led o di mano) se l'avversario segue la politica del normale e
+  // io rispondo al meglio (a carte scoperte)
+  function brV(me, op, c, led, ts) {
+    let a, b, meLeads;
+    if (led === null) { a = c; b = fastReply(op, c, ts); meLeads = true; } else { a = led; b = c; meLeads = false; }
+    const op2 = led === null ? op.filter((x) => x !== b) : op;
+    const lw = leadWins(a, b, ts), meW = lw === meLeads, p = pts(a) + pts(b);
+    return (meW ? p : -p) + brNext(me, op2, meW, ts);
+  }
+  function brNext(me, op, meLead, ts) {
+    if (!me.length && !op.length) return 0;
+    if (meLead) { let best = -Infinity; for (const c of me) best = Math.max(best, brV(me.filter((x) => x !== c), op, c, null, ts)); return best; }
+    const a = fastLead(op, ts), op2 = op.filter((x) => x !== a);
+    let best = -Infinity;
+    for (const c of me) best = Math.max(best, brV(me.filter((x) => x !== c), op2, c, a, ts));
+    return best;
   }
 
   // dopo ogni cambio: a inizio giro i compagni al computer mostrano il loro segnale (dalla loro mano, mai bugie)
@@ -238,5 +375,5 @@
   }
 
   const rules = C.register({ id: 'briscola', targets: [1, 2, 3], targetsHands: true, after, deal, turn, legal, same, apply, done, score, matchOver, view, bot, progress, validate, fixVariants });
-  HH.briscola = { rules, winnerOf, POINTS, STRENGTH, REMOVED3, signalOf, signal, solve2, newMatch: (o, seed) => C.newMatch('briscola', o, seed) };
+  HH.briscola = { rules, winnerOf, POINTS, STRENGTH, REMOVED3, signalOf, signal, solve2, pimc2, newMatch: (o, seed) => C.newMatch('briscola', o, seed) };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

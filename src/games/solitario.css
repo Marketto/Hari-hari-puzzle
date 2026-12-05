@@ -1,0 +1,41 @@
+/* Hari Solitario — tavolo del solitario (Klondike e Piramide). Prefisso so-; colori dai token --cd-* dei giochi di
+ * carte (src/cards/cards.css) e --so-* qui sotto (chiaro, scuro, alto contrasto, daltonici). --sw = larghezza carta. */
+:root { --tint-solitario: #e3efdc; --so-slot: rgba(63, 110, 80, .35); --so-hint: #ffb020; --so-hint-glow: rgba(255, 176, 32, .55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tint-solitario: #2c4436; --so-slot: rgba(170, 220, 190, .28); --so-hint: #ffc94d; --so-hint-glow: rgba(255, 201, 77, .5); } }
+@media (prefers-contrast: more) { :root { --so-slot: #1f5e3f; --so-hint: #b34d00; } }
+:root[data-cvd] { --so-hint: #e69f00; --so-hint-glow: rgba(230, 159, 0, .55); }
+
+.so-wrap { --sw: 48px; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 4px; width: 100%; height: 100%; min-height: 320px;
+  color: var(--cd-text); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
+.so-board { position: relative; min-height: 0; border-radius: 22px; background: radial-gradient(ellipse at 50% 35%, var(--cd-felt), var(--cd-felt-2)); box-shadow: inset 0 0 0 3px var(--cd-felt-line), inset 0 6px 18px var(--cd-shadow); touch-action: none; overflow: hidden; }
+.so-c { position: absolute; width: var(--sw); cursor: pointer; touch-action: none; }
+.so-c.so-down { cursor: default; }
+.so-c.so-stock { cursor: pointer; }
+.so-c em { position: absolute; right: -5px; bottom: -5px; min-width: 20px; padding: 1px 4px; border-radius: 999px; background: var(--cd-panel); box-shadow: 0 0 0 2px var(--cd-panel-line); font: 800 11px/1.3 var(--font-display); font-style: normal; text-align: center; color: var(--cd-text); }
+.so-c:focus-visible { outline: 3px solid var(--focus, var(--cd-sel)); outline-offset: 2px; }
+.so-c.so-under { filter: brightness(.96) drop-shadow(0 1px 2px var(--cd-shadow)); }
+.so-c.so-blocked { filter: brightness(.88) saturate(.85) drop-shadow(0 1px 2px var(--cd-shadow)); cursor: default; }
+.so-c.sel { outline: 3px solid var(--cd-sel); outline-offset: 1px; filter: drop-shadow(0 0 7px var(--cd-sel)); }
+.so-c.so-hint { outline: 3px solid var(--so-hint); outline-offset: 1px; filter: drop-shadow(0 0 9px var(--so-hint-glow)); animation: so-pulse 1s ease-in-out infinite; }
+.so-c.so-drag { z-index: 50; filter: drop-shadow(0 8px 10px var(--cd-shadow)); transition: none; }
+.so-slot { position: absolute; display: grid; place-items: center; width: var(--sw); aspect-ratio: 3 / 4; border-radius: calc(var(--sw) * .1); box-shadow: inset 0 0 0 2px var(--so-slot); }
+.so-slot i { font-style: normal; font: calc(var(--sw) * .42) / 1 var(--font-display); color: var(--so-slot); }
+.so-slot .so-fs { display: block; width: 80%; }
+.so-slot .so-fs svg { display: block; width: 100%; }
+.so-slot .so-k { font-size: calc(var(--sw) * .3); }
+.so-rounds { position: absolute; max-width: calc(var(--sw) * 2.4); font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--cd-text); }
+.so-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; min-height: 34px; padding: 0 6px; font-size: 13.5px; line-height: 1.25; text-align: center; }
+.so-info .cd-mini { width: 22px; }
+.so-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-bottom: 2px; }
+.so-var { padding-inline-start: 40px; }
+@keyframes so-pulse { 0%, 100% { outline-color: var(--so-hint); } 50% { outline-color: transparent; } }
+@media (orientation: landscape) and (max-height: 500px) { .so-tools .cd-tb span { display: none; } .so-tools .cd-tb { min-height: 34px; } .so-info { min-height: 26px; font-size: 12.5px; } }
+@media (prefers-reduced-motion: reduce) { .so-c.so-hint { animation: none; } }
+/* illustrazione della card */
+.so-a-up { animation: so-up 2.4s ease-in-out infinite; }
+.so-a-fly { animation: so-fly 2.4s ease-in-out infinite; }
+.so-a-tw { transform-box: fill-box; transform-origin: center; animation: so-tw 1.6s ease-in-out infinite; }
+@keyframes so-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes so-fly { 0%, 30% { transform: translateY(0); opacity: 1; } 70%, 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes so-tw { 0%, 100% { transform: scale(.7); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .so-a-up, .so-a-fly, .so-a-tw { animation: none; } }

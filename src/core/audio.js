@@ -3,7 +3,7 @@
  * HH.audio.unlock()            al primo tocco (i browser bloccano l'audio prima di un gesto)
  * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong')
  * HH.music.variant(id, alt)    il brano id suona come alt (null = di nuovo il suo): tessere siciliane e russe di Hari Mahjong
- *                              (ALIAS: brani condivisi da più giochi, es. 'cards' per Hari Scopa e Hari Briscola)
+ *                              (ALIAS: brani condivisi da più giochi, es. 'cards' per tutti i giochi di carte)
  * HH.music.setIntensity(p)     0..1 = quanto manca alla soluzione; gli strumenti entrano a strati:
  *                                 0    melodia + pad
  *                                 .12+ basso          .38+ percussioni
@@ -464,7 +464,7 @@
   // varianti di un brano (es. Hari Mahjong con le tessere siciliane): play('mahjong') suona il brano scelto qui
   const VARIANT = {};
   // brani condivisi da più giochi: tutti i giochi di carte suonano 'cards'
-  const ALIAS = { scopa: 'cards', briscola: 'cards' };
+  const ALIAS = { scopa: 'cards', briscola: 'cards', tresette: 'cards', rubamazzo: 'cards', solitario: 'cards' };
   const music = {
     variant(name, alt) { if (alt && TRACKS[alt]) VARIANT[name] = alt; else delete VARIANT[name]; },
     play(name, p) {
@@ -608,6 +608,21 @@
     }),
     cdShuffle: S((t) => { for (let i = 0; i < 12; i++) noiseHit(sfxBus, t + i * 0.028 + Math.random() * 0.01, 0.02, 0.03, 'bandpass', 2400 + Math.random() * 1600, 1.2); }),
     cdDeal: S((t) => noiseHit(sfxBus, t, 0.06, 0.04, 'bandpass', 3000, 0.8)),
+    // fase 2: furto del mazzetto (rubamazzo: fruscio che scivola via + glissando birichino), accuso (tresette: "toc toc"
+    // sul tavolo + due note di mandolino e una campanella), carta in fondazione (solitario: tac + nota che sale)
+    cdSteal: S((t) => {
+      const s0 = ac.createBufferSource(); s0.buffer = noise;
+      const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 1.2;
+      b.frequency.setValueAtTime(3600, t); b.frequency.exponentialRampToValueAtTime(900, t + 0.25);
+      s0.connect(b); b.connect(env(sfxBus, t, 0.01, 0.06, t + 0.26)); s0.start(t); s0.stop(t + 0.28);
+      [8, 6, 5, 3].forEach((d, i) => V.mandolin(sfxBus, sc(d), t + 0.12 + i * 0.06, 0.07, 0.06));
+    }),
+    cdAccuso: S((t) => {
+      V.wood(sfxBus, t, 0.1, 900); V.wood(sfxBus, t + 0.13, 0.1, 900);
+      V.mandolin(sfxBus, sc(5), t + 0.28, 0.12, 0.08); V.mandolin(sfxBus, sc(8), t + 0.38, 0.16, 0.08);
+      V.bell(sfxBus, sc(12), t + 0.5, 0.4, 0.06);
+    }),
+    soFound: S((t) => { noiseHit(sfxBus, t, 0.04, 0.04, 'bandpass', 2600, 0.9); V.mandolin(sfxBus, sc(8), t + 0.04, 0.1, 0.07); V.bell(sfxBus, sc(12), t + 0.1, 0.25, 0.04); }),
     // Hari Merenda: lancio (fruscio intonato per lanciatore), "gnam" (doppio col cibo preferito), sbadiglio, chiave,
     // porta che sale, segreto, ruggito tenero del boss, merenda rubata, schizzo appiccicoso, livello completato
     muThrow: S((t, w = 0) => {

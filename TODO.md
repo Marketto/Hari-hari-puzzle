@@ -7,12 +7,12 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [x] Giochi di carte, fase 2 (branch `wip/cards2`): **Hari Tresette** (a 4 a coppie o a 2 con la pescata, rispondere al seme, punti in terzi, accusi napoletana e buongioco col pulsante "Accusa", segnali busso/volo/striscio contro il computer), **Hari Rubamazzo** (da 2 a 4, ognuno per sé, prese e furti dei mazzetti, varianti somma e "tutte le uguali") e **Hari Solitario** (Klondike a 40 carte con semi diversi e Piramide dell'11, solo partite risolvibili col solver, suggerimento, annulla, in fondazione, trascinamento); computer a 3 livelli e multigiocatore per tresette e rubamazzo; briscola esperta a 2 col Monte Carlo (63 % contro il normale); 75 chiavi i18n in 43 lingue da far rivedere (`i18n-translator`, termini del tresette in italiano); da provare su telefono vero: ventaglio a 10 carte del tresette in verticale, trascinamento delle scale del Klondike, rete tra due telefoni veri. Vedi docs/cards.md
 
 ## Prossimo
 - [ ] Temi russi: revisione madrelingua dei nomi delle regioni (lv, lt, hu, be e lingue minori), r_mahjong nelle 41 lingue diverse da it/en (cita ancora solo le regioni italiane), icone deboli a 28 px (giocattoli d'argilla, petroglifi, leone di Vladimir), fatti da ricontrollare (elenco in docs/themes.md)
 - [ ] Hari Merenda su telefono vero: comodità di levetta e sguardo, fps reali, leggibilità in verticale, difficoltà per un giocatore umano
 - [ ] Hari Mahjong su telefono vero: leggibilità delle tessere in verticale sulle forme grandi (tartaruga, Etna)
-- [ ] Giochi di carte, fase 2: **tresette** (a 4 a coppie, accusi, rispondere al seme), **rubamazzo** e **solitario** (un posto solo: `players: 1` nel nucleo) sul nucleo `src/cards/` (docs/cards.md, "Aggiungere un gioco di carte"); briscola esperta più forte a 2 (oggi pari col normale)
 - [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità
 - [ ] Hari Express su telefono vero (fluidità, comandi di costruzione)
 - [ ] Hari Express fase 2: navi e porti, dirigibili, invecchiamento e guasti, primi avversari, livelli 7–12

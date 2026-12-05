@@ -17,8 +17,10 @@
  * esce passa al computer, "Invita di nuovo" lo restituisce a un amico. In rete la partita non si salva.
  *
  * spec = { id, name, rules, targetKey, variants: [{ k, key, need }], center(d, T), seatExtra(d, seat, T), hint(d, c, T),
- *          choices(d, c) → mosse possibili con quella carta, summary(res, d, T), sfxFor(ev), tools(d, T), onTool(act, T),
- *          rate(m), ... }  (T = helper del tavolo: card(), back(), name(), L())
+ *          choices(d, c) → mosse possibili con quella carta (una mossa può essere una lista: si mandano di fila),
+ *          summary(res, d, T), sfxFor(ev), tools(d, T), onTool(act, b, X) (X.send(mv) manda una mossa), playable(d), hot(d),
+ *          turnHint(d, T) (riga quando tocca a me), anim: { tipo: async (ev, d, H) → vista } (eventi propri del gioco:
+ *          accuso, furto), sigHTML(k, T, seat), sigAll, players: [ammessi], ... }  (T = helper del tavolo: card(), back(), name(), L())
  */
 (function (G) {
   const HH = (G.HH = G.HH || {});
@@ -41,6 +43,95 @@
   const reduce = () => G.matchMedia && G.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clone = (x) => JSON.parse(JSON.stringify(x));
 
+  /* ---------- scelta del mazzo regionale, condivisa da tutti i giochi di carte (anche dal solitario) ----------
+   * HH.cardDecks(wrap, { L, sfx, later, onChange(deck), onClose() }) → { id(), deck(), open(), close(), isOpen(), pick(id), toast(t) }
+   * Elenco dei 16 mazzi italiani con ricerca senza accenti e anteprima, come l'elenco dei temi del Mahjong; la scelta
+   * è ricordata in HH.store ('cd:deck') e il mazzo si scarica con HH.loadDeck (carta di riserva finché non arriva). */
+  HH.cardDecks = function (wrap, o) {
+    const L = o.L, sfx = o.sfx || (() => {}), later = o.later || ((fn, ms) => setTimeout(fn, ms));
+    const store = HH.store || { get: (k, d) => d, set() {} };
+    let deckId = A().DECKS.includes(store.get('cd:deck', '')) ? store.get('cd:deck', '') : 'napoletane';
+    let deck = (HH.decks && HH.decks[deckId]) || null;
+    let alive = true;
+    const PREV = [0, 16, 29, 38];
+    const deckReady = (id) => !!(HH.decks && HH.decks[id]);
+    function deckRow(id) {
+      const d = HH.decks && HH.decks[id];
+      const pv = d ? PREV.slice(0, 3).map((c) => `<i class="cd-pk-t">${A().face(d, c)}</i>`).join('') : `<i class="cd-pk-t cd-pk-ph">${L('th_d_' + id).replace(/^.*\s/, '').charAt(0).toUpperCase()}</i>`;
+      return `<button type="button" class="cd-pk-o" role="option" data-deck="${id}" aria-selected="${id === deckId}"><span class="cd-pk-ts">${pv}</span><span class="cd-pk-n"><b>${L('th_d_' + id)}</b></span></button>`;
+    }
+    let pick = null;
+    function open() {
+      if (pick) return;
+      sfx('tap');
+      const coll = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator((HH.i18n && HH.i18n.code) || 'en') : null;
+      const ids = A().DECKS.slice().sort((a, b) => (coll ? coll.compare(L('th_d_' + a), L('th_d_' + b)) : 0));
+      pick = document.createElement('div');
+      pick.className = 'cd-pick';
+      pick.setAttribute('role', 'dialog'); pick.setAttribute('aria-modal', 'true'); pick.setAttribute('aria-label', L('cd_deck'));
+      pick.innerHTML = `<div class="cd-pk-box"><div class="cd-pk-head"><b>${L('cd_deck')}</b><button type="button" class="cd-tb cd-pk-x" data-pk="close" aria-label="${L('th_close')}">✕</button></div>
+        <div class="cd-pk-prev" aria-hidden="true"></div>
+        <input type="search" class="cd-pk-q" placeholder="${L('th_search')}" aria-label="${L('th_search')}" autocomplete="off">
+        <div class="cd-pk-list" role="listbox" aria-label="${L('cd_deck')}">${ids.map(deckRow).join('')}<p class="cd-pk-none" hidden>${L('th_none')}</p></div></div>`;
+      wrap.appendChild(pick);
+      prev();
+      const q = pick.querySelector('.cd-pk-q');
+      q.oninput = () => {
+        const w = norm(q.value); let any = false;
+        pick.querySelectorAll('.cd-pk-o').forEach((x) => { x.hidden = !!w && !norm(`${L('th_d_' + x.dataset.deck)} ${x.dataset.deck}`).includes(w); any = any || !x.hidden; });
+        pick.querySelector('.cd-pk-none').hidden = any;
+      };
+      pick.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+      pick.onclick = (e) => {
+        e.stopPropagation();
+        if (e.target === pick || e.target.closest('[data-pk="close"]')) { close(); return; }
+        const x = e.target.closest('.cd-pk-o');
+        if (x) choose(x.dataset.deck);
+      };
+      const s0 = pick.querySelector('[aria-selected="true"]');
+      if (s0) { if (s0.scrollIntoView) s0.scrollIntoView({ block: 'nearest' }); s0.focus({ preventScroll: true }); }
+    }
+    function prev() {
+      if (!pick) return;
+      pick.querySelector('.cd-pk-prev').innerHTML = `${PREV.map((c) => `<i class="cd-pk-t">${A().face(deck, c)}</i>`).join('')}<i class="cd-pk-t">${A().back(deck)}</i><span>${L('th_d_' + deckId)}</span>`;
+      pick.querySelectorAll('.cd-pk-o').forEach((x) => {
+        x.setAttribute('aria-selected', String(x.dataset.deck === deckId));
+        if (deckReady(x.dataset.deck) && x.querySelector('.cd-pk-ph')) x.outerHTML = deckRow(x.dataset.deck);
+      });
+    }
+    function choose(id) {
+      if (id === deckId) { close(); return; }
+      deckId = id; store.set('cd:deck', id);
+      deck = (HH.decks && HH.decks[id]) || null;
+      sfx('cdShuffle', 'blip');
+      ensure();
+      prev(); if (o.onChange) o.onChange(deck);
+      const x = pick && pick.querySelector(`.cd-pk-o[data-deck="${id}"]`);
+      if (x && !deckReady(id)) x.classList.add('loading');
+    }
+    function close() {
+      if (!pick) return;
+      pick.remove(); pick = null;
+      if (o.onClose) o.onClose();
+    }
+    function ensure() {
+      if (deck && deck.id === deckId) return;
+      const want = deckId;
+      if (!HH.loadDeck) return;
+      HH.loadDeck(want).then((d) => { if (!alive || deckId !== want) return; deck = d; prev(); if (o.onChange) o.onChange(deck); })
+        .catch(() => { if (!alive || deckId !== want) return; toast(L('th_offline')); });
+    }
+    function toast(text) {
+      const t = document.createElement('div');
+      t.className = 'cd-toast'; t.setAttribute('role', 'status'); t.textContent = text;
+      wrap.appendChild(t);
+      later(() => t.remove(), 2800);
+    }
+    ensure();
+    return { id: () => deckId, deck: () => deck, open, close, isOpen: () => !!pick, pick: (id) => { open(); choose(id); close(); }, toast,
+      destroy() { alive = false; if (pick) { pick.remove(); pick = null; } } };
+  };
+
   HH.cardTable = function (el, ctx, saved, spec) {
     const L = (k) => label(k, (spec.EN && spec.EN[k]) || EN[k] || k);
     const fmt = (k, o) => L(k).replace(/\{(\w+)\}/g, (_, x) => (o[x] !== undefined ? o[x] : ''));
@@ -52,8 +143,7 @@
     let net = null, netLink = null, guestSeat = 1, gview = null;
     let shown = null;           // vista disegnata adesso
     let sel = -1;               // carta della mano scelta
-    let deckId = A().DECKS.includes(store.get('cd:deck', '')) ? store.get('cd:deck', '') : 'napoletane';
-    let deck = (HH.decks && HH.decks[deckId]) || null;
+    let deck = null;            // mazzo scelto (HH.cardDecks, più sotto)
     const timers = new Set();
     const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (alive) fn(); }, ms); timers.add(t); return t; };
     const wait = (ms) => new Promise((r) => later(r, reduce() ? Math.min(ms, 120) : ms));
@@ -110,7 +200,7 @@
       const on = d.phase === 'play' && d.turn === s;
       const k = d.h.counts[s], fan = Array.from({ length: Math.min(k, 10) }, (_, i) => back('cd-fb', i === 0 ? `h${s}` : '')).join('');
       // segnali: solo quelli del compagno (gli avversari non si vedono)
-      const sig = d.h.sig && d.h.sig[s] && spec.sigHTML && d.h.n === 4 && s % 2 === d.seat % 2 ? spec.sigHTML(d.h.sig[s], T) : '';
+      const sig = d.h.sig && d.h.sig[s] && spec.sigHTML && (spec.sigAll || (C().pairsOf(d.opts) && s % 2 === d.seat % 2)) ? spec.sigHTML(d.h.sig[s], T, s) : '';
       return `<div class="cd-seat${on ? ' on' : ''}${mark && mark.win === s ? ' joy' : ''}" data-seat="${s}">
         <i class="cd-face">${A().who(whoOf(d, s), mark && mark.win === s)}</i>
         <b class="cd-nm">${nameOf(d, s)}</b>
@@ -134,7 +224,7 @@
     const myTurn = (d) => !!d && d.phase === 'play' && d.turn === d.seat && !busy;
     function barHTML(d) {
       const nT = d.scores.length, hands = !!(spec.rules && spec.rules.targetsHands);
-      const team = (t) => Array.from({ length: d.h.n }, (_, s) => s).filter((s) => (d.h.n === 4 ? s % 2 : s) === t);
+      const team = (t) => Array.from({ length: d.h.n }, (_, s) => s).filter((s) => C().teamOf(d.opts, s) === t);
       const teams = Array.from({ length: nT }, (_, t) => `<span class="cd-sc${team(t).includes(d.seat) ? ' me' : ''}">${team(t).map((s) => `<i class="cd-face">${A().who(whoOf(d, s))}</i>`).join('')}<b>${hands ? d.won[t] : d.scores[t]}</b></span>`).join('');
       return `<span class="cd-hn">${fmt('cd_hand_n', { n: d.hand + 1 })}</span>${teams}<span class="cd-tg">/ ${d.opts.target}</span>`;
     }
@@ -160,7 +250,7 @@
     function info(d) {
       let t = '';
       if (d.phase === 'play') {
-        if (d.turn === d.seat) t = sel >= 0 && spec.hint ? spec.hint(d, sel, T) : `<b>${L('cd_turn_you')}</b> <small>${L('cd_pick')}</small>`;
+        if (d.turn === d.seat) t = sel >= 0 && spec.hint ? spec.hint(d, sel, T) : (spec.turnHint && spec.turnHint(d, T)) || `<b>${L('cd_turn_you')}</b> <small>${L('cd_pick')}</small>`;
         else if (d.turn >= 0) t = `<span>${fmt('cd_turn', { n: nameOf(d, d.turn) })}</span>`;
       }
       Z.info.innerHTML = t;
@@ -168,7 +258,7 @@
     function tools(d) {
       // strumenti compatti: icona con l'etichetta come aria-label e title (il tutorial li spiega)
       const b = (act, icon, key, extra = '') => `<button type="button" class="cd-tb cd-ic" data-act="${act}" aria-label="${L(key)}" title="${L(key)}" ${extra}>${icon}</button>`;
-      let h = `<button type="button" class="cd-tb" data-act="deck" aria-haspopup="dialog" aria-label="${L('cd_deck')}: ${L('th_d_' + deckId)}"><i class="cd-mini">${A().face(deck, 6)}</i><span>${L('th_d_' + deckId)}</span></button>`;
+      let h = `<button type="button" class="cd-tb" data-act="deck" aria-haspopup="dialog" aria-label="${L('cd_deck')}: ${L('th_d_' + decks.id())}"><i class="cd-mini">${A().face(deck, 6)}</i><span>${L('th_d_' + decks.id())}</span></button>`;
       if (mode === 'local') h += b('opts', A().icon.gear, 'cd_new');
       if (HH.mp && HH.mp.pair && HH.cardsNet) {
         if (mode === 'local') h += b('net', A().icon.phones, 'cd_net');
@@ -242,7 +332,8 @@
       const x = clone(d), h = x.h;
       const fromHand = (s, c) => { if (s === x.seat) h.hand = h.hand.filter((y) => y !== c); else h.counts[s] = Math.max(0, h.counts[s] - 1); if (s === x.seat) h.counts[s] = h.hand.length; };
       if (ev.t === 'lay' || ev.t === 'take') { fromHand(ev.seat, ev.c); h.table = (h.table || []).concat(ev.c); }
-      if (ev.t === 'play') { fromHand(ev.seat, ev.c); h.trick = (h.trick || []).concat([[ev.seat, ev.c]]); }
+      if (ev.t === 'play') { fromHand(ev.seat, ev.c); h.trick = (h.trick || []).concat([[ev.seat, ev.c]]); if (ev.sig && h.sig) h.sig[ev.seat] = ev.sig; }
+      if (ev.t === 'steal') { fromHand(ev.seat, ev.c); h.table = (h.table || []).concat(ev.c); }
       x.turn = -1;
       return x;
     }
@@ -285,6 +376,7 @@
             d = next;
             await show(d, { fromDeck: true });
           } else if (ev.t === 'hand') handEv = ev;
+          else if (spec.anim && spec.anim[ev.t]) d = (await spec.anim[ev.t](ev, d, { show, wait, step, clone, T, wrap, next })) || d;
         }
         sel = -1;
         render(next);
@@ -296,7 +388,7 @@
     function summary(d) {
       if (!d.res) return;
       const over = d.phase === 'over';
-      const myT = d.h.n === 4 ? d.seat % 2 : d.seat;
+      const myT = C().teamOf(d.opts, d.seat);
       const won = over && d.winner === myT;
       let btn = '';
       if (mode === 'guest') btn = `<p class="cd-note">${L('cd_wait_host')}</p>`;
@@ -318,13 +410,13 @@
     function loadOpts() {
       const o = store.get(optKey, null) || {};
       const d = spec.defaults;
-      return { players: [2, 3, 4].includes(o.players) ? o.players : d.players, level: [0, 1, 2].includes(o.level) ? o.level : d.level,
+      return { players: (spec.players || [2, 3, 4]).includes(o.players) ? o.players : d.players, level: [0, 1, 2].includes(o.level) ? o.level : d.level,
         target: spec.rules.targets.includes(o.target) ? o.target : d.target, variants: Object.assign({}, d.variants, o.variants || {}), mate: o.mate !== false };
     }
     let opts = loadOpts();
     const seatsFor = (o, netOn) => {
       const n = o.players, s = Array.from({ length: n }, (_, i) => (i === 0 ? 'me' : 'bot'));
-      if (netOn) { guestSeat = n === 4 && o.mate ? 2 : 1; s[guestSeat] = 'net'; }
+      if (netOn) { guestSeat = n === 4 && o.mate && spec.rules.pairs !== false ? 2 : 1; s[guestSeat] = 'net'; }
       return s;
     };
     function newMatch(seed, netOn) {
@@ -391,6 +483,7 @@
       sheet(spec.chooser(d, c, moves, T), 'choose');
     }
     function send(mv) {
+      if (Array.isArray(mv)) { mv.forEach((x) => send(x)); return; }     // più mosse di fila (es. accuso e carta)
       hideSheet();
       if (mode === 'guest') {
         if (!net) return;
@@ -449,9 +542,9 @@
       else if (act === 'invite') { sfx('tap'); startNet(true); }
       else if (act === 'leave') { sfx('tap'); leaveNet(); }
       else if (act === 'close') { sfx('tap'); hideSheet(); if (!m && mode === 'local') newMatch(seedNow()); }
-      else if (act === 'pick') { const mv = JSON.parse(b.dataset.mv); send(mv); }
+      else if (act === 'pick') send(JSON.parse(b.dataset.mv));
       else if (act === 'opt') { sfx('tap'); setOpt(b); }
-      else if (spec.onTool) spec.onTool(act, b, { m: () => m, shown: () => shown, rerender: () => { if (m && mode === 'local') render(C().view(m, 0)); }, mode: () => mode, changed: () => ctx.changed(), sfx, T, sheet, hide: hideSheet });
+      else if (spec.onTool) spec.onTool(act, b, { m: () => m, shown: () => shown, rerender: () => { if (m && mode === 'local') render(C().view(m, 0)); }, mode: () => mode, send: (mv) => send(mv), changed: () => ctx.changed(), sfx, T, sheet, hide: hideSheet });
     });
     wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !Z.sheet.hidden && sheetKind !== 'sum') { e.stopPropagation(); hideSheet(); } });
 
@@ -466,12 +559,12 @@
       const seg = (name, vals, cur, fmtV) => `<div class="cd-seg" role="radiogroup">${vals.map((v) => `<button type="button" class="cd-opt" data-act="opt" data-o="${name}" data-v="${v}" role="radio" aria-checked="${v === cur}">${fmtV(v)}</button>`).join('')}</div>`;
       const vs = (spec.variants || []).filter((v) => !v.need || v.need === o.players);
       sheet(`<div class="cd-setup"><h3>${spec.name}</h3>
-        <label>${L('cd_players')}</label>${seg('players', spec.players || [2, 3, 4], o.players, (v) => (v === 4 ? `4 <small>${L('cd_teams')}</small>` : String(v)))}
+        <label>${L('cd_players')}</label>${seg('players', spec.players || [2, 3, 4], o.players, (v) => (v === 4 && spec.rules.pairs !== false ? `4 <small>${L('cd_teams')}</small>` : String(v)))}
         <label>${L('cd_level')}</label>${seg('level', [0, 1, 2], o.level, (v) => L('cd_lv' + v))}
         <label>${L(spec.targetKey || 'cd_target')}</label>${seg('target', spec.rules.targets, o.target, String)}
         ${vs.length ? `<label>${L('cd_variants')}</label><div class="cd-vars">${vs.map((v) => `<button type="button" class="cd-opt cd-var" data-act="opt" data-o="var" data-v="${v.k}" role="switch" aria-checked="${!!o.variants[v.k]}"><b>${L(v.key)}</b>${v.info ? `<small>${L(v.info)}</small>` : ''}</button>`).join('')}</div>` : ''}
-        ${o.players === 4 && HH.mp && HH.mp.pair ? `<button type="button" class="cd-opt cd-var" data-act="opt" data-o="mate" role="switch" aria-checked="${!!o.mate}"><b>${L('cd_mate')}</b></button>` : ''}
-        <div class="cd-row"><button type="button" class="cd-tb" data-act="deck"><i class="cd-mini">${A().face(deck, 6)}</i><span>${L('th_d_' + deckId)}</span></button></div>
+        ${o.players === 4 && spec.rules.pairs !== false && HH.mp && HH.mp.pair ? `<button type="button" class="cd-opt cd-var" data-act="opt" data-o="mate" role="switch" aria-checked="${!!o.mate}"><b>${L('cd_mate')}</b></button>` : ''}
+        <div class="cd-row"><button type="button" class="cd-tb" data-act="deck"><i class="cd-mini">${A().face(deck, 6)}</i><span>${L('th_d_' + decks.id())}</span></button></div>
         <div class="cd-row"><button type="button" class="candy cd-go" data-act="start"><span>${L('cd_start')}</span></button>
         ${HH.mp && HH.mp.pair && HH.cardsNet ? `<button type="button" class="cd-tb" data-act="netgo">${A().icon.phones}<span>${L('cd_net')}</span></button>` : ''}</div>
         ${m ? `<button type="button" class="cd-x" data-act="close" aria-label="${L('th_close')}">✕</button>` : ''}</div>`, 'setup');
@@ -493,83 +586,13 @@
       store.set(optKey, opts);
     }
 
-    /* ---------- scelta del mazzo (condivisa tra i giochi di carte) ---------- */
-    const PREV = [0, 16, 29, 38];
-    const deckReady = (id) => !!(HH.decks && HH.decks[id]);
-    function deckRow(id) {
-      const d = HH.decks && HH.decks[id];
-      const pv = d ? PREV.slice(0, 3).map((c) => `<i class="cd-pk-t">${A().face(d, c)}</i>`).join('') : `<i class="cd-pk-t cd-pk-ph">${L('th_d_' + id).replace(/^.*\s/, '').charAt(0).toUpperCase()}</i>`;
-      return `<button type="button" class="cd-pk-o" role="option" data-deck="${id}" aria-selected="${id === deckId}"><span class="cd-pk-ts">${pv}</span><span class="cd-pk-n"><b>${L('th_d_' + id)}</b></span></button>`;
-    }
-    let pick = null, back2 = '';
-    function openDecks() {
-      if (pick) return;
-      sfx('tap');
-      back2 = sheetKind === 'setup' ? 'setup' : '';
-      const coll = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator((HH.i18n && HH.i18n.code) || 'en') : null;
-      const ids = A().DECKS.slice().sort((a, b) => (coll ? coll.compare(L('th_d_' + a), L('th_d_' + b)) : 0));
-      pick = document.createElement('div');
-      pick.className = 'cd-pick';
-      pick.setAttribute('role', 'dialog'); pick.setAttribute('aria-modal', 'true'); pick.setAttribute('aria-label', L('cd_deck'));
-      pick.innerHTML = `<div class="cd-pk-box"><div class="cd-pk-head"><b>${L('cd_deck')}</b><button type="button" class="cd-tb cd-pk-x" data-pk="close" aria-label="${L('th_close')}">✕</button></div>
-        <div class="cd-pk-prev" aria-hidden="true"></div>
-        <input type="search" class="cd-pk-q" placeholder="${L('th_search')}" aria-label="${L('th_search')}" autocomplete="off">
-        <div class="cd-pk-list" role="listbox" aria-label="${L('cd_deck')}">${ids.map(deckRow).join('')}<p class="cd-pk-none" hidden>${L('th_none')}</p></div></div>`;
-      wrap.appendChild(pick);
-      pickPrev();
-      const q = pick.querySelector('.cd-pk-q');
-      q.oninput = () => {
-        const w = norm(q.value); let any = false;
-        pick.querySelectorAll('.cd-pk-o').forEach((o) => { o.hidden = !!w && !norm(`${L('th_d_' + o.dataset.deck)} ${o.dataset.deck}`).includes(w); any = any || !o.hidden; });
-        pick.querySelector('.cd-pk-none').hidden = any;
-      };
-      pick.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeDecks(); } };
-      pick.onclick = (e) => {
-        e.stopPropagation();
-        if (e.target === pick || e.target.closest('[data-pk="close"]')) { closeDecks(); return; }
-        const o = e.target.closest('.cd-pk-o');
-        if (o) chooseDeck(o.dataset.deck);
-      };
-      const s0 = pick.querySelector('[aria-selected="true"]');
-      if (s0) { if (s0.scrollIntoView) s0.scrollIntoView({ block: 'nearest' }); s0.focus({ preventScroll: true }); }
-    }
-    function pickPrev() {
-      if (!pick) return;
-      pick.querySelector('.cd-pk-prev').innerHTML = `${PREV.map((c) => `<i class="cd-pk-t">${A().face(deck, c)}</i>`).join('')}<i class="cd-pk-t">${A().back(deck)}</i><span>${L('th_d_' + deckId)}</span>`;
-      pick.querySelectorAll('.cd-pk-o').forEach((o) => {
-        o.setAttribute('aria-selected', String(o.dataset.deck === deckId));
-        if (deckReady(o.dataset.deck) && o.querySelector('.cd-pk-ph')) o.outerHTML = deckRow(o.dataset.deck);
-      });
-    }
-    function chooseDeck(id) {
-      if (id === deckId) { closeDecks(); return; }
-      deckId = id; store.set('cd:deck', id);
-      deck = (HH.decks && HH.decks[id]) || null;
-      sfx('cdShuffle', 'blip');
-      ensureDeck();
-      pickPrev(); repaint();
-      const o = pick && pick.querySelector(`.cd-pk-o[data-deck="${id}"]`);
-      if (o && !deckReady(id)) o.classList.add('loading');
-    }
-    function closeDecks() {
-      if (!pick) return;
-      pick.remove(); pick = null;
-      if (back2 === 'setup' && draft) paintSetup();
-    }
-    function ensureDeck() {
-      if (deck && deck.id === deckId) return;
-      const want = deckId;
-      if (!HH.loadDeck) return;
-      HH.loadDeck(want).then((d) => { if (!alive || deckId !== want) return; deck = d; pickPrev(); repaint(); })
-        .catch(() => { if (!alive || deckId !== want) return; toast(L('th_offline')); });
-    }
+    /* ---------- scelta del mazzo (condivisa tra i giochi di carte: HH.cardDecks) ---------- */
+    const decks = HH.cardDecks(wrap, { L, sfx, later, onChange: (d) => { deck = d; repaint(); }, onClose: () => { if (back2 === 'setup' && draft) paintSetup(); } });
+    deck = decks.deck();
+    let back2 = '';
+    const openDecks = () => { back2 = sheetKind === 'setup' ? 'setup' : ''; decks.open(); };
     function repaint() { if (shown) render(shown); if (sheetKind === 'setup' && draft) paintSetup(); }
-    function toast(text) {
-      const t = document.createElement('div');
-      t.className = 'cd-toast'; t.setAttribute('role', 'status'); t.textContent = text;
-      wrap.appendChild(t);
-      later(() => t.remove(), 2800);
-    }
+    const toast = (text) => decks.toast(text);
 
     /* ---------- rete locale (HH.mp + cards-net.js) ---------- */
     let pairing = false;
@@ -584,6 +607,8 @@
         netLink = link;
         if (link.role === 'host') {
           const keep = reinvite && mode === 'host' && m && m.opts.seats.includes('bot');
+          // posto dell'amico deciso PRIMA di creare l'ospite (a 4 a coppie con "Amico in coppia con me" è il 2)
+          if (!keep) seatsFor(opts, true);
           mode = 'host';
           net = HH.cardsNet.host(link, {
             seat: guestSeat, game: spec.id,
@@ -655,13 +680,30 @@
     measure();
     // aggancio per le prove nel browser (Playwright): stato, vista, mossa forzata, posizione di una carta
     el._cards = {
-      match: () => m, view: () => shown, mode: () => mode, busy: () => busy || queue.length > 0, deck: () => deckId, lastDrop: '',
-      pickDeck: (id) => { openDecks(); chooseDeck(id); closeDecks(); },
-      at: (k) => { const e = wrap.querySelector(`[data-k="${k}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+      match: () => m, view: () => shown, mode: () => mode, busy: () => busy || queue.length > 0, deck: () => decks.id(), lastDrop: '',
+      state: () => ({ busy, queue: queue.length, paused, pump: !!pumpT, sheet: sheetKind }),
+      pickDeck: (id) => decks.pick(id),
+      // punto dove un dito toccherebbe davvero quella carta (nel ventaglio le carte si coprono: il centro della striscia
+      // che si vede, così anche la correzione del tocco del browser sceglie questa carta)
+      at: (k) => {
+        const e = wrap.querySelector(`[data-k="${k}"]`);
+        if (!e) return null;
+        const r = e.getBoundingClientRect();
+        for (const fy of [0.45, 0.25, 0.65]) {
+          const y = r.top + r.height * fy;
+          let best = null, run = null;
+          for (let x = r.left + 1; x < r.right - 1; x += 2) {
+            const hit = document.elementFromPoint(x, y), mine = !!hit && hit.closest('[data-k]') === e;
+            if (mine) { if (!run) run = [x, x]; else run[1] = x; } else if (run) { if (!best || run[1] - run[0] > best[1] - best[0]) best = run; run = null; }
+          }
+          if (run && (!best || run[1] - run[0] > best[1] - best[0])) best = run;
+          if (best && best[1] - best[0] >= 6) return [(best[0] + best[1]) / 2, y];
+        }
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      },
       legal: () => (shown && myTurn(shown) ? shown.h.hand.flatMap((c) => spec.choices(shown, c)) : []),
       net: () => net,
     };
-    ensureDeck();
     if (saved && C().validate(saved) && saved.game === spec.id) { m = saved; opts = Object.assign(opts, { players: m.opts.players, level: m.opts.level, target: m.opts.target, variants: m.opts.variants }); m.opts.seats = m.opts.seats.map((k) => (k === 'net' ? 'bot' : k)); begin(false); }
     else { later(() => setup(), 30); }
 
@@ -677,7 +719,7 @@
         timers.forEach(clearTimeout); timers.clear();
         if (ro) ro.disconnect();
         if (net) { try { net.close(); } catch (e) { /* già chiuso */ } net = null; }
-        if (pick) { pick.remove(); pick = null; }
+        decks.destroy();
       },
     };
   };
