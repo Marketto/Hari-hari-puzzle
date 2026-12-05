@@ -5,15 +5,16 @@
 // - risolutore indipendente: partite casuali "golose" (prima le mosse sicure) e, se non bastano, una ricerca in
 //   profondità con memoria; la soluzione trovata è poi rigiocata con tap() e deve vincere.
 // Più: disposizioni valide, determinismo, rimescolo risolvibile, annulla, ripresa da JSON, temi completi (42 disegni
-// distinti per tema, solo colori da token definiti in mahjong.css).
+// distinti per tema, solo colori da token definiti in mahjong.css o in src/themes/themes.css).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { load, root } from './_load.mjs';
 
-const HH = load('src/core/rng.js', 'src/games/mahjong-logic.js', 'src/themes/index.js', 'src/themes/mahjong-classic.js', 'src/themes/deck-siciliane.js',
-  'src/themes/it-sicilia.js', 'src/games/mahjong-tiles.js');
+load('src/core/rng.js', 'src/games/mahjong-logic.js', 'src/themes/index.js', 'src/themes/mahjong-classic.js');
+// tutti i temi regionali (nucleo, mazzi, regioni): il Mahjong li mappa tutti (vedi anche tests/themes.test.mjs)
+const HH = load(...globalThis.HH.themeFiles('it'), 'src/games/mahjong-tiles.js');
 const M = HH.mahjong;
 const SLOW = process.env.CI ? 3 : 1;
 const LAYOUT_IDS = M.LAYOUTS.map((l) => l.id);
@@ -323,17 +324,19 @@ test('generazione rapida: media sotto i 10 ms anche per la tartaruga da 144', ()
 });
 
 /* ---------- temi delle tessere ---------- */
-test('temi: Classico e Siciliano hanno 42 disegni distinti, uno per ogni tipo di tessera, solo colori da token definiti', () => {
-  const css = fs.readFileSync(path.join(root, 'src/games/mahjong.css'), 'utf8');
-  const defined = new Set([...css.matchAll(/(--mj-[\w-]+)\s*:/g)].map((m) => m[1]));
-  for (const id of ['classic', 'sicily']) {
+test('temi: Classico, Siciliano e le regioni hanno 42 disegni distinti, uno per ogni tipo di tessera, solo colori da token definiti', () => {
+  const css = fs.readFileSync(path.join(root, 'src/games/mahjong.css'), 'utf8') + fs.readFileSync(path.join(root, 'src/themes/themes.css'), 'utf8');
+  const defined = new Set([...css.matchAll(/(--(?:mj|th)-[\w-]+)\s*:/g)].map((m) => m[1]));
+  const ids = Object.keys(HH.mahjongTiles.THEMES);
+  assert.ok(ids.length >= 21, 'Classico + 20 regioni');
+  for (const id of ids) {
     const A = HH.mahjongArt[id];
     assert.ok(A && typeof A.face === 'function', id);
     const faces = Array.from({ length: 42 }, (_, f) => A.face(f));
     faces.forEach((svg, f) => {
       assert.ok(svg.length > 80, `${id} ${f}: disegno vuoto`);
       assert.doesNotMatch(svg, /#[0-9a-f]{3,8}\b|rgba?\(|undefined|NaN/i, `${id} ${f}: colore letterale o valore rotto`);
-      for (const m of svg.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(defined.has(m[1]), `${id} ${f}: token ${m[1]} non definito in mahjong.css`);
+      for (const m of svg.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(defined.has(m[1]), `${id} ${f}: token ${m[1]} non definito`);
       assert.equal(typeof A.label(f), 'string');
     });
     assert.equal(new Set(faces).size, 42, `${id}: disegni non tutti diversi`);

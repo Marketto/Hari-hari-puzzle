@@ -1,0 +1,55 @@
+/* Temi condivisi (src/themes/*): token di colore --th-* usati dai disegni di mazzi e icone regionali.
+ * Un gioco che usa i temi carica questo file (Hari Mahjong lo ha tra i suoi `files`; HH.loadTheme lo aggiunge alla
+ * pagina se manca). I disegni non contengono mai colori letterali: solo var(--th-*), così valgono tema chiaro, scuro,
+ * alto contrasto e la palette per daltonici (Okabe-Ito, [data-cvd]).
+ *
+ * Il gioco disegna il fondo chiaro della carta/tessera (anche col tema scuro dell'app: le tessere restano d'avorio),
+ * quindi gli inchiostri restano quasi uguali in scuro; cambiano carta, neve e luci per non abbagliare.
+ *   base     ink, paper, shine, blush, snow, cream, grey…: inchiostro, contorni, luci, faccine
+ *   colori   red, green, blue… e varianti -2 più scure: semi delle carte, vesti delle figure
+ *   palette  tinte proprie delle icone regionali (pizza, cipressi, marmo, laguna…): una tinta per materia, non per regione
+ *   carte    card, card-line: fondo e bordo di una carta disegnata da un altro gioco (il Mahjong usa le sue tessere)
+ */
+:root {
+  /* base */
+  --th-ink: #3b2a22; --th-paper: #fffaf0; --th-shine: #ffffff; --th-blush: #ff9fb6; --th-snow: #ffffff; --th-cream: #fff4dc;
+  --th-grey: #a9a3b4; --th-grey-2: #6f6878; --th-smoke: #d9d4de; --th-skin: #ffd9b8; --th-skin-2: #e8b48c; --th-hair: #5a3a24;
+  /* colori dei semi e delle vesti */
+  --th-red: #e0473f; --th-red-2: #a8231f; --th-green: #3e9b5a; --th-green-2: #2a7343; --th-blue: #3a6fc4; --th-navy: #26304f;
+  --th-orange: #f08a2c; --th-yellow: #ffd34d; --th-pink: #ff9ec0; --th-purple: #9a5fc8; --th-sky: #4aa6d8; --th-teal: #2f9c94;
+  --th-gold: #f2b632; --th-gold-2: #c98a12; --th-wood: #9a6234; --th-wood-2: #6b3f1f; --th-black: #2b2230;
+  /* palette delle icone: paesaggio */
+  --th-mount: #8a6f68; --th-mount-2: #6a5450; --th-rock: #b5a89a; --th-ice: #dff3fb; --th-lava: #ff6a3d; --th-sea: #5cc0e0;
+  --th-sea-2: #2f8fc0; --th-lagoon: #7fd1c2; --th-sand: #f1d9a0; --th-grass: #8fcf6a; --th-leaf: #5bb04a; --th-cypress: #2f6b3a;
+  --th-olive: #8a9a3a; --th-night: #3a3f73; --th-sun: #ffcf3f;
+  /* palette delle icone: pietre e costruzioni */
+  --th-stone: #e8dcc4; --th-stone-2: #c9b48e; --th-marble: #f7f3ec; --th-brick: #c8623e; --th-terracotta: #d9774a;
+  --th-roof: #c0503a; --th-copper: #6fb39a; --th-tan: #c98a5a; --th-pinkstone: #f3c1b8;
+  /* palette delle icone: cibi e bevande */
+  --th-tomato: #e5342a; --th-basil: #3f9a3a; --th-cheese: #ffe08a; --th-crust: #e3a456; --th-bread: #f0c27a; --th-pasta: #ffe7a3;
+  --th-meat: #c7584f; --th-ham: #f29a90; --th-choco: #6b3a24; --th-coffee: #4a2c1c; --th-wine: #8e1f3a; --th-cream-2: #f7e3b5;
+  --th-honey: #f5b324; --th-saffron: #f28c1c; --th-chili: #d8261c;
+  /* carte (per gli altri giochi) */
+  --th-card: #fffaf0; --th-card-line: rgba(90, 60, 30, .35);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --th-paper: #f2e9da; --th-shine: #fbf6ec; --th-snow: #f7f2e8; --th-card: #f2e9da; --th-marble: #efe8dc; --th-cream: #f5ead2;
+  }
+}
+/* alto contrasto: inchiostro nero, colori più scuri e saturi (i soggetti si leggono per contorno) */
+@media (prefers-contrast: more) {
+  :root {
+    --th-ink: #000000; --th-red: #b3120a; --th-red-2: #7a0905; --th-green: #0f6b2c; --th-green-2: #08481d; --th-blue: #0b3f99;
+    --th-navy: #000a2e; --th-purple: #5e2a8c; --th-grey: #7c7488; --th-grey-2: #3e3846; --th-cypress: #0d4a1c; --th-wine: #5e0a20;
+    --th-sea-2: #0b5f8c; --th-teal: #0b6b64; --th-card-line: #3b2a22; --th-mount: #6a4f48; --th-brick: #9a3a1a; --th-tomato: #b5170e;
+  }
+}
+/* daltonici (Okabe-Ito): rossi, verdi e blu diventano vermiglio, verde-blu e blu; le forme restano la prima distinzione */
+:root[data-cvd] {
+  --th-red: #d55e00; --th-red-2: #9a4300; --th-green: #009e73; --th-green-2: #00704f; --th-blue: #0072b2; --th-sky: #56b4e9;
+  --th-orange: #e69f00; --th-yellow: #f0e442; --th-pink: #cc79a7; --th-tomato: #d55e00; --th-basil: #009e73; --th-leaf: #009e73;
+  --th-chili: #d55e00; --th-wine: #9a4300; --th-grass: #56b4a0;
+}
+/* indice della carta (valore nell'angolo) */
+.th-ix { font: 800 10.5px/1 var(--font-display); fill: var(--th-ink); }

@@ -1,10 +1,11 @@
 /* Hari Mahjong — interfaccia.
  * Tessere come <button> posizionati in assoluto su un tavolo di feltro (dir="ltr"), scala adattata allo spazio
  * (contratto fill) con lo zoom per le forme larghe (il tavolo si sposta trascinando). Tocca una tessera libera, poi
- * un'altra uguale: la coppia vola via. Strumenti: tema delle tessere (Classico / Siciliano, ricordato con HH.store),
+ * un'altra uguale: la coppia vola via. Strumenti: tema delle tessere (Classico o una regione italiana, scelto da un elenco
+ * per paese con ricerca e anteprima, ricordato con HH.store; temi in src/themes, scaricati a richiesta con HH.loadTheme),
  * mostra libere (velo sulle bloccate, ricordato), zoom, suggerimento, rimescola, annulla.
  * Nessuna mossa: avviso con Rimescola e Annulla. Stato (snapshot JSON): vedi mahjong-logic.js.
- * Disegni delle tessere in mahjong-art-classic.js e mahjong-art-sicily.js; musica 'mahjong' (variante siciliana).
+ * Disegni delle tessere: mahjong-tiles.js + src/themes/*; musica 'mahjong' (variante mediterranea per i temi italiani).
  */
 (function (G) {
   const HH = (G.HH = G.HH || {});
@@ -17,16 +18,23 @@
     mj_nomoves: 'No pairs left to take! Shuffle the tiles or undo a move.', mj_noshuffle: "Shuffling can't help here: undo a move.",
     mj_l_mochi: 'Mochi', mj_l_heart: 'Heart', mj_l_berry: 'Strawberry', mj_l_pyramid: 'Pyramid', mj_l_hari: 'Hari', mj_l_etna: 'Etna',
     mj_l_trinacria: 'Trinacria', mj_l_turtle: 'Turtle', undo: 'Undo',
+    th_search: 'Search', th_close: 'Close', th_none: 'Nothing found', th_offline: 'This theme is not available offline yet', th_c_it: 'Italy',
   };
-  const L = (k) => label(k, EN[k]);
+  const L = (k) => label(k, EN[k] || k);
   const ART = () => HH.mahjongArt;
-  const THEMES = ['classic', 'sicily'];
-  const theme = () => { const t = HH.store ? HH.store.get('mj:theme', 'classic') : 'classic'; return THEMES.includes(t) ? t : 'classic'; };
-  // il tema è pronto? (il Siciliano si scarica a richiesta con HH.loadTheme, src/themes/index.js)
-  const ready = (th) => !!(HH.themes && HH.themes[HH.mahjongTiles.THEMES[th].theme]);
-  const loadTheme = (th) => (ready(th) ? Promise.resolve() : HH.loadTheme ? HH.loadTheme(HH.mahjongTiles.THEMES[th].theme) : Promise.reject(new Error('no loader')));
+  // temi delle tessere: 'classic', 'sicily' (chiavi storiche, salvate in mj:theme) e i temi regionali per id ('it-lazio'…)
+  const TT = () => HH.mahjongTiles.THEMES;
+  const theme = () => { const t = HH.store ? HH.store.get('mj:theme', 'classic') : 'classic'; return TT()[t] ? t : 'classic'; };
+  const themeId = (th) => TT()[th].theme;
+  const info = (th) => (HH.THEME_INFO || {})[themeId(th)] || {};
+  const nameKey = (th) => (th === 'classic' ? 'mj_th_classic' : info(th).name);
+  // il tema è pronto? (i temi regionali si scaricano a richiesta con HH.loadTheme, src/themes/index.js)
+  const ready = (th) => !!(HH.themes && HH.themes[themeId(th)] && HH.mahjongArt[th]);
+  const loadTheme = (th) => (ready(th) ? Promise.resolve() : HH.loadTheme ? HH.loadTheme(themeId(th)) : Promise.reject(new Error('no loader')));
   const faceSvg = (th, f) => `<svg viewBox="0 0 60 80" aria-hidden="true">${ART()[ready(th) ? th : 'classic'].face(f)}</svg>`;
-  const music = (th) => { if (HH.music && HH.music.variant) HH.music.variant('mahjong', th === 'sicily' ? 'mahjongSicily' : null); };
+  const music = (th) => { if (HH.music && HH.music.variant) HH.music.variant('mahjong', th && th !== 'classic' ? 'mahjongSicily' : null); };
+  // ricerca senza accenti né maiuscole ("Valle d'Aosta" ← "valle aosta")
+  const norm = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
   /* ---------- icone (24×24, currentColor) ---------- */
   const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -79,7 +87,7 @@
       if (ready(th)) return;
       const want = th;
       loadTheme(want).then(() => { if (alive && th === want && s) { paintFaces(); themeBtn(); sync(); } })
-        .catch(() => { if (alive && th === want) { th = 'classic'; music(th); if (s) { paintFaces(); themeBtn(); sync(); } } });
+        .catch(() => { if (alive && th === want) { th = 'classic'; music(th); if (s) { paintFaces(); themeBtn(); sync(); pickPrev(); toast(L('th_offline')); } } });
     }
 
     function fresh() {
@@ -128,8 +136,9 @@
       const b = el.querySelector('[data-act="theme"]');
       if (!b) return;
       b.querySelector('.mj-mini').innerHTML = faceSvg(th, th === 'sicily' ? 32 : 31);
-      b.querySelector('span').textContent = L(th === 'sicily' ? 'mj_th_sicily' : 'mj_th_classic');
-      b.setAttribute('aria-label', `${L('mj_theme')}: ${L(th === 'sicily' ? 'mj_th_sicily' : 'mj_th_classic')}`);
+      b.querySelector('span').textContent = L(nameKey(th));
+      b.setAttribute('aria-label', `${L('mj_theme')}: ${L(nameKey(th))}`);
+      b.setAttribute('aria-haspopup', 'dialog');
     }
 
     /* scala: la tessera più grande per cui tutta la forma (con il rilievo degli strati) entra nel tavolo;
@@ -276,14 +285,98 @@
       if (zoom) tiles[h.pair[0]].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
       ctx.changed();
     }
-    function setTheme() {
-      th = THEMES[(THEMES.indexOf(th) + 1) % THEMES.length];
+    function setTheme(next) {
+      if (!TT()[next] || next === th) return;
+      th = next;
       if (HH.store) HH.store.set('mj:theme', th);
       music(th);
       if (HH.music && HH.music.current && /^mahjong/.test(HH.music.current())) HH.music.play('mahjong', M.progress(s));
       paintFaces(); themeBtn(); sync();
       ensureTheme();
       sfx('mjShuffle', 'blip');
+    }
+
+    /* ---------- scelta del tema: elenco per paese (Classico, poi Italia in ordine alfabetico localizzato), ricerca,
+     * anteprima delle tessere. Un tema non ancora scaricato mostra la sua iniziale finché non lo si sceglie (niente
+     * download di tutti i temi solo per l'anteprima). ---------- */
+    let pick = null;
+    const PREV = [31, 32, 33, 34, 38, 0];
+    function pickTiles(t, n) {
+      if (!ready(t)) return `<i class="mj-pk-t mj-pk-ph" aria-hidden="true">${L(nameKey(t)).charAt(0)}</i>`;
+      return PREV.slice(0, n).map((f) => `<i class="mj-pk-t">${faceSvg(t, f)}</i>`).join('');
+    }
+    function pickRow(t) {
+      const d = info(t).deck;
+      return `<button type="button" class="mj-pk-o" role="option" data-th="${t}" aria-selected="${t === th}">
+        <span class="mj-pk-ts">${pickTiles(t, 3)}</span><span class="mj-pk-n"><b>${L(nameKey(t))}</b>${d ? `<small>${L('th_d_' + d)}</small>` : ''}</span></button>`;
+    }
+    function openPicker() {
+      if (pick) return;
+      const keys = Object.keys(TT()).filter((k) => k !== 'classic');
+      const coll = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator((HH.i18n && HH.i18n.code) || 'en') : null;
+      const byCountry = (HH.COUNTRIES || []).map((c) => [c, keys.filter((k) => info(k).country === c.id)
+        .sort((a, b) => (coll ? coll.compare(L(nameKey(a)), L(nameKey(b))) : L(nameKey(a)) < L(nameKey(b)) ? -1 : 1))]);
+      pick = document.createElement('div');
+      pick.className = 'mj-pick';
+      pick.setAttribute('role', 'dialog'); pick.setAttribute('aria-modal', 'true'); pick.setAttribute('aria-label', L('mj_theme'));
+      pick.innerHTML = `<div class="mj-pk-box">
+        <div class="mj-pk-head"><b>${L('mj_theme')}</b><button type="button" class="mj-b mj-pk-x" data-pk="close" aria-label="${L('th_close')}">✕</button></div>
+        <div class="mj-pk-prev" aria-hidden="true"></div>
+        ${keys.length > 8 ? `<input type="search" class="mj-pk-q" placeholder="${L('th_search')}" aria-label="${L('th_search')}" autocomplete="off">` : ''}
+        <div class="mj-pk-list" role="listbox" aria-label="${L('mj_theme')}">${pickRow('classic')}
+          ${byCountry.map(([c, ks]) => `<div class="mj-pk-c" data-c="${c.id}">${L(c.name)}</div>${ks.map(pickRow).join('')}`).join('')}
+          <p class="mj-pk-none" hidden>${L('th_none')}</p></div></div>`;
+      el.querySelector('.mj-wrap').appendChild(pick);
+      pickPrev();
+      const sel = pick.querySelector('[aria-selected="true"]');
+      if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+      const q = pick.querySelector('.mj-pk-q');
+      if (q) q.oninput = () => filter(q.value);
+      pick.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePicker(); } };
+      pick.onclick = (e) => {
+        e.stopPropagation();
+        if (e.target === pick || e.target.closest('[data-pk="close"]')) { closePicker(); return; }
+        const o = e.target.closest('.mj-pk-o');
+        if (o) choose(o.dataset.th);
+      };
+      (pick.querySelector('[aria-selected="true"]') || pick.querySelector('.mj-pk-o')).focus({ preventScroll: true });
+      sfx('tap');
+    }
+    function pickPrev() {
+      if (!pick) return;
+      pick.querySelector('.mj-pk-prev').innerHTML = `${PREV.map((f) => `<i class="mj-pk-t">${faceSvg(th, f)}</i>`).join('')}<span>${L(nameKey(th))}</span>`;
+      pick.querySelectorAll('.mj-pk-o').forEach((o) => {
+        o.setAttribute('aria-selected', String(o.dataset.th === th));
+        const ts = o.querySelector('.mj-pk-ts');
+        if (ready(o.dataset.th) && ts.querySelector('.mj-pk-ph')) ts.innerHTML = pickTiles(o.dataset.th, 3);
+      });
+    }
+    function filter(v) {
+      const w = norm(v);
+      let any = false;
+      pick.querySelectorAll('.mj-pk-o').forEach((o) => {
+        const t = o.dataset.th, hay = norm(`${L(nameKey(t))} ${info(t).deck ? L('th_d_' + info(t).deck) : ''} ${themeId(t)}`);
+        o.hidden = !!w && !hay.includes(w);
+        any = any || !o.hidden;
+      });
+      pick.querySelectorAll('.mj-pk-c').forEach((c) => { c.hidden = !!w && !pick.querySelector(`.mj-pk-o:not([hidden])[data-th^="${c.dataset.c}-"]`); });
+      pick.querySelector('.mj-pk-none').hidden = any;
+    }
+    function choose(t) {
+      if (t === th) { closePicker(); return; }
+      setTheme(t);
+      pickPrev();
+      if (ready(t)) return;
+      const o = pick && pick.querySelector(`.mj-pk-o[data-th="${t}"]`);
+      if (o) o.classList.add('loading');
+      loadTheme(t).then(() => { if (o) o.classList.remove('loading'); pickPrev(); })
+        .catch(() => { if (o) o.classList.remove('loading'); pickPrev(); });
+    }
+    function closePicker() {
+      if (!pick) return;
+      pick.remove(); pick = null;
+      const b = el.querySelector('[data-act="theme"]');
+      if (b) b.focus({ preventScroll: true });
     }
 
     /* ---------- input ---------- */
@@ -295,7 +388,7 @@
       if (act === 'hint') doHint();
       else if (act === 'shuffle') doShuffle();
       else if (act === 'undo') undo();
-      else if (act === 'theme') setTheme();
+      else if (act === 'theme') openPicker();
       else if (act === 'free') {
         freeOn = !freeOn;
         if (HH.store) HH.store.set('mj:free', freeOn);
@@ -315,15 +408,14 @@
 
     // aggancio per le prove nel browser (tools/mahjong-e2e.mjs): stato, posizione a schermo di una tessera, stato forzato
     el._mahjong = {
-      state: () => s, theme: () => th,
+      state: () => s, theme: () => th, pick: (t) => choose(t), picker: () => !!pick,
       at: (i) => { const r = tiles[i].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
       set: (o) => { if (M.validate(o)) { s = o; build(); ctx.changed(); } },
     };
     if (saved && M.validate(saved)) { s = saved; build(); } else fresh();
     watch();
+    // si scarica solo il tema scelto (va nella cache offline quando arriva): gli altri quando li si sceglie
     ensureTheme();
-    // il Siciliano si scarica comunque in sottofondo: così è pronto (e nella cache offline) quando lo si sceglie
-    later(() => { loadTheme('sicily').catch(() => {}); }, 1500);
     // il riquadro a schermo intero si misura dopo il primo disegno
     later(layout, 60);
 
@@ -334,13 +426,13 @@
       snapshot: () => s,
       pause() { /* nessun tempo interno da fermare: il cronometro è dell'app */ },
       resume() { if (s) layout(); },
-      destroy() { alive = false; clearTimers(); if (ro) ro.disconnect(); G.removeEventListener('resize', onResize); music(null); },
+      destroy() { alive = false; closePicker(); clearTimers(); if (ro) ro.disconnect(); G.removeEventListener('resize', onResize); music(null); },
     };
   }
 
   HH.games.push({
     id: 'mahjong', name: 'Hari Mahjong', rules: 'r_mahjong', art, create, tutorial, fill: true,
-    rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic or Sicilian tiles.',
+    rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic tiles or one of the twenty Italian regions.',
     rate: (s) => HH.mahjong.rate(s),
     parTime: (s) => HH.mahjong.parTime(s),
     solved: (s) => HH.mahjong.isWon(s),

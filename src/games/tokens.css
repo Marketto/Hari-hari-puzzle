@@ -1469,6 +1469,45 @@
   --mj-red: #d55e00; --mj-green: #009e73; --mj-green-2: #00704f; --mj-blue: #0072b2; --mj-sky: #56b4e9; --mj-orange: #e69f00;
   --mj-yellow: #f0e442; --mj-pink: #cc79a7; --mj-flower: #cc79a7; --mj-season: #0072b2; --mj-sel: #cc79a7; --mj-hint: #e69f00;
 }
+:root {
+  
+  --th-ink: #3b2a22; --th-paper: #fffaf0; --th-shine: #ffffff; --th-blush: #ff9fb6; --th-snow: #ffffff; --th-cream: #fff4dc;
+  --th-grey: #a9a3b4; --th-grey-2: #6f6878; --th-smoke: #d9d4de; --th-skin: #ffd9b8; --th-skin-2: #e8b48c; --th-hair: #5a3a24;
+  
+  --th-red: #e0473f; --th-red-2: #a8231f; --th-green: #3e9b5a; --th-green-2: #2a7343; --th-blue: #3a6fc4; --th-navy: #26304f;
+  --th-orange: #f08a2c; --th-yellow: #ffd34d; --th-pink: #ff9ec0; --th-purple: #9a5fc8; --th-sky: #4aa6d8; --th-teal: #2f9c94;
+  --th-gold: #f2b632; --th-gold-2: #c98a12; --th-wood: #9a6234; --th-wood-2: #6b3f1f; --th-black: #2b2230;
+  
+  --th-mount: #8a6f68; --th-mount-2: #6a5450; --th-rock: #b5a89a; --th-ice: #dff3fb; --th-lava: #ff6a3d; --th-sea: #5cc0e0;
+  --th-sea-2: #2f8fc0; --th-lagoon: #7fd1c2; --th-sand: #f1d9a0; --th-grass: #8fcf6a; --th-leaf: #5bb04a; --th-cypress: #2f6b3a;
+  --th-olive: #8a9a3a; --th-night: #3a3f73; --th-sun: #ffcf3f;
+  
+  --th-stone: #e8dcc4; --th-stone-2: #c9b48e; --th-marble: #f7f3ec; --th-brick: #c8623e; --th-terracotta: #d9774a;
+  --th-roof: #c0503a; --th-copper: #6fb39a; --th-tan: #c98a5a; --th-pinkstone: #f3c1b8;
+  
+  --th-tomato: #e5342a; --th-basil: #3f9a3a; --th-cheese: #ffe08a; --th-crust: #e3a456; --th-bread: #f0c27a; --th-pasta: #ffe7a3;
+  --th-meat: #c7584f; --th-ham: #f29a90; --th-choco: #6b3a24; --th-coffee: #4a2c1c; --th-wine: #8e1f3a; --th-cream-2: #f7e3b5;
+  --th-honey: #f5b324; --th-saffron: #f28c1c; --th-chili: #d8261c;
+  
+  --th-card: #fffaf0; --th-card-line: rgba(90, 60, 30, .35);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --th-paper: #f2e9da; --th-shine: #fbf6ec; --th-snow: #f7f2e8; --th-card: #f2e9da; --th-marble: #efe8dc; --th-cream: #f5ead2;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --th-ink: #000000; --th-red: #b3120a; --th-red-2: #7a0905; --th-green: #0f6b2c; --th-green-2: #08481d; --th-blue: #0b3f99;
+    --th-navy: #000a2e; --th-purple: #5e2a8c; --th-grey: #7c7488; --th-grey-2: #3e3846; --th-cypress: #0d4a1c; --th-wine: #5e0a20;
+    --th-sea-2: #0b5f8c; --th-teal: #0b6b64; --th-card-line: #3b2a22; --th-mount: #6a4f48; --th-brick: #9a3a1a; --th-tomato: #b5170e;
+  }
+}
+:root[data-cvd] {
+  --th-red: #d55e00; --th-red-2: #9a4300; --th-green: #009e73; --th-green-2: #00704f; --th-blue: #0072b2; --th-sky: #56b4e9;
+  --th-orange: #e69f00; --th-yellow: #f0e442; --th-pink: #cc79a7; --th-tomato: #d55e00; --th-basil: #009e73; --th-leaf: #009e73;
+  --th-chili: #d55e00; --th-wine: #9a4300; --th-grass: #56b4a0;
+}
 .mj-ix { font: 800 10.5px/1 var(--font-display); fill: var(--mj-ink); }
 .mj-art .mj-a-t { transform-box: fill-box; transform-origin: center; }
 .mj-art .mj-a-up { animation: mj-a-up 3s ease-in-out infinite; }

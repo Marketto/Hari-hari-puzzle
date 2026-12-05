@@ -4,12 +4,12 @@
  * colore del seme e il simbolo del seme in mano. Nell'angolo il valore della carta (1–7, Fante 8, Cavallo 9, Re 10).
  *
  * HH.registerDeck({ id: 'siciliane', suits, ranks, draw(suit, rank) → contenuto di <svg viewBox="0 0 60 80">, label })
- * Usato dai temi regionali (es. it-sicilia.js). Colori solo da token CSS.
+ * Usato dai temi regionali (es. it-sicilia.js). Colori solo da token --th-* (themes.css); il dorso usa deck-kit.js.
  */
 (function (G) {
   const HH = (G.HH = G.HH || {});
-  const C = (n) => `var(--mj-${n})`;
-  const ix = (t) => `<text class="mj-ix" x="4.5" y="11.5">${t}</text>`;
+  const C = (n) => `var(--th-${n})`;
+  const ix = (t) => `<text class="th-ix" x="4.5" y="11.5">${t}</text>`;
   const INK = (w) => `stroke="${C('ink')}" stroke-width="${w}" stroke-linejoin="round"`;
 
   /* ---------- simboli dei semi (riquadro 20×20 centrato in 0,0) ---------- */
@@ -95,6 +95,10 @@
   }
   const label = (suit, rank) => String(FIG[rank] ? FIG[rank][0] : rank);
   (HH.registerDeck || ((d) => { (HH.decks = HH.decks || {})[d.id] = d; }))({
-    id: 'siciliane', suits: SUITS, ranks: [1, 2, 3, 4, 5, 6, 7, 'fante', 'cavallo', 're'], draw, label, robe: ROBE,
+    id: 'siciliane', name: 'th_d_siciliane', system: 'italian', family: 'spanish', suits: SUITS, ranks: [1, 2, 3, 4, 5, 6, 7, 'fante', 'cavallo', 're'], draw, label, robe: ROBE,
+    value: (rank) => (FIG[rank] ? FIG[rank][0] : rank), symbol: (s, size = 20) => sym(s, 0, 0, size, 0),
+    // dorso: rosso e oro a rombi con la Trinacria stilizzata (tre gambe) nel medaglione
+    back: () => (HH.deckKit ? HH.deckKit.back({ fill: 'red-2', fill2: 'gold', line: 'red', pattern: 'diamond',
+      emblem: [0, 120, 240].map((a) => `<path d="M30 40V31L35 28" fill="none" stroke="${C('ink')}" stroke-width="2.6" stroke-linecap="round" transform="rotate(${a} 30 40)"/>`).join('') + `<circle cx="30" cy="40" r="3.4" fill="${C('gold')}" ${INK(1)}/>` }) : ''),
   });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

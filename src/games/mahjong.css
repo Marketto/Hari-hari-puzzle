@@ -145,6 +145,31 @@
 .mj-toast { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 985; padding: 6px 12px; border-radius: 14px; background: var(--mj-msg); box-shadow: inset 0 0 0 2px var(--mj-msg-line); font-size: 13px; font-weight: 700; pointer-events: none; max-width: 90%; text-align: center; animation: mj-pop .3s ease-out; }
 @keyframes mj-pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 
+/* scelta del tema delle tessere: finestra con anteprima, ricerca ed elenco per paese */
+.mj-pick { position: absolute; inset: 0; z-index: 990; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; background: var(--mj-veil); }
+.mj-pk-box { display: flex; flex-direction: column; gap: 8px; width: min(420px, 100%); max-height: 100%; box-sizing: border-box; min-height: 0; padding: 12px; border-radius: 22px; background: var(--mj-msg); box-shadow: inset 0 0 0 2px var(--mj-msg-line), var(--shadow-s); animation: mj-pk-in .25s ease-out; }
+@keyframes mj-pk-in { from { transform: scale(.9); opacity: 0; } }
+.mj-pk-head { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+.mj-pk-x { min-width: 40px; min-height: 36px; padding: 0; font-size: 16px; }
+.mj-pk-prev { display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 14px; background: var(--mj-felt); box-shadow: inset 0 0 0 2px var(--mj-felt-line); }
+.mj-pk-prev span { margin-inline-start: 6px; font-weight: 800; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mj-pk-t { position: relative; display: inline-block; flex: none; width: 30px; height: 40px; border-radius: 5px; background: var(--mj-face); box-shadow: inset 0 0 0 1px var(--mj-line), 2px 2px 0 var(--mj-edge-2); font-style: normal; }
+.mj-pk-prev .mj-pk-t { width: 36px; height: 48px; }
+.mj-pk-t svg { position: absolute; inset: 4% 5%; width: 90%; height: 92%; overflow: visible; }
+.mj-pk-ph { display: inline-grid; place-items: center; font: 800 16px/1 var(--font-display); color: var(--mj-ink); opacity: .6; }
+.mj-pk-q { width: 100%; box-sizing: border-box; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--mj-btn); color: var(--mj-text); box-shadow: inset 0 0 0 2px var(--mj-btn-line); font: inherit; }
+.mj-pk-q:focus-visible, .mj-pk-o:focus-visible { outline: 3px solid var(--focus, var(--mj-sel)); outline-offset: 2px; }
+.mj-pk-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 2px; }
+.mj-pk-c { margin-top: 4px; font-weight: 800; font-size: 13px; opacity: .8; }
+.mj-pk-c[hidden], .mj-pk-o[hidden], .mj-pk-none[hidden] { display: none; }
+.mj-pk-o { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 5px 10px; border: 0; border-radius: 16px; background: var(--mj-btn); color: var(--mj-text); box-shadow: inset 0 0 0 2px var(--mj-btn-line); text-align: start; font: inherit; cursor: pointer; }
+.mj-pk-o[aria-selected="true"] { background: var(--mj-btn-on); box-shadow: inset 0 0 0 3px var(--mj-sel); }
+.mj-pk-o.loading { opacity: .6; }
+.mj-pk-ts { display: flex; gap: 3px; min-width: 96px; }
+.mj-pk-n { display: flex; flex-direction: column; min-width: 0; }
+.mj-pk-n small { opacity: .75; font-size: 12px; }
+.mj-pk-none { margin: 6px; text-align: center; }
+
 /* telefono girato: strumenti in colonna a lato */
 @media (orientation: landscape) and (max-height: 520px) {
   .mj-wrap { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; gap: 6px; }
@@ -154,6 +179,8 @@
   .mj-tools > .mj-b { flex: 0 0 auto; min-height: 40px; min-width: 56px; }
   .mj-b span { display: none; }
   .mj-msg { bottom: 16px; }
+  .mj-pk-box { width: min(560px, 100%); }
+  .mj-pk-prev .mj-pk-t { width: 27px; height: 36px; }
 }
 
 /* ---------- illustrazione della card e tutorial ---------- */
@@ -169,7 +196,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mj-t, .mj-fill { transition: none; }
-  .mj-t.hint, .mj-t.out, .mj-t.back, .mj-t.no, .mj-t.mix, .mj-board.won .mj-t, .mj-msg, .mj-toast,
+  .mj-t.hint, .mj-t.out, .mj-t.back, .mj-t.no, .mj-t.mix, .mj-board.won .mj-t, .mj-msg, .mj-toast, .mj-pk-box,
   .mj-art .mj-a-up, .mj-art .mj-a-up2, .mj-tu .mj-tu-sel, .mj-tu .mj-tu-go, .mj-tu .mj-tu-blink { animation: none; }
   .mj-t.out { opacity: 0; }
   .mj-burst { display: none; }

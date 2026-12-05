@@ -1,8 +1,8 @@
 // Prova reale di Hari Mahjong in Chromium (Playwright), con tocchi veri (touchscreen):
 //   node tools/serve.mjs 5279 &  node tools/mahjong-e2e.mjs [--port 5279] [--shots DIR]
 // - livello 1 (Mochi) in verticale, chiaro: tessera bloccata (avviso), suggerimento, partita vinta toccando le coppie;
-// - Tartaruga (144 tessere): verticale e orizzontale, chiaro e scuro, zoom, tema Siciliano (scaricato a richiesta con
-//   HH.loadTheme e ricordato), musica nella variante siciliana;
+// - Tartaruga (144 tessere): verticale e orizzontale, chiaro e scuro, zoom, tema Siciliano scelto dall'elenco dei temi
+//   (scaricato a richiesta con HH.loadTheme e ricordato), musica nella variante siciliana; temi regionali: tools/themes-e2e.mjs;
 // - caso senza mosse: avviso con Rimescola e Annulla, il rimescolo sblocca la partita;
 // - ripresa dopo il ricaricamento della pagina (stessa partita), arabo da destra a sinistra; nessun errore in console.
 import fs from 'node:fs';
@@ -118,8 +118,13 @@ for (const [scheme, w, h] of [['light', 402, 874], ['dark', 402, 874], ['light',
     await page.tap('[data-act="zoom"]');
     await sleep(200);
   }
+  // il pulsante del tema apre l'elenco: si sceglie la Sicilia (scaricata a richiesta) e si chiude
   await page.tap('[data-act="theme"]');
+  await page.waitForSelector('.mj-pick .mj-pk-o[data-th="sicily"]');
+  await page.tap('.mj-pick .mj-pk-o[data-th="sicily"]');
   await page.waitForFunction(() => HH.themes && HH.themes['it-sicilia'], null, { timeout: 8000 }).catch(() => {});
+  await sleep(300);
+  await page.tap('.mj-pick [data-pk="close"]');
   await sleep(500);
   const th = await G(page, (el) => [el._mahjong.theme(), HH.store.get('mj:theme'), HH.music.current(), el.querySelector('.mj-t svg').innerHTML.length]);
   check(th[0] === 'sicily' && th[1] === 'sicily' && th[3] > 50, `tema siciliano ${tag}: scaricato a richiesta e ricordato (${th[0]}/${th[1]})`);

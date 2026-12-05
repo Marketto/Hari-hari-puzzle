@@ -10,6 +10,14 @@
   const f = (...names) => names.map((n) => 'src/games/' + n);
   // modulo multiplayer (src/net/*, contratto HH.mp): nei file dei giochi a due nell'ordine sonic, qr, mp, mp-ui, mp.css
   const NET = ['src/net/sonic.js', 'src/net/qr.js', 'src/net/mp.js', 'src/net/mp-ui.js', 'src/net/mp.css'];
+  // temi condivisi (src/themes, docs/themes.md): nucleo, generatore e mazzi regionali, temi delle 20 regioni italiane.
+  // Stanno negli `extra` dei giochi che li usano: si scaricano a richiesta (HH.loadTheme), poi restano nella cache offline
+  // e sono tutti nel file unico. Deve coincidere con HH.themeFiles('it') di src/themes/index.js (lo verifica un test).
+  const TH = (...n) => n.map((x) => `src/themes/${x}.js`);
+  const THEMES_IT = TH('prims', 'deck-kit', ...['napoletane', 'romagnole', 'piacentine', 'triestine', 'genovesi', 'lombarde', 'bergamasche', 'bresciane',
+    'piemontesi', 'sarde', 'siciliane', 'toscane', 'trentine', 'salisburghesi', 'valdostane', 'trevigiane'].map((d) => 'deck-' + d),
+  ...['abruzzo', 'basilicata', 'calabria', 'campania', 'emilia-romagna', 'friuli', 'lazio', 'liguria', 'lombardia', 'marche', 'molise', 'piemonte',
+    'puglia', 'sardegna', 'sicilia', 'toscana', 'trentino', 'umbria', 'valle-aosta', 'veneto'].map((r) => 'it-' + r));
   HH.catalog = [
     { id: 'hedgedoku', name: 'Hedgedoku', rules: 'r1', files: f('hedgedoku.css', 'hedgedoku-logic.js', 'hog-kit.js', 'hedgedoku-ui.js') },
     { id: 'boba', name: 'Boba Sort', rules: 'r2', files: f('boba-logic.js', 'boba-ui.js') },
@@ -85,11 +93,11 @@
       rulesEn: 'Turn over two cards at a time and find the pairs: forest animals, nuts, berries, trees and leaves. Remember where each picture hides: fewer moves, more strawberries!',
       files: f('memory.css', 'memory-logic.js', 'memory-art.js', 'memory-ui.js') },
     // tessere disegnate dai temi condivisi di src/themes (index.js = HH.loadTheme): il Classico arriva con il gioco,
-    // il Siciliano (mazzo di carte siciliane + immagini dell'isola) è un file extra scaricato in lazy load
+    // i temi delle regioni italiane (mazzo regionale + icone) sono file extra scaricati solo quando li si sceglie
     { id: 'mahjong', name: 'Hari Mahjong', since: '0.34.0', rules: 'r_mahjong',
-      rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic or Sicilian tiles.',
-      files: [...f('mahjong.css', 'mahjong-logic.js'), 'src/themes/index.js', 'src/themes/mahjong-classic.js', ...f('mahjong-tiles.js', 'mahjong-ui.js')],
-      extra: ['src/themes/deck-siciliane.js', 'src/themes/it-sicilia.js'] },
+      rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic tiles or one of the twenty Italian regions.',
+      files: [...f('mahjong.css', 'mahjong-logic.js'), 'src/themes/themes.css', 'src/themes/index.js', 'src/themes/mahjong-classic.js', ...f('mahjong-tiles.js', 'mahjong-ui.js')],
+      extra: THEMES_IT },
     // voce di sistema (speechSynthesis, solo voci locali) in colors-voice.js; senza voce il nome appare nel fumetto
     { id: 'colors', name: 'Hari Colors', since: '0.27.0', rules: 'r_colors',
       rulesEn: 'Hari says a colour out loud: tap the shape of that colour as fast as you can! Quick answers and streaks score more. Later, colour words appear written in a different ink: tap the INK colour you hear, not the word.',

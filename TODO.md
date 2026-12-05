@@ -7,10 +7,15 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [ ] Temi regionali italiani (branch `wip/themes-it`): 20 regioni in `src/themes/it-*.js` (15 icone ciascuna), 16 mazzi
+  regionali da 40 carte + dorso (`deck-kit.js` parametrico: semi italiani separati e intrecciati, francesi, tedeschi),
+  primitive condivise `prims.js`, token `--th-*` in `themes.css`; Hari Mahjong: elenco dei temi per paese con ricerca e
+  anteprima, solo il tema scelto si scarica. Da guardare su telefono vero: leggibilità delle icone a 25–30 px e dei
+  bastoni intrecciati; revisione madrelingua dei nomi dei mazzi (`th_d_*`, forma "Carte: Città") — `i18n-translator`
 
 ## Prossimo
 - [ ] Hari Mahjong su telefono vero: leggibilità delle tessere in verticale sulle forme grandi (tartaruga, Etna)
-- [ ] Temi regionali (src/themes): 19 regioni italiane con il loro mazzo, 85 regioni russe con il mazzo russo (piano in docs/themes.md)
+- [ ] Temi regionali (src/themes): 85 regioni russe con il mazzo russo da 36 carte (piano in docs/themes.md, "Prossimi passi")
 - [ ] Giochi di carte: scopa, rubamazzo, solitario, briscola, tresette, con multigiocatore in rete locale
 - [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità
 - [ ] Hari Express su telefono vero (fluidità, comandi di costruzione)

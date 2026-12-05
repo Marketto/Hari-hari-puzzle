@@ -1,14 +1,15 @@
 /* Tema "Sicilia": immagini tipiche dell'isola, disegnate a mano in SVG (stile kawaii, colori solo da token), più il mazzo
  * di carte siciliane (deck-siciliane.js, da caricare prima).
  *
- * HH.registerTheme({ id: 'it-sicilia', deck: HH.decks.siciliane, icons, draw(iconId) })
+ * HH.themePrims.region({ id: 'it-sicilia', deck: 'siciliane', icons, names })   (colori da token --th-*, themes.css)
  *   icons: etna, trinacria, carretto · cannolo, cassata, arancina, granita (granita con brioche)
- *          · fico-india, limoni, testa-di-moro, lapa
+ *          · fico-india, limoni, testa-di-moro, lapa · tempio-concordia, pupo, teatro-taormina, mandorlo (aggiunte: nel
+ *          Mahjong i venti restano le spade del mazzo, queste quattro servono agli altri giochi, es. un Memory)
  */
 (function (G) {
   const HH = (G.HH = G.HH || {});
-  const C = (n) => `var(--mj-${n})`;
-  const ix = (t) => `<text class="mj-ix" x="4.5" y="11.5">${t}</text>`;
+  const C = (n) => `var(--th-${n})`;
+  const ix = (t) => `<text class="th-ix" x="4.5" y="11.5">${t}</text>`;
   const INK = (w) => `stroke="${C('ink')}" stroke-width="${w}" stroke-linejoin="round"`;
   const face2 = (x, y, k = 1) => `<circle cx="${x - 3.4 * k}" cy="${y}" r="${1.4 * k}" fill="${C('ink')}"/><circle cx="${x + 3.4 * k}" cy="${y}" r="${1.4 * k}" fill="${C('ink')}"/>`
     + `<circle cx="${x - 3 * k}" cy="${y - .5 * k}" r="${.5 * k}" fill="${C('shine')}"/><circle cx="${x + 3.8 * k}" cy="${y - .5 * k}" r="${.5 * k}" fill="${C('shine')}"/>`
@@ -111,14 +112,35 @@
       <path d="M17 39q1.6-1.6 3.2 0M23 39q1.6-1.6 3.2 0" fill="none" stroke="${C('ink')}" stroke-width="1.1" stroke-linecap="round"/></g>`,
   ];
 
-  const ICON = {
+  /* ---------- aggiunte (primitive condivise di prims.js) ---------- */
+  const P = HH.themePrims;
+  const EXTRA = {
+    // Valle dei Templi di Agrigento: il tempio della Concordia, dorico e dorato
+    'tempio-concordia': () => P.temple({ x: 30, base: 60, w: 46, h: 30, cols: 6, fill: 'sand' }) + P.tree({ x: 52, base: 66, h: 14, kind: 'olive' }) + P.ground(66, 'grass'),
+    // Opera dei pupi: il paladino con l'elmo piumato, la corazza e la spada
+    pupo: () => P.line('M30 4V14M22 6V16M38 6V16', 'ink', .7) + P.path('M18 74L20 44H40L42 74Z', 'red', 1.2) + P.path('M18 42C18 34 42 34 42 42L40 56H20Z', 'grey', 1.3)
+      + P.circ(30, 40, 3, 'gold', .9) + P.circ(30, 26, 9, 'skin', 1.2) + P.face(30, 27, .8) + P.path('M20 24C20 12 40 12 40 24H36V20H24V24Z', 'grey', 1.2)
+      + P.path('M30 14C34 6 42 6 44 10C40 10 36 12 32 16Z', 'red', 1) + P.line('M44 50L54 22', 'sky', 2.4) + P.line('M41 46l6 2', 'gold', 2) + P.path('M10 46C10 40 18 40 18 46V58C18 62 10 62 10 58Z', 'gold', 1.1),
+    // teatro antico di Taormina con l'Etna sullo sfondo
+    'teatro-taormina': () => P.volcano({ x: 40, base: 40, w: 36, h: 24, crater: 7, fill: 'mount', lava: false, snow: true }) + P.sea({ y: 50, x1: 4, x2: 56, bottom: 58, fill: 'sea', foam: false })
+      + P.rect(6, 34, 22, 26, 'brick', 1.2) + P.arches(8, 38, 18, 9, 3, { fill: 'brick', sw: 0 }) + P.column(32, 60, 16, 3, 'stone') + P.column(40, 60, 12, 3, 'stone')
+      + P.path('M4 60Q30 52 56 60V72H4Z', 'stone', 1.1) + P.each(3, (i) => P.line(`M8 ${63 + i * 3}Q30 ${57 + i * 3} 52 ${63 + i * 3}`, 'stone-2', .9)),
+    // mandorlo in fiore della Valle dei Templi (febbraio)
+    mandorlo: () => P.line('M30 72C28 60 32 52 30 44M30 54C24 48 18 44 14 36M30 50C36 44 42 40 46 32M30 44C28 36 30 28 32 20', 'wood-2', 2.4)
+      + [[14, 34], [20, 40], [46, 30], [40, 38], [32, 18], [26, 26], [36, 24], [18, 28], [44, 22], [28, 34]].map(([x, y]) => P.flower({ x, y, r: 4.4, petals: 5, fill: 'snow', center: 'pink' })).join('') + P.ground(72, 'grass'),
+  };
+  const ICON = Object.assign({
     etna, trinacria, carretto: cart,
     cannolo: SWEET[0], cassata: SWEET[1], arancina: SWEET[2], granita: SWEET[3],
     'fico-india': ISLAND[0], limoni: ISLAND[1], 'testa-di-moro': ISLAND[2], lapa: ISLAND[3],
-  };
-  (HH.registerTheme || ((t) => { (HH.themes = HH.themes || {})[t.id] = t; }))({
-    id: 'it-sicilia', name: 'mj_th_sicily', deck: HH.decks && HH.decks.siciliane, icons: Object.keys(ICON),
-    draw: (icon) => (ICON[icon] ? ICON[icon]() : ''),
-    label: () => '',
+  }, EXTRA);
+  P.region({
+    id: 'it-sicilia', name: 'th_r_sicilia', deck: 'siciliane', icons: ICON,
+    names: {
+      etna: ['Mount Etna', 'Etna'], trinacria: ['Trinacria', 'Trinacria'], carretto: ['Sicilian cart', 'Carretto siciliano'], cannolo: ['Cannolo', 'Cannolo'], cassata: ['Cassata', 'Cassata'],
+      arancina: ['Arancina', 'Arancina'], granita: ['Granita with brioche', 'Granita con brioche'], 'fico-india': ['Prickly pear', "Fico d'India"], limoni: ['Sicilian lemons', 'Limoni di Sicilia'],
+      'testa-di-moro': ["Moor's head vase", 'Testa di moro'], lapa: ['Lapa three-wheeler', 'Lapa'], 'tempio-concordia': ['Temple of Concordia', 'Tempio della Concordia'],
+      pupo: ['Sicilian puppet', 'Pupo siciliano'], 'teatro-taormina': ['Ancient theatre of Taormina', 'Teatro antico di Taormina'], mandorlo: ['Almond blossom', 'Mandorlo in fiore'],
+    },
   });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
