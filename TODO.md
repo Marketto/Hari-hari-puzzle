@@ -7,11 +7,6 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
-- [ ] Temi regionali italiani (branch `wip/themes-it`): 20 regioni in `src/themes/it-*.js` (15 icone ciascuna), 16 mazzi
-  regionali da 40 carte + dorso (`deck-kit.js` parametrico: semi italiani separati e intrecciati, francesi, tedeschi),
-  primitive condivise `prims.js`, token `--th-*` in `themes.css`; Hari Mahjong: elenco dei temi per paese con ricerca e
-  anteprima, solo il tema scelto si scarica. Da guardare su telefono vero: leggibilità delle icone a 25–30 px e dei
-  bastoni intrecciati; revisione madrelingua dei nomi dei mazzi (`th_d_*`, forma "Carte: Città") — `i18n-translator`
 
 ## Prossimo
 - [ ] Hari Mahjong su telefono vero: leggibilità delle tessere in verticale sulle forme grandi (tartaruga, Etna)
@@ -48,6 +43,13 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.35.0)
+- [x] Temi regionali italiani (branch `wip/themes-it`): 20 regioni in `src/themes/it-*.js` (15 icone ciascuna), 16 mazzi
+  regionali da 40 carte + dorso (`deck-kit.js` parametrico: semi italiani separati e intrecciati, francesi, tedeschi),
+  primitive condivise `prims.js`, token `--th-*` in `themes.css`; Hari Mahjong: elenco dei temi per paese con ricerca e
+  anteprima, solo il tema scelto si scarica. Da guardare su telefono vero: leggibilità delle icone a 25–30 px e dei
+  bastoni intrecciati; revisione madrelingua dei nomi dei mazzi (`th_d_*`, forma "Carte: Città") — `i18n-translator`
 
 ## Fatto (v0.34.0)
 - [x] **Hari Mahjong** (v0.34.0, branch `wip/mahjong`): mahjong solitario con 8 disposizioni (22 → 144 tessere), generazione all'indietro sempre risolvibile, suggerimento, rimescolo risolvibile, annulla, tessere libere, zoom; temi Classico e Siciliano con la libreria condivisa `src/themes/` ([docs/themes.md](docs/themes.md)); brani `mahjong`/`mahjongSicily`; 25 chiavi i18n in 43 lingue. Da provare su un telefono vero: leggibilità della tartaruga in verticale (tessere ~23 px, zoom a 46 px)
