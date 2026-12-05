@@ -1,10 +1,13 @@
 // Prova nel browser dei temi condivisi (src/themes) con Playwright:
-//   node tools/serve.mjs 5281 &  node tools/themes-e2e.mjs [--port 5281] [--shots DIR] [--only tables|decks|game|offline]
+//   node tools/serve.mjs 5281 &  node tools/themes-e2e.mjs [--port 5281] [--shots DIR] [--only tables|decks|game|offline|ru-tables|ru-sheets|ru-picker|ru-game]
 // - tavole: per ogni regione le 42 tessere del Mahjong in chiaro (tessere da 44 px e 28 px, come su un telefono),
 //   alcune anche in scuro; per ogni mazzo le 40 carte e il dorso (da guardare: icone riconoscibili, non poltiglia);
 // - partita: Hari Mahjong, elenco dei temi (Classico, Italia in ordine alfabetico), ricerca, anteprima, scelta della
 //   Toscana scaricata a richiesta, ricordata dopo il ricaricamento;
 // - offline: col service worker, il tema già usato funziona senza rete; uno mai scaricato avvisa e resta il Classico;
+// - Russia: una tavola (42 tessere) per ognuno degli 85 soggetti federali, fogli di contatto per distretto (15 icone a
+//   52 e 28 px coi nomi), elenco dei temi diviso per distretto in italiano, russo e arabo (RTL), una partita con la
+//   Carelia;
 // - nessun errore in console.
 import fs from 'node:fs';
 
@@ -44,6 +47,7 @@ const tile = (w) => (svg) => `<div class="t" style="width:${w}px;height:${Math.r
 /* ---------- 1. tavole delle regioni (42 tessere) ---------- */
 if (run('tables')) {
   const regions = await (await sheetPage('light')).evaluate(() => Object.keys(HH.THEME_INFO).filter((k) => HH.THEME_INFO[k].country === 'it'));
+  // (le regioni russe hanno la loro parte: --only ru-tables)
   for (const scheme of ['light', 'dark']) {
     const page = await sheetPage(scheme);
     const list = scheme === 'light' ? regions : ['it-lazio', 'it-veneto', 'it-sardegna', 'it-valle-aosta', 'it-campania'];
@@ -73,9 +77,9 @@ if (run('decks')) {
       const d = await HH.loadDeck(id);
       const t = (svg) => `<div class="t" style="width:${w}px;height:${Math.round(w * 4 / 3)}px"><svg viewBox="0 0 60 80">${svg}</svg></div>`;
       document.getElementById('o').innerHTML = `<h3>${HH.i18n.t(d.name)} (${d.system})</h3>` + d.suits.map((s) => `<div class="row">${d.ranks.map((r) => t(d.draw(s, r))).join('')}${s === d.suits[3] ? t(d.back()) : ''}</div>`).join('');
-      return document.querySelectorAll('#o .t').length;
+      return [document.querySelectorAll('#o .t').length, d.suits.length * d.ranks.length + 1];
     }, [id, 64]);
-    check(n === 41, `mazzo ${id}: 40 carte + dorso`);
+    check(n[0] === n[1], `mazzo ${id}: ${n[1] - 1} carte + dorso`);
     if (SHOTS) await (await page.$('#o')).screenshot({ path: `${SHOTS}/mazzo-${id}.png` });
   }
   await page.close();
@@ -119,11 +123,11 @@ if (run('game')) {
   await page.tap('[data-act="theme"]');
   await page.waitForSelector('.mj-pick');
   const list = await page.evaluate(() => [HH.i18n.t('mj_th_classic'), ...[...document.querySelectorAll('.mj-pk-o')].map((o) => o.querySelector('b').textContent)]);
-  const it = list.slice(2);
-  check(list[1] === list[0] && it.length === 20, `elenco: ${list[1]} + 20 regioni (${it.length})`);
+  const it = await page.evaluate(() => [...document.querySelectorAll('.mj-pk-o[data-th^="it-"] b')].map((b) => b.textContent));
+  check(list[1] === list[0] && it.length === 20, `elenco: ${list[1]} + 20 regioni italiane (${it.length})`);
   check(JSON.stringify(it) === JSON.stringify([...it].sort((a, b) => a.localeCompare(b, 'it'))), `regioni in ordine alfabetico (${it.slice(0, 3).join(', ')}…)`);
   const groups = await page.evaluate(() => [...document.querySelectorAll('.mj-pk-c')].map((c) => c.textContent));
-  check(groups.join() === 'Italia', `gruppo per paese: ${groups.join()}`);
+  check(groups.join() === 'Italia,Russia', `gruppi per paese: ${groups.join()}`);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/partita-1-elenco.png` });
   await page.fill('.mj-pk-q', 'valle aosta');
   await sleep(150);
@@ -216,6 +220,90 @@ if (run('offline')) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/offline-2-non-scaricato.png` });
   // l'errore di rete dello script che non si scarica è atteso: lo si toglie dal conto
   errors.splice(before, errors.length - before, ...errors.slice(before).filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource|net::/i.test(e)));
+  await ctx.close();
+}
+
+/* ---------- 5. Russia: tavole, fogli di contatto per distretto, elenco per distretto, partita ---------- */
+if (run('ru-tables')) {
+  const page = await sheetPage('light');
+  const ids = await page.evaluate(() => Object.keys(HH.THEME_INFO).filter((k) => HH.THEME_INFO[k].country === 'ru'));
+  check(ids.length === 85, `85 soggetti federali (${ids.length})`);
+  for (const id of ids) {
+    const n = await page.evaluate(async ([id, big, small]) => {
+      await HH.loadTheme(id);
+      const faces = Array.from({ length: 42 }, (_, f) => HH.mahjongArt[id].face(f));
+      const t = (w) => (svg) => `<div class="t" style="width:${w}px;height:${Math.round(w * 4 / 3)}px"><svg viewBox="0 0 60 80">${svg}</svg></div>`;
+      document.getElementById('o').innerHTML = `<h3>${HH.i18n.t(HH.THEME_INFO[id].name)} · ${HH.i18n.t('th_fd_' + HH.THEME_INFO[id].district)}</h3><div class="row">${faces.map(t(big)).join('')}</div><div class="row">${faces.map(t(small)).join('')}</div>`;
+      return faces.filter((x) => x.length > 80).length;
+    }, [id, 44, 28]);
+    if (n !== 42) check(false, `${id}: 42 tessere disegnate (${n})`);
+    if (SHOTS) await (await page.$('#o')).screenshot({ path: `${SHOTS}/tavola-${id}.png` });
+  }
+  check(true, 'tavole delle 85 regioni russe disegnate');
+  await page.close();
+}
+if (run('ru-sheets')) {
+  const page = await sheetPage('light');
+  const dists = await page.evaluate(() => HH.DISTRICTS.ru.map((d) => d.id));
+  for (const d of dists) {
+    const n = await page.evaluate(async (d) => {
+      const ids = Object.keys(HH.THEME_INFO).filter((k) => HH.THEME_INFO[k].district === d);
+      const t = (w, svg) => `<div class="t" style="width:${w}px;height:${Math.round(w * 4 / 3)}px"><svg viewBox="0 0 60 80">${svg}</svg></div>`;
+      let html = `<h3>${HH.i18n.t('th_fd_' + d)}</h3>`;
+      for (const id of ids) {
+        const th = await HH.loadTheme(id);
+        html += `<div class="row"><b style="width:120px">${HH.i18n.t(th.name)}</b>${th.icons.map((k) => t(52, th.draw(k))).join('')}</div><div class="row" style="align-items:center">${th.icons.map((k) => t(28, th.draw(k))).join('')}<small style="margin-left:6px;max-width:420px">${th.icons.map((k) => th.label(k)).join(' · ')}</small></div>`;
+      }
+      document.getElementById('o').innerHTML = html;
+      return ids.length;
+    }, d);
+    check(n > 0, `foglio di contatto del distretto ${d}: ${n} regioni`);
+    if (SHOTS) await (await page.$('#o')).screenshot({ path: `${SHOTS}/foglio-${d}.png` });
+  }
+  await page.close();
+}
+if (run('ru-picker')) {
+  for (const [lang, q] of [['it', 'carelia'], ['ru', 'карел'], ['ar', 'كاريليا']]) {
+    const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    const page = await openApp(ctx, { lang, store: { 'prog:mahjong': { level: 2 } } });
+    await openGame(page);
+    await page.tap('[data-act="theme"]');
+    await page.waitForSelector('.mj-pick');
+    const info = await page.evaluate(() => ({ c: [...document.querySelectorAll('.mj-pk-c')].map((x) => x.textContent), d: [...document.querySelectorAll('.mj-pk-d')].map((x) => x.textContent), ru: document.querySelectorAll('.mj-pk-o[data-th^="ru-"]').length, dir: document.documentElement.dir }));
+    check(info.c.length === 2 && info.d.length === 9 && info.ru === 85, `${lang}: 2 paesi, 9 gruppi (${info.d.slice(0, 3).join(', ')}…), 85 regioni russe${info.dir === 'rtl' ? ', RTL' : ''}`);
+    await page.evaluate(() => { const d = document.querySelector('.mj-pk-d'); if (d) d.scrollIntoView(); });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/elenco-ru-${lang}-1.png` });
+    await page.evaluate(() => { const d = document.querySelector('.mj-pk-d[data-d="cr"]'); if (d) d.scrollIntoView(); });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/elenco-ru-${lang}-2-crimea.png` });
+    await page.fill('.mj-pk-q', q);
+    await sleep(150);
+    const vis = await page.evaluate(() => [...document.querySelectorAll('.mj-pk-o:not([hidden])')].map((o) => o.dataset.th));
+    check(vis.includes('ru-karelia'), `${lang}: ricerca "${q}" → ${vis.join()}`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/elenco-ru-${lang}-3-ricerca.png` });
+    await ctx.close();
+  }
+}
+if (run('ru-game')) {
+  const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const page = await openApp(ctx, { store: { 'prog:mahjong': { level: 3 } } });
+  await openGame(page);
+  await page.tap('[data-act="theme"]');
+  await page.waitForSelector('.mj-pick');
+  await page.fill('.mj-pk-q', 'carelia');
+  await page.tap('.mj-pk-o[data-th="ru-karelia"]');
+  await page.waitForFunction(() => HH.themes['ru-karelia'], null, { timeout: 8000 }).catch(() => {});
+  await sleep(400);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/partita-ru-1-anteprima.png` });
+  await page.tap('.mj-pick [data-pk="close"]');
+  await sleep(300);
+  for (let k = 0; k < 4; k++) {
+    const p = await MJ(page, (el) => { const M = HH.mahjong, r = M.solve(el._mahjong.state(), 50000); return r.ok ? r.path[0] : M.freePairs(el._mahjong.state())[0]; });
+    for (const i of p) { const [x, y] = await MJ(page, (el, k2) => el._mahjong.at(k2), i); await page.touchscreen.tap(x, y); await sleep(90); }
+    await sleep(150);
+  }
+  const st = await MJ(page, (el) => [el._mahjong.theme(), el._mahjong.state().gone.filter(Boolean).length, HH.music && HH.music.current ? HH.music.current() : '']);
+  check(st[0] === 'ru-karelia' && st[1] === 8, `partita con la Carelia: ${st[1]} tessere tolte (brano ${st[2] || 'muto'})`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/partita-ru-2-carelia.png` });
   await ctx.close();
 }
 

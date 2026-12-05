@@ -1,0 +1,26 @@
+/* Tema "Repubblica cecena", distretto del Caucaso settentrionale: la moschea "Cuore della Cecenia" e i grattacieli di
+ * Groznyj, le torri di Uškaloj e di Itum-Kale, il lago Kezenoj-Am e la sua trota, le cascate di Nichaloj, la gola
+ * dell'Argun, il villaggio-fortezza di Choj, lo žižig-galnaš, il čepalgaš, la chalva cecena, il dečig-pondar, la papacha,
+ * la danza lovzar. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  const tower = (x, base, h, w = 9, fill = 'stone-2') => path(`M${x - w / 2} ${base}L${x - w * .36} ${base - h}L${x} ${base - h - w * .7}L${x + w * .36} ${base - h}L${x + w / 2} ${base}Z`, fill, 1.2) + each(3, (i) => R.slit(x, base - h * (.3 + i * .22), 1.6, 3));
+  R.region('ru-chechnya', [
+    ['heart-of-chechnya', () => R.mosque({ x: 30, base: 70, w: 28, h: 16, minarets: 4, mh: 58, dome: 'grey', fill: 'snow', top: 'cone' }) + P.ground(70, 'grass'), 'Heart of Chechnya Mosque', 'Moschea "Cuore della Cecenia"', 'Мечеть «Сердце Чечни»'],
+    ['grozny-city', () => [[10, 12, 36, 'sky'], [24, 12, 50, 'sea-2'], [38, 12, 42, 'sky'], [50, 8, 28, 'sea']].map(([x, w, h, c]) => rect(x - w / 2, 70 - h, w, h, c, 1.2) + each(Math.floor(h / 7), (i) => line(`M${x - w / 2 + 1} ${72 - h + i * 7}h${w - 2}`, 'ice', .8))).join('') + rect(4, 70, 52, 3, 'grey-2', 1), 'Grozny-City towers', 'Grattacieli di Groznyj-City', 'Грозный-Сити'],
+    ['ushkaloy', () => path('M4 20H22L26 72H4ZM56 20H38L34 72H56Z', 'mount', 1.2) + tower(13, 22, 16, 7) + tower(47, 22, 16, 7) + line('M30 24C28 40 32 56 30 72', 'sea-2', 3), 'Ushkaloy twin towers on the Argun', 'Le torri gemelle di Uškaloj sull\'Argun', 'Ушкалойские башни'],
+    ['itum-kale', () => P.hills({ y: 50, fill: 'grass', fill2: 'leaf' }) + tower(18, 58, 32, 9) + tower(32, 56, 26, 8) + tower(44, 60, 20, 7), 'Itum-Kale tower complex', 'Torri di Itum-Kale', 'Итум-Калинский башенный комплекс'],
+    ['kezenoyam', () => P.lake({ x: 30, y: 56, rx: 24, ry: 10, fill: 'sea-2' }) + R.range({ peaks: [[14, 24], [36, 18], [50, 28]], base: 50, fill: 'mount', snow: 0 }) + P.waves(58, 14, 46, 'snow', .9), 'Lake Kezenoyam', 'Lago Kezenoj-Am', 'Озеро Кезеной-Ам'],
+    ['nikhaloy', () => path('M4 16H56V72H4Z', 'rock', 1.2) + each(3, (i) => rect(14 + i * 12, 20 + i * 14, 10, 4, 'stone', .8)) + line('M20 18V34M32 34V48M44 48V62', 'ice', 3) + P.sea({ y: 64, fill: 'lagoon' }), 'Nikhaloy waterfalls', 'Cascate di Nichaloj', 'Нихалойские водопады'],
+    ['argun-gorge', () => path('M4 20H24L28 72H4ZM56 20H36L32 72H56Z', 'leaf', 1.2) + line('M30 22C28 40 32 56 30 72', 'ice', 3) + R.taiga({ y: 34, n: 2, h: 10, x1: 4, x2: 20, fill: 'green-2' }) + R.taiga({ y: 40, n: 2, h: 10, x1: 40, x2: 56, fill: 'green-2' }), 'Argun gorge', 'Gola dell\'Argun', 'Аргунское ущелье'],
+    ['khoy', () => path('M4 72V48L16 36L30 30L44 36L56 48V72Z', 'mount', 1.2) + [[18, 50], [26, 44], [34, 44], [42, 50], [22, 58], [38, 58]].map(([x, y]) => rect(x - 4, y - 4, 8, 8, 'stone-2', .9) + rect(x - 1, y - 2, 2, 3, 'navy', 0)).join('') + tower(30, 40, 12, 6), 'Khoy fortress village', 'Choj, il villaggio-fortezza', 'Хой'],
+    ['zhizhig-galnash', () => P.plate({ x: 30, y: 58, rx: 24, ry: 9 }) + each(6, (i) => ell(14 + i * 6.4, 55 - (i % 2) * 3, 3.6, 2.6, 'bread', .8)) + [[24, 48], [34, 48]].map(([x, y]) => rect(x - 4, y - 3, 8, 6, 'meat', .9, 2)).join('') + P.bowl({ x: 44, y: 44, w: 12, h: 6, food: 'cream', band: '' }) + face(30, 62, .5), 'Zhizhig-galnash', 'Žižig-galnaš', 'Жижиг-галнаш'],
+    ['chepalgash', () => P.plate({ x: 30, y: 58, rx: 24, ry: 9 }) + each(4, (i) => ell(30, 54 - i * 2, 18, 6, i % 2 ? 'crust' : 'bread', 1)) + rect(24, 44, 12, 2, 'cheese', .5) + face(30, 52, .6), 'Chepalgash cottage-cheese flatbreads', 'Čepalgaš, focacce col formaggio fresco', 'Чепалгаш'],
+    ['chechen-halva', () => P.plate({ x: 30, y: 58, rx: 22, ry: 8 }) + path('M14 56C12 44 20 38 30 38C40 38 48 44 46 56Z', 'honey', 1.3) + each(3, (i) => line(`M${20 + i * 10} 44q2 6 0 10`, 'saffron', 1)) + face(30, 50, .8), 'Chechen halva', 'Chalva cecena', 'Чеченская халва'],
+    ['dechig-pondar', () => g(path('M-8 2C-10 12 -6 20 0 20C6 20 10 12 8 2C6 -2 -6 -2 -8 2Z', 'wood', 1.2) + rect(-2, -32, 4, 32, 'wood-2', 1) + each(3, (i) => line(`M-2 ${-28 + i * 8}h4`, 'gold', .8)) + line('M-1 -32V18M0 -32V18M1 -32V18', 'snow', .4), 'translate(30 44) rotate(16)'), 'Dechig-pondar', 'Dečig-pondar, il liuto ceceno', 'Дечиг-пондар'],
+    ['chechen-papakha', () => R.wear({ kind: 'papakha', x: 30, y: 44, fill: 'grey', fill2: 'black' }), 'Astrakhan-fur papakha', 'Papacha di astrakan', 'Папаха'],
+    ['kezenoyam-trout', () => P.fish({ x: 30, y: 40, len: 42, fill: 'olive' }) + dots([[22, 36], [28, 34], [34, 38], [26, 42], [38, 34]], 1.2, 'red') + P.waves(62, 8, 52, 'sea-2', 1.4), 'Kezenoyam trout', 'Trota del Kezenoj-Am', 'Форель Кезеной-Ам'],
+    ['lovzar', () => P.person({ x: 20, base: 72, k: .95, robe: 'black', hat: 'cap', hatFill: 'grey', mood: 'happy' }) + P.person({ x: 42, base: 72, k: .85, robe: 'teal', hat: 'none', mood: 'happy' }) + path('M42 34C38 50 36 62 34 72', 'ice', 2) + line('M10 50L4 40M52 50L56 42', 'skin', 2), 'Lovzar wedding dance', 'Lovzar, la danza delle nozze', 'Ловзар'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

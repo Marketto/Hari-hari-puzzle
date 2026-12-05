@@ -1,0 +1,25 @@
+/* Tema "Repubblica di Inguscezia", distretto del Caucaso settentrionale: le torri di Vovnuški, Ėrzi ed Ėgikal, il tempio di
+ * Tchaba-Ërdy, la Torre della Concordia di Magas, il Monte Tavola, le gole di Džejrach e dell'Assa, il galnaš, il felpo
+ * istang, il pastore del Caucaso. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  const tower = (x, base, h, w = 9, fill = 'stone') => path(`M${x - w / 2} ${base}L${x - w * .36} ${base - h}L${x} ${base - h - w * .7}L${x + w * .36} ${base - h}L${x + w / 2} ${base}Z`, fill, 1.2) + each(3, (i) => R.slit(x, base - h * (.3 + i * .22), 1.6, 3));
+  R.region('ru-ingushetia', [
+    ['vovnushki', () => path('M4 72V56L14 46L24 54L30 40L38 52L46 44L56 56V72Z', 'mount', 1.2) + tower(20, 50, 26) + tower(36, 46, 30, 10) + line('M28 52L32 52', 'stone-2', 2), 'Vovnushki tower complex', 'Torri di Vovnuški', 'Вовнушки'],
+    ['erzi', () => P.hills({ y: 54, fill: 'grass', fill2: 'leaf' }) + tower(14, 60, 28, 8) + tower(26, 58, 34, 9) + tower(40, 60, 24, 8) + tower(50, 62, 18, 7), 'Erzi tower complex', 'Torri di Ėrzi', 'Эрзи'],
+    ['egikal', () => P.hills({ y: 50, fill: 'olive', fill2: 'grass' }) + tower(18, 58, 30, 9, 'stone-2') + each(4, (i) => rect(28 + i * 6, 52 - (i % 2) * 4, 5, 6 + (i % 2) * 4, 'stone-2', .9)) + tower(46, 56, 22, 7, 'stone-2'), 'Egikal tower ruins', 'Rovine delle torri di Ėgikal', 'Эгикал'],
+    ['tkhaba-yerdy', () => P.hills({ y: 54, fill: 'grass', fill2: 'leaf' }) + rect(14, 40, 32, 22, 'stone', 1.2) + path('M12 40L30 30L48 40Z', 'stone-2', 1.2) + R.door(30, 62, 6, 'navy') + each(2, (i) => R.slit(20 + i * 20, 46, 2.4, 6)), 'Tkhaba-Yerdy temple', 'Tempio di Tchaba-Ërdy', 'Храм Тхаба-Ерды'],
+    ['tower-concord', () => P.ground(70, 'grass') + tower(30, 70, 50, 14, 'stone') + rect(14, 66, 32, 4, 'stone-2', 1), 'Tower of Concord in Magas', 'Torre della Concordia a Magas', 'Башня Согласия в Магасе'],
+    ['stolovaya', () => path('M4 70L12 40L20 30H40L48 40L56 70Z', 'mount-2', 1.2) + path('M20 30H40L38 34H22Z', 'snow', 1) + P.cloud(30, 22, .9), 'Mount Stolovaya (Table Mountain)', 'Monte Stolovaja (Monte Tavola)', 'Столовая гора'],
+    ['dzheyrakh', () => path('M4 20H22L26 72H4ZM56 20H38L34 72H56Z', 'mount', 1.2) + line('M30 22C28 40 32 56 30 72', 'sea-2', 3) + tower(14, 24, 10, 5) + tower(46, 24, 12, 5), 'Dzheyrakh gorge', 'Gola di Džejrach', 'Джейрахское ущелье'],
+    ['assa', () => R.river({ fill: 'lagoon', bank: 'grass', w: 6 }) + R.range({ peaks: [[30, 10]], base: 22, fill: 'mount' }) + R.taiga({ y: 70, n: 2, h: 12, x1: 4, x2: 16, fill: 'green' }), 'Assa river valley', 'Valle dell\'Assa', 'Долина реки Асса'],
+    ['galnash', () => P.plate({ x: 30, y: 58, rx: 24, ry: 9 }) + each(5, (i) => ell(16 + i * 7, 54 - (i % 2) * 3, 4, 3, 'pasta', .9)) + rect(36, 46, 10, 6, 'meat', .9, 2) + P.bowl({ x: 18, y: 44, w: 12, h: 6, food: 'cream', band: '' }) + face(30, 60, .5), 'Galnash with meat and garlic sauce', 'Galnaš con carne e salsa all\'aglio', 'Галнаш'],
+    ['istang', () => rect(8, 22, 44, 46, 'red', 1.3, 2) + rect(12, 26, 36, 38, 'wine', 1) + path('M30 30C40 34 40 46 30 50C20 46 20 34 30 30Z', 'gold', 1) + each(4, (i) => path(`M${16 + (i % 2) * 28} ${30 + Math.floor(i / 2) * 26}q-4 4 0 8`, 'none', 1.4)) + line('M16 58h28', 'gold', 1.2), 'Istang felt carpet', 'Istang, tappeto di feltro', 'Истанг'],
+    ['ingush-costume', () => P.person({ x: 30, base: 74, k: 1.1, robe: 'sky', hat: 'none', hair: 'hair', blouse: 'snow' }) + path('M18 30C18 18 42 18 42 30L40 26C36 22 24 22 20 26Z', 'gold', 1) + line('M20 54h20M22 60h16', 'gold', 1.2) + path('M18 32C14 48 12 60 10 70', 'ice', 2), 'Ingush women\'s costume', 'Costume femminile inguscio', 'Ингушский женский костюм'],
+    ['caucasian-shepherd', () => R.beast({ x: 32, y: 46, k: 1.2, fill: 'tan', belly: 'cream', ears: 'round', tail: 'bushy', legs: 'tan', mane: 'wood' }) + P.ground(70, 'grass'), 'Caucasian shepherd dog', 'Pastore del Caucaso', 'Кавказская овчарка'],
+    ['ingush-apricots', () => line('M10 18Q30 30 50 22', 'wood', 2) + [[18, 30], [30, 38], [42, 32]].map(([x, y]) => P.fruit({ x, y, r: 7, fill: 'saffron', kind: 'round', leaf: false })).join('') + P.leaf({ x: 24, y: 24, len: 10, rot: 40 }) + face(30, 40, .5), 'Mountain apricots', 'Albicocche di montagna', 'Горный абрикос'],
+    ['ingush-sundial', () => rect(12, 30, 36, 36, 'stone', 1.3) + circ(30, 48, 12, 'stone-2', 1) + each(8, (i) => line(`M30 48l${11 * Math.cos(i * .785)} ${11 * Math.sin(i * .785)}`, 'stone', .8)) + path('M30 48L38 40L32 48Z', 'grey-2', .8) + P.sun(46, 18, 5), 'Sun signs carved on the towers', 'I segni solari scolpiti sulle torri', 'Солярные знаки на башнях'],
+    ['ingush-chepalgash', () => P.plate({ x: 30, y: 58, rx: 24, ry: 9 }) + ell(30, 52, 18, 6, 'bread', 1.3) + ell(30, 50, 14, 4, 'bread', .9) + rect(26, 47, 8, 3, 'cheese', .7, 1) + face(30, 53, .6), 'Ingush cheese flatbread', 'Focaccia inguscia al formaggio', 'Ингушские лепёшки с сыром'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

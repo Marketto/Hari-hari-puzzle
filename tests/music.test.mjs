@@ -7,7 +7,7 @@ const HH = load('src/core/audio.js');
 const { TRACKS, deg } = HH.music;
 
 test('brani: menu + uno per gioco', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongRussia', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
 });
 
 for (const [name, tr] of Object.entries(TRACKS)) {
@@ -59,7 +59,7 @@ test('effetti di Hari Metro: stazione nuova, arrivo, treno, affollamento (senza 
     assert.doesNotThrow(() => sfx[k]());
   }
 });
-test('effetti di Hari Mahjong e variante siciliana del brano', () => {
+test('effetti di Hari Mahjong e varianti siciliana e russa del brano', () => {
   const { sfx } = HH.audio;
   for (const k of ['mjClack', 'mjPair', 'mjNo', 'mjShuffle']) {
     assert.equal(typeof sfx[k], 'function', k);
@@ -72,6 +72,9 @@ test('effetti di Hari Mahjong e variante siciliana del brano', () => {
   M.variant('mahjong', 'mahjongSicily');
   M.play('mahjong', 0);
   assert.equal(M.current(), 'mahjongSicily');
+  M.variant('mahjong', 'mahjongRussia');
+  M.play('mahjong', 0);
+  assert.equal(M.current(), 'mahjongRussia');
   M.variant('mahjong', null);
   M.play('mahjong', 0);
   assert.equal(M.current(), 'mahjong');
@@ -89,4 +92,12 @@ test('effetti di Hari Merenda: lancio, gnam, sbadiglio, chiave, porta, segreto, 
 test('gradi della scala maggiore', () => {
   const tr = { root: 60 };
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((d) => deg(tr, d)), [60, 62, 64, 65, 67, 69, 71, 72]);
+});
+test('variante russa di Hari Mahjong: balalajka in minore (centro sul sesto grado), voce balalajka esistente', () => {
+  const tr = TRACKS.mahjongRussia;
+  assert.equal(tr.lead, 'balalaika');
+  // il brano gira attorno alla tonica minore relativa (6) e si chiude sulla tonica maggiore
+  assert.equal(tr.chords[0], 6);
+  assert.ok(tr.melT[0].filter((x) => x === '6').length >= 2);
+  assert.doesNotThrow(() => { HH.music.variant('mahjong', 'mahjongRussia'); HH.music.play('mahjong', 0); HH.music.variant('mahjong', null); });
 });

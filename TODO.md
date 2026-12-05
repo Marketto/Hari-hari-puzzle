@@ -9,9 +9,9 @@
 ## In revisione (prossima versione)
 
 ## Prossimo
+- [ ] Temi russi: revisione madrelingua dei nomi delle regioni (lv, lt, hu, be e lingue minori), r_mahjong nelle 41 lingue diverse da it/en (cita ancora solo le regioni italiane), icone deboli a 28 px (giocattoli d'argilla, petroglifi, leone di Vladimir), fatti da ricontrollare (elenco in docs/themes.md)
 - [ ] Hari Merenda su telefono vero: comodità di levetta e sguardo, fps reali, leggibilità in verticale, difficoltà per un giocatore umano
 - [ ] Hari Mahjong su telefono vero: leggibilità delle tessere in verticale sulle forme grandi (tartaruga, Etna)
-- [ ] Temi regionali (src/themes): 85 regioni russe con il mazzo russo da 36 carte (piano in docs/themes.md, "Prossimi passi")
 - [ ] Giochi di carte: scopa, rubamazzo, solitario, briscola, tresette, con multigiocatore in rete locale
 - [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità
 - [ ] Hari Express su telefono vero (fluidità, comandi di costruzione)
@@ -44,6 +44,9 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.37.0)
+- [x] Temi regionali russi (branch `wip/themes-ru`): 85 soggetti federali per distretto (Crimea e Sebastopoli nel gruppo a parte "territorio conteso"), mazzo russo da 36 carte, primitive russe, sezione Russia nell'elenco delle tessere di Hari Mahjong, variante russa del brano; 97 chiavi i18n da far rivedere (`i18n-translator`). Vedi docs/themes.md
 
 ## Fatto (v0.36.0)
 - [x] Hari Merenda (`munch`, branch `wip/munch`): avventura in prima persona senza violenza (raycasting con altezze su canvas 2D), 8 livelli disegnati a mano, 13 animali, 8 boss, 5 lanciamerenda, oracolo BFS e bot che finisce ogni livello; da provare su telefono vero (comodità di levetta e sguardo, fps, leggibilità in verticale) prima del merge

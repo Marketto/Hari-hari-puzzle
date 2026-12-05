@@ -1,0 +1,24 @@
+/* Tema "Repubblica di Cabardino-Balcaria", distretto del Caucaso settentrionale: l'Elbrus e la sua funivia, le cascate di
+ * Čegem, il Lago Azzurro, le torri dell'Alta Balcaria, la gola del Baksan, il cavallo cabardino, il tur del Caucaso
+ * occidentale, la stella alpina, i chyčin, l'ajran, la chaliva, il pchačič, l'acqua di Nal'čik, la burka. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-kabardino-balkaria', [
+    ['elbrus', () => P.mountain({ pts: [[4, 66], [16, 38], [22, 24], [26, 28], [34, 20], [40, 26], [48, 40], [56, 66]], fill: 'mount', snow: 42 }) + P.ground(66, 'grass') + P.cloud(46, 16, .7), 'Mount Elbrus', 'Monte Elbrus', 'Эльбрус'],
+    ['chegem-falls', () => path('M4 18H56V72H4Z', 'mount-2', 1.2) + each(4, (i) => line(`M${14 + i * 10} 22v${36 + (i % 2) * 8}`, 'ice', 2.6)) + P.sea({ y: 64, fill: 'sea', foam: true }), 'Chegem waterfalls', 'Cascate di Čegem', 'Чегемские водопады'],
+    ['blue-lake', () => P.lake({ x: 30, y: 54, rx: 24, ry: 12, fill: 'sea-2' }) + ell(30, 54, 12, 6, 'navy', 0) + R.taiga({ y: 44, n: 5, h: 16, fill: 'green' }) + P.waves(64, 14, 46, 'snow', .9), 'Blue Lake (Tserik-Kel)', 'Lago Azzurro (Cerik-Kël\')', 'Голубое озеро'],
+    ['elbrus-cable-car', () => R.range({ peaks: [[14, 30], [40, 18]], base: 66, fill: 'mount', snow: 34 }) + line('M4 60L56 20', 'grey-2', 1) + rect(24, 42, 10, 8, 'red', 1, 2) + line('M29 38v4', 'grey-2', 1) + rect(26, 44, 6, 3, 'sky', .5), 'Elbrus cable car', 'Funivia dell\'Elbrus', 'Канатная дорога на Эльбрус'],
+    ['upper-balkaria', () => path('M4 72V44L18 30L32 40L46 28L56 40V72Z', 'mount', 1.2) + R.ktower({ x: 24, base: 56, w: 10, h: 22, fill: 'stone', merlon: '', top: 'pyramid' }) + rect(34, 48, 14, 8, 'stone', 1) + rect(38, 42, 8, 6, 'stone', 1), 'Towers of Upper Balkaria', 'Torri dell\'Alta Balcaria', 'Верхняя Балкария'],
+    ['kabardian-horse', () => R.horse({ x: 34, y: 46, k: 1.2, fill: 'black', mane: 'black' }) + P.ground(70, 'grass'), 'Kabardian horse', 'Cavallo cabardino', 'Кабардинская лошадь'],
+    ['west-tur', () => P.mountain({ pts: [[4, 72], [20, 50], [36, 56], [56, 72]], fill: 'rock' }) + R.beast({ x: 32, y: 40, k: 1, fill: 'tan', belly: 'cream', horns: 'goat', ears: 'point', beard: 'wood', legs: 'wood' }), 'West Caucasian tur', 'Tur del Caucaso occidentale', 'Западнокавказский тур'],
+    ['edelweiss', () => line('M30 72V44', 'grey', 1.6) + each(6, (i) => P.ell(30, 30, 3, 10, 'snow', 1, i * 60).replace(/rotate\(([-\d.]+) 30 30\)/, 'rotate($1 30 40)')) + circ(30, 40, 4, 'yellow', .8) + dots([[29, 39], [31, 41], [31, 39]], .7, 'gold') + P.leaf({ x: 30, y: 60, len: 10, rot: -30, fill: 'grey' }) + face(30, 40, .3), 'Caucasian edelweiss', 'Stella alpina del Caucaso', 'Кавказский эдельвейс'],
+    ['khychin', () => P.plate({ x: 30, y: 58, rx: 24, ry: 9 }) + each(3, (i) => ell(30, 52 - i * 3, 18, 5, i % 2 ? 'bread' : 'crust', 1)) + rect(26, 44, 8, 3, 'cheese', .6, 1) + face(30, 52, .6), 'Balkar khychin', 'Chyčin balcaro', 'Хычины'],
+    ['ayran', () => R.jug({ x: 28, base: 70, fill: 'snow', drink: 'snow', band: 'red' }) + P.glass({ x: 48, base: 70, h: 20, w: 10, kind: 'tumbler', drink: 'snow' }), 'Ayran', 'Ajran', 'Айран'],
+    ['haliva', () => P.plate({ x: 30, y: 58, rx: 24, ry: 9 }) + [[20, 52, 0], [36, 50, 20], [28, 56, -20]].map(([x, y, r]) => g(path('M0 -7L8 5H-8Z', 'crust', 1) + line('M-6 4h12', 'wood', .6), `translate(${x} ${y}) rotate(${r})`)).join('') + face(30, 62, .5), 'Kabardian haliva pastries', 'Chaliva, fagottini cabardini', 'Халива'],
+    ['pkhachich', () => g(rect(-12, -24, 24, 6, 'wood-2', 1.1) + each(6, (i) => rect(-11 + i * 4, -18, 3, 36, 'wood', .9)) + line('M-12 14h24', 'wood-2', 2), 'translate(30 44) rotate(-10)') + each(3, (i) => path(`M${46 + i * 3} ${22 - i * 4}q3 -2 0 -4`, 'none', .9)), 'Pkhachich wooden rattle', 'Pchačič, la raganella di legno', 'Пхачич'],
+    ['nalchik-water', () => P.bottle({ x: 24, base: 70, h: 48, w: 14, fill: 'sky', label: 'snow', kind: 'wine', cap: 'blue' }) + R.range({ peaks: [[44, 36]], base: 54, fill: 'mount', snow: 42 }).replace(/M4 54/, 'M32 54'), 'Nalchik mineral water', 'Acqua minerale di Nal\'čik', 'Нальчикская минеральная вода'],
+    ['baksan', () => R.river({ fill: 'ice', bank: 'mount', w: 6 }) + R.taiga({ y: 34, n: 2, h: 12, x1: 36, x2: 54, fill: 'green' }) + R.taiga({ y: 70, n: 2, h: 12, x1: 4, x2: 18, fill: 'green' }), 'Baksan valley', 'Valle del Baksan', 'Баксанское ущелье'],
+    ['burka', () => path('M10 70L16 24Q30 16 44 24L50 70Z', 'black', 1.3) + path('M16 24L10 30L12 34L18 28Z', 'black', 1) + path('M44 24L50 30L48 34L42 28Z', 'black', 1) + line('M22 30V68M38 30V68', 'grey-2', .8) + circ(30, 18, 6, 'skin', 1) + path('M24 14C24 6 36 6 36 14Z', 'grey', 1) + P.face(30, 19, .35), 'Felt cloak (burka)', 'Burka, il mantello di feltro', 'Бурка'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

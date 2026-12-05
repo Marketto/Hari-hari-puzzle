@@ -1,0 +1,25 @@
+/* Tema "Oblast' di Magadan", distretto dell'Estremo Oriente: la baia di Nagaev, la cattedrale della Trinità, la strada
+ * della Kolyma, il fiume Kolyma, le sorgenti calde di Talaja, la pecora delle nevi, il leone marino di Steller, il pino
+ * nano (kedrovyj stlanik), l'oro della Kolyma, la renna degli eveni, il costume eveno, il temolo, il cigno minore, la
+ * neve della Kolyma, il granchio dell'Ochotsk. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-magadan', [
+    ['nagaev-bay', () => P.sea({ y: 50, fill: 'sea-2', bottom: 75 }) + path('M4 50L14 34L26 42L36 30L48 38L56 34V50Z', 'mount', 1.2) + R.ship({ x: 30, y: 62, w: 26, kind: 'barge', fill: 'red', deck: 'snow' }), 'Nagaev Bay', 'La baia di Nagaev', 'Бухта Нагаева'],
+    ['trinity-magadan', () => R.church({ x: 30, base: 70, w: 36, h: 24, wall: 'snow', dome: 'gold', domes: 5, drum: 1.3, trim: 'red' }) + P.ground(70, 'snow'), 'Holy Trinity Cathedral of Magadan', 'Cattedrale della Trinità di Magadan', 'Свято-Троицкий собор Магадана'],
+    ['kolyma-highway', () => R.range({ peaks: [[14, 26], [36, 22], [50, 30]], base: 48, fill: 'grey', snow: 32 }) + path('M4 48H56V72H4Z', 'snow', 1) + line('M24 72C26 62 34 58 32 48', 'grey-2', 5) + line('M24 72C26 62 34 58 32 48', 'snow', .8, ' stroke-dasharray="2 2"') + rect(30, 54, 8, 5, 'yellow', .8, 1), 'Kolyma Highway', 'La strada della Kolyma', 'Колымская трасса'],
+    ['kolyma-river', () => path('M4 20H56V72H4Z', 'olive', 1.2) + path('M28 20C16 34 34 46 20 58S16 68 18 72H30C30 64 36 58 36 50S36 30 40 20Z', 'sea-2', 1.1) + R.taiga({ y: 34, n: 2, h: 10, x1: 42, x2: 56, fill: 'olive' }), 'Kolyma river', 'Fiume Kolyma', 'Река Колыма'],
+    ['talaya', () => P.ground(58, 'snow') + path('M4 58H56V72H4Z', 'snow', 1) + ell(30, 62, 16, 5, 'lagoon', 1.1) + P.steam(30, 54) + R.range({ peaks: [[16, 34], [44, 30]], base: 54, fill: 'mount', snow: 40 }), 'Talaya hot springs', 'Le sorgenti calde di Talaja', 'Талая'],
+    ['snow-sheep', () => P.mountain({ pts: [[4, 72], [18, 52], [36, 58], [56, 72]], fill: 'rock' }) + R.beast({ x: 30, y: 40, k: 1, fill: 'tan', belly: 'snow', horns: 'argali', ears: 'point', legs: 'tan', snout: 'snow' }), 'Kolyma snow sheep', 'La pecora delle nevi della Kolyma', 'Снежный баран'],
+    ['sea-lion', () => P.sea({ y: 58, fill: 'sea-2' }) + path('M6 62h22l-4 -8H10Z', 'rock', 1) + g(path('M-14 8C-16 -4 -10 -14 -2 -18L4 -20C8 -16 6 -10 2 -6C8 -2 12 4 14 8Z', 'saffron', 1.2) + circ(1, -20, 5, 'saffron', 1.1) + P.eyes(0, -21, .45) + line('M-2 -16l-4 0M-2 -15l-4 2', 'ink', .5), 'translate(32 52)'), "Steller sea lion", 'Il leone marino di Steller', 'Сивуч'],
+    ['kedrovy-stlanik', () => R.range({ peaks: [[30, 40]], base: 72, fill: 'rock' }) + each(5, (i) => path(`M${8 + i * 10} 62Q${12 + i * 10} 48 ${18 + i * 10} 56`, 'none', 0) + line(`M${8 + i * 10} 64Q${12 + i * 10} 52 ${20 + i * 10} 50`, 'wood', 2) + ell(18 + i * 10, 48, 6, 4, 'cypress', 1)) + ell(30, 44, 3, 4, 'wood-2', .8), 'Siberian dwarf pine (kedrovy stlanik)', 'Il pino nano siberiano (kedrovyj stlanik)', 'Кедровый стланик'],
+    ['kolyma-gold', () => R.gem({ kind: 'gold', x: 30, y: 36 }) + P.ground(62, 'stone-2') + each(5, (i) => circ(10 + i * 10, 66, 2, 'stone', .6)), 'Kolyma gold nugget', 'La pepita d\'oro della Kolyma', 'Колымское золото'],
+    ['even-reindeer', () => R.beast({ x: 32, y: 46, k: 1.15, fill: 'wood', belly: 'snow', antlers: 'reindeer', ears: 'point', legs: 'wood-2' }) + rect(26, 32, 12, 5, 'blue', .8, 1) + each(3, (i) => circ(28 + i * 4, 34.4, .9, 'snow', 0)) + P.ground(70, 'snow'), 'Even reindeer', 'La renna degli eveni', 'Эвенский олень'],
+    ['even-costume', () => P.person({ x: 30, base: 74, k: 1.1, robe: 'tan', hat: 'hood', hatFill: 'snow', hair: 'hair' }) + each(3, (i) => line(`M${18 + i * 2} ${54 + i * 6}h${24 - i * 4}`, ['blue', 'red', 'snow'][i], 1.6)), 'Even costume with beadwork', 'Il costume eveno con le perline', 'Эвенский костюм'],
+    ['grayling', () => P.fish({ x: 30, y: 44, len: 40, fill: 'stone' }) + path('M18 34Q26 20 38 30', 'purple', 1) + dots([[22, 42], [28, 44], [34, 42]], 1, 'black') + P.waves(64, 8, 52, 'sea', 1.4), 'Kolyma grayling', 'Il temolo della Kolyma', 'Колымский хариус'],
+    ['tundra-swan', () => R.tundra({ y: 60 }) + R.bird2({ x: 30, y: 44, k: 1, kind: 'swan', fill: 'snow' }), 'Tundra swan', 'Il cigno minore', 'Малый лебедь'],
+    ['kolyma-snow', () => R.night({ y1: 6, y2: 70, stars: 5 }) + each(7, (i) => R.flake(10 + (i * 13) % 42, 16 + (i * 9) % 30, 3)) + path('M4 70V56Q30 50 56 56V70Z', 'snow', 1.1) + R.isba({ x: 30, base: 64, w: 16, h: 8, snow: true, shutter: 'yellow' }), 'Kolyma winter night', 'La notte d\'inverno sulla Kolyma', 'Колымская зима'],
+    ['okhotsk-crab', () => P.sea({ y: 20, fill: 'sea-2', bottom: 72 }) + R.crab({ x: 30, y: 46, k: .95, fill: 'orange' }), 'Sea of Okhotsk snow crab', 'Il granchio delle nevi del Mare di Ochotsk', 'Краб-стригун'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

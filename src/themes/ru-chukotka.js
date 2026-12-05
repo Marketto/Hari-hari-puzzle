@@ -1,0 +1,26 @@
+/* Tema "Circondario autonomo della Čukotka", distretto dell'Estremo Oriente: il capo Dežnëv (punto più orientale), la
+ * cattedrale di legno della Trinità di Anadyr', il Viale delle ossa di balena di Yttygran, gli orsi polari dell'isola di
+ * Wrangel, la colonia dei trichechi, la jaranga, l'avorio di tricheco intagliato di Uėlen, il tamburo jarar, la balena
+ * della Groenlandia, lo stretto di Bering, la renna dei čukči, le sorgenti di Čaplino, il pulcinella cornuto, la kamleika,
+ * il salmerino artico. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-chukotka', [
+    ['cape-dezhnev', () => P.sea({ y: 52, fill: 'sea-2', bottom: 75 }) + path('M4 52V30L20 22L36 30L44 52Z', 'mount-2', 1.2) + P.lighthouse({ x: 26, base: 26, h: 14, w: 5, stripe: '' }) + P.sun(48, 16, 5), 'Cape Dezhnev, the easternmost point', 'Il capo Dežnëv, il punto più orientale', 'Мыс Дежнёва'],
+    ['anadyr-cathedral', () => R.church({ x: 30, base: 70, w: 30, h: 24, wall: 'wood', dome: 'gold', domes: 5, trim: 'wood-2' }) + P.ground(70, 'snow'), 'Holy Trinity wooden cathedral of Anadyr', 'La cattedrale di legno della Trinità di Anadyr\'', 'Свято-Троицкий собор Анадыря'],
+    ['whale-bone-alley', () => P.ground(66, 'olive') + P.sea({ y: 66, fill: 'sea-2', foam: false }) + each(5, (i) => line(`M${10 + i * 10} 66C${8 + i * 10} 50 ${14 + i * 10} 36 ${18 + i * 10} 30`, 'cream', 3)) + each(5, (i) => line(`M${10 + i * 10} 66C${8 + i * 10} 50 ${14 + i * 10} 36 ${18 + i * 10} 30`, 'ink', .5)), 'Whale Bone Alley on Yttygran', 'Il Viale delle ossa di balena di Yttygran', 'Китовая аллея'],
+    ['wrangel-bears', () => R.ice({ x: 30, y: 70, w: 52, h: 10 }) + R.bear({ x: 24, y: 44, k: .8, fill: 'snow' }) + R.bear({ x: 44, y: 54, k: .45, fill: 'snow' }), 'Polar bears of Wrangel Island', 'Gli orsi polari dell\'isola di Wrangel', 'Белые медведи острова Врангеля'],
+    ['walrus-rookery', () => P.sea({ y: 62, fill: 'sea-2' }) + path('M4 64Q30 54 56 64Z', 'stone-2', 1) + R.walrus({ x: 20, y: 48, k: .6, fill: 'tan' }) + R.walrus({ x: 40, y: 46, k: .7, fill: 'pinkstone' }), 'Walrus rookery', 'La colonia dei trichechi', 'Моржовое лежбище'],
+    ['yaranga', () => path('M6 68C6 50 14 40 30 38C46 40 54 50 54 68Z', 'tan', 1.3) + line('M20 44L18 32M30 38V28M40 44L42 32', 'wood-2', 1.4) + rect(26, 56, 8, 12, 'wood-2', 1) + each(4, (i) => line(`M${10 + i * 12} 58l4 -10`, 'wood-2', .7)) + P.steam(30, 26) + P.ground(70, 'snow'), 'Chukchi yaranga', 'La jaranga dei čukči', 'Яранга'],
+    ['uelen-ivory', () => R.carving({ x: 30, base: 70, fill: 'cream', kind: 'walrus' }) + P.sparkle(48, 24, 2.4, 'sky'), 'Uelen walrus-ivory carving', 'L\'avorio di tricheco intagliato di Uėlen', 'Уэленская резная кость'],
+    ['yarar-drum', () => R.drum({ x: 30, y: 40, fill: 'cream', rim: 'wood', sign: 'navy' }).replace(/var\(--th-tan\)/, 'var(--th-cream)') + R.whale({ x: 30, y: 44, k: .3, kind: 'orca' }), 'Chukchi yarar drum', 'Il jarar, il tamburo dei čukči', 'Бубен яяр'],
+    ['bowhead-whale', () => P.sea({ y: 34, fill: 'sea-2', bottom: 75 }) + R.whale({ x: 30, y: 54, k: 1.1, kind: 'orca' }).replace(/var\(--th-black\)/g, 'var(--th-navy)') + line('M10 28q-2 -8 2 -12M14 28q2 -8 6 -10', 'snow', 1.2), 'Bowhead whale', 'La balena della Groenlandia', 'Гренландский кит'],
+    ['bering-strait', () => P.sea({ y: 20, fill: 'sea-2', bottom: 72 }) + path('M4 20H20L24 40L18 72H4Z', 'olive', 1.1) + path('M56 20H42L38 40L44 72H56Z', 'olive', 1.1) + [26, 34].map((x, i) => ell(x, 44 + i * 4, 3, 2, 'mount', .8)).join('') + line('M30 20V72', 'snow', 1, ' stroke-dasharray="2 2"'), 'Bering Strait and the Diomede Islands', 'Lo stretto di Bering e le isole Diomede', 'Берингов пролив'],
+    ['chukchi-reindeer', () => R.beast({ x: 32, y: 46, k: 1.15, fill: 'grey-2', belly: 'snow', antlers: 'reindeer', ears: 'point', legs: 'grey-2' }) + R.tundra({ y: 64 }), 'Chukchi reindeer', 'La renna dei čukči', 'Чукотский олень'],
+    ['chaplino', () => P.ground(58, 'snow') + path('M4 58H56V72H4Z', 'snow', 1) + ell(30, 62, 14, 5, 'lagoon', 1.1) + P.steam(30, 54) + R.range({ peaks: [[16, 34], [44, 30]], base: 54, fill: 'grey', snow: 40 }), 'Chaplino hot springs', 'Le sorgenti calde di Čaplino', 'Чаплинские горячие источники'],
+    ['horned-puffin', () => path('M4 66Q30 58 56 66V74H4Z', 'mount', 1.2) + R.bird2({ x: 30, y: 46, k: 1.1, kind: 'puffin' }).replace(/var\(--th-orange\)/, 'var(--th-yellow)') + line('M27 32l-1 -4', 'black', 1.2), 'Horned puffin', 'Il pulcinella cornuto', 'Ипатка'],
+    ['kamleika', () => path('M14 26L22 20H38L46 26L50 70H10Z', 'snow', 1.3) + path('M22 20C22 10 38 10 38 20', 'snow', 1.2) + each(3, (i) => line(`M${12 - i} ${54 + i * 5}h${36 + i * 2}`, ['red', 'blue', 'red'][i], 1.6)) + line('M14 26L6 50M46 26L54 50', 'snow', 6) + line('M14 26L6 50M46 26L54 50', 'ink', .6) + circ(30, 18, 5, 'skin', .8) + P.face(30, 18, .4), 'Chukchi kamleika parka', 'La kamleika dei čukči', 'Камлейка'],
+    ['arctic-char', () => P.fish({ x: 30, y: 42, len: 44, fill: 'teal' }) + path('M14 46q16 6 32 0', 'orange', 1.6) + dots([[22, 38], [28, 36], [34, 38]], 1.2, 'pink') + P.waves(64, 8, 52, 'sea-2', 1.4), 'Arctic char', 'Il salmerino artico', 'Арктический голец'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

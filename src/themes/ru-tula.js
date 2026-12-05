@@ -1,0 +1,24 @@
+/* Tema "Oblast' di Tula", distretto Centrale: il cremlino di Tula, Jasnaja Poljana e Tolstoj, il campo di Kulikovo, il
+ * palazzo di Bogorodick, Polenovo sull'Oka, i samovar, il pan di zenzero e l'armonica di Tula, il giocattolo di Filimonovo,
+ * il mancino (Levša) che ferrò la pulce, la pastila di Belëv. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-tula', [
+    ['tula-kremlin', () => R.kremlin({ fill: 'brick', roof: 'grey-2', dome: 'gold', domes: 5, center: 'gate', side: 'flat' }), 'Tula Kremlin', 'Cremlino di Tula', 'Тульский кремль'],
+    ['yasnaya-polyana', () => R.birch({ x: 8, base: 70, h: 40 }) + rect(14, 44, 36, 24, 'snow', 1.2) + path('M12 44L32 34L52 44Z', 'green', 1.2) + rect(16, 52, 10, 16, 'snow', 1) + P.windows(28, 48, 18, 14, 3, 2, { ww: 2.6, wh: 4 }) + R.birch({ x: 54, base: 70, h: 36 }) + P.ground(70, 'grass'), 'Yasnaya Polyana', 'Jasnaja Poljana', 'Ясная Поляна'],
+    ['kulikovo', () => P.hills({ y: 54, fill: 'grass', fill2: 'leaf' }) + R.tentChurch({ x: 22, base: 60, w: 14, h: 46, fill: 'snow', roof: 'grey', dome: 'gold' }) + R.obelisk({ x: 44, base: 62, h: 44, w: 6, fill: 'grey-2', top: 'gold' }), 'Kulikovo Field', 'Campo di Kulikovo', 'Куликово поле'],
+    ['bogoroditsk', () => rect(10, 44, 40, 24, 'sky', 1.2) + R.ktower({ x: 30, base: 44, w: 10, h: 12, fill: 'sky', roof: 'green', top: 'onion', merlon: '' }) + P.windows(13, 50, 34, 12, 6, 2, { ww: 2.6, wh: 4, fill: 'snow' }) + P.lake({ x: 30, y: 72, rx: 24, ry: 3, fill: 'sea' }), 'Bobrinsky palace at Bogoroditsk', 'Palazzo Bobrinskij a Bogorodick', 'Богородицкий дворец'],
+    ['tula-samovar', () => R.samovar({ x: 30, base: 72, fill: 'gold', pot: 'red' }), 'Tula samovar', 'Samovar di Tula', 'Тульский самовар'],
+    ['tula-pryanik', () => R.pryanik({ shape: 'rect', fill: 'crust', glaze: 'snow' }), 'Tula gingerbread', 'Pan di zenzero di Tula', 'Тульский пряник'],
+    ['tula-garmon', () => R.garmon({ x: 30, y: 42, fill: 'red', bellows: 'snow' }), 'Tula accordion', 'Armonica di Tula', 'Тульская гармонь'],
+    ['filimonovo', () => R.toy({ kind: 'filimonovo' }), 'Filimonovo whistle', 'Fischietto di Filimonovo', 'Филимоновская игрушка'],
+    ['levsha-flea', () => circ(30, 40, 22, 'ice', 1.3) + circ(30, 40, 18, 'none', .7) + g(ell(0, 0, 6, 4, 'black', 1) + circ(-6, -1, 2.4, 'black', .8) + line('M-3 3l-3 5M0 3l0 6M3 3l3 5M-2 -3l-3 -5M2 -3l4 -6', 'black', .8) + dots([[-6, 8], [0, 9], [6, 8]], .9, 'gold'), 'translate(30 40) scale(1.2)') + P.sparkle(44, 24, 2.4) + line('M46 58l8 8', 'grey-2', 3), 'Levsha and the shod steel flea', 'Il mancino (Levša) e la pulce ferrata', 'Левша и подкованная блоха'],
+    ['belyov-pastila', () => R.pastila({ fill: 'snow', fill2: 'cream-2', layers: 4 }), 'Belyov pastila', 'Pastila di Belëv', 'Белёвская пастила'],
+    ['polenovo', () => P.sea({ y: 62, fill: 'sea', foam: false }) + path('M4 62V48Q30 40 56 48V62Z', 'grass', 1.1) + rect(20, 32, 20, 16, 'snow', 1.1) + path('M18 32L30 24L42 32Z', 'grey', 1.1) + R.ktower({ x: 40, base: 48, w: 6, h: 20, fill: 'snow', roof: 'grey', top: 'tent', merlon: '' }) + P.windows(22, 36, 14, 8, 3, 1, { ww: 2.4, wh: 4 }), 'Polenovo estate on the Oka', 'Polenovo sull\'Oka', 'Поленово'],
+    ['tolstoy', () => P.person({ x: 30, base: 74, k: 1.15, robe: 'snow', hat: 'none', hair: 'grey', blouse: 'snow' }) + path('M19 40C18 54 26 62 30 62C34 62 42 54 41 40C38 46 22 46 19 40Z', 'smoke', 1) + line('M22 64h16', 'wood', 1.6), 'Leo Tolstoy', 'Lev Tolstoj', 'Лев Толстой'],
+    ['birch-alley', () => [10, 22].map((x, i) => R.birch({ x, base: 72 - i * 4, h: 52 - i * 8, leaf: 'grass' })).join('') + [50, 38].map((x, i) => R.birch({ x, base: 72 - i * 4, h: 52 - i * 8, leaf: 'grass' })).join('') + path('M24 72L30 40L36 72Z', 'sand', 1), 'Birch alley of Yasnaya Polyana', 'Viale di betulle di Jasnaja Poljana', 'Прешпект в Ясной Поляне'],
+    ['tula-gingerbread-mold', () => rect(8, 22, 44, 40, 'wood', 1.3, 3) + rect(12, 26, 36, 32, 'wood-2', 1, 2) + P.flower({ x: 30, y: 42, r: 9, petals: 8, fill: 'wood', center: 'tan', w: .7 }) + each(4, (i) => circ(16 + (i % 2) * 28, 30 + Math.floor(i / 2) * 24, 1.8, 'tan', .5)) + rect(26, 62, 8, 10, 'wood', 1.1), 'Carved gingerbread board', 'Stampo intagliato per pan di zenzero', 'Пряничная доска'],
+    ['bezhin-meadow', () => R.night({ y1: 6, y2: 70, stars: 7 }) + path('M4 70V56Q30 50 56 56V70Z', 'olive', 1.1) + path('M24 62L30 48L36 62Z', 'orange', 1) + path('M27 62L30 54L33 62Z', 'yellow', 0) + P.person({ x: 16, base: 66, k: .32, robe: 'red', hat: 'cap', hatFill: 'wood' }) + P.person({ x: 44, base: 66, k: .32, robe: 'blue', hat: 'none' }) + R.beast({ x: 46, y: 46, k: .3, fill: 'black', ears: 'point', tail: 'long' }), 'Night fire at Bezhin Meadow', 'Il fuoco di notte del Prato di Bežin', 'Бежин луг'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

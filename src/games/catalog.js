@@ -18,6 +18,15 @@
     'piemontesi', 'sarde', 'siciliane', 'toscane', 'trentine', 'salisburghesi', 'valdostane', 'trevigiane'].map((d) => 'deck-' + d),
   ...['abruzzo', 'basilicata', 'calabria', 'campania', 'emilia-romagna', 'friuli', 'lazio', 'liguria', 'lombardia', 'marche', 'molise', 'piemonte',
     'puglia', 'sardegna', 'sicilia', 'toscana', 'trentino', 'umbria', 'valle-aosta', 'veneto'].map((r) => 'it-' + r));
+  // temi russi (85 soggetti federali, mazzo russo): primitive del paese, mazzo, regioni. = HH.themeFiles('ru') senza i file già in THEMES_IT
+  const THEMES_RU = TH('prims-ru', 'prims-ru-life', 'deck-russian', ...['belgorod', 'bryansk', 'vladimir', 'voronezh', 'ivanovo', 'kaluga', 'kostroma', 'kursk',
+    'lipetsk', 'moskva-obl', 'orel', 'ryazan', 'smolensk', 'tambov', 'tver', 'tula', 'yaroslavl', 'moskva', 'karelia', 'komi', 'arkhangelsk', 'vologda',
+    'kaliningrad', 'leningrad', 'murmansk', 'novgorod', 'pskov', 'sankt-peterburg', 'nenets', 'adygea', 'kalmykia', 'krasnodar', 'astrakhan', 'volgograd',
+    'rostov', 'dagestan', 'ingushetia', 'kabardino-balkaria', 'karachay-cherkessia', 'north-ossetia', 'chechnya', 'stavropol', 'bashkortostan', 'mari-el',
+    'mordovia', 'tatarstan', 'udmurtia', 'chuvashia', 'perm', 'kirov', 'nizhny-novgorod', 'orenburg', 'penza', 'samara', 'saratov', 'ulyanovsk', 'kurgan',
+    'sverdlovsk', 'tyumen', 'chelyabinsk', 'khanty-mansi', 'yamalo-nenets', 'altai', 'tuva', 'khakassia', 'altai-krai', 'krasnoyarsk', 'irkutsk', 'kemerovo',
+    'novosibirsk', 'omsk', 'tomsk', 'buryatia', 'sakha', 'zabaykalsky', 'kamchatka', 'primorye', 'khabarovsk', 'amur', 'magadan', 'sakhalin', 'evrei',
+    'chukotka', 'krym', 'sevastopol'].map((r) => 'ru-' + r));
   HH.catalog = [
     { id: 'hedgedoku', name: 'Hedgedoku', rules: 'r1', files: f('hedgedoku.css', 'hedgedoku-logic.js', 'hog-kit.js', 'hedgedoku-ui.js') },
     { id: 'boba', name: 'Boba Sort', rules: 'r2', files: f('boba-logic.js', 'boba-ui.js') },
@@ -101,9 +110,9 @@
     // tessere disegnate dai temi condivisi di src/themes (index.js = HH.loadTheme): il Classico arriva con il gioco,
     // i temi delle regioni italiane (mazzo regionale + icone) sono file extra scaricati solo quando li si sceglie
     { id: 'mahjong', name: 'Hari Mahjong', since: '0.34.0', rules: 'r_mahjong',
-      rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic tiles or one of the twenty Italian regions.',
+      rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic tiles or a region of Italy or Russia.',
       files: [...f('mahjong.css', 'mahjong-logic.js'), 'src/themes/themes.css', 'src/themes/index.js', 'src/themes/mahjong-classic.js', ...f('mahjong-tiles.js', 'mahjong-ui.js')],
-      extra: THEMES_IT },
+      extra: [...THEMES_IT, ...THEMES_RU] },
     // voce di sistema (speechSynthesis, solo voci locali) in colors-voice.js; senza voce il nome appare nel fumetto
     { id: 'colors', name: 'Hari Colors', since: '0.27.0', rules: 'r_colors',
       rulesEn: 'Hari says a colour out loud: tap the shape of that colour as fast as you can! Quick answers and streaks score more. Later, colour words appear written in a different ink: tap the INK colour you hear, not the word.',

@@ -14,7 +14,7 @@ import { load, root } from './_load.mjs';
 
 load('src/core/rng.js', 'src/games/mahjong-logic.js', 'src/themes/index.js', 'src/themes/mahjong-classic.js');
 // tutti i temi regionali (nucleo, mazzi, regioni): il Mahjong li mappa tutti (vedi anche tests/themes.test.mjs)
-const HH = load(...globalThis.HH.themeFiles('it'), 'src/games/mahjong-tiles.js');
+const HH = load(...globalThis.HH.themeFiles(), 'src/games/mahjong-tiles.js');
 const M = HH.mahjong;
 const SLOW = process.env.CI ? 3 : 1;
 const LAYOUT_IDS = M.LAYOUTS.map((l) => l.id);
@@ -328,7 +328,7 @@ test('temi: Classico, Siciliano e le regioni hanno 42 disegni distinti, uno per 
   const css = fs.readFileSync(path.join(root, 'src/games/mahjong.css'), 'utf8') + fs.readFileSync(path.join(root, 'src/themes/themes.css'), 'utf8');
   const defined = new Set([...css.matchAll(/(--(?:mj|th)-[\w-]+)\s*:/g)].map((m) => m[1]));
   const ids = Object.keys(HH.mahjongTiles.THEMES);
-  assert.ok(ids.length >= 21, 'Classico + 20 regioni');
+  assert.ok(ids.length >= 106, 'Classico + 20 regioni italiane + 85 russe');
   for (const id of ids) {
     const A = HH.mahjongArt[id];
     assert.ok(A && typeof A.face === 'function', id);

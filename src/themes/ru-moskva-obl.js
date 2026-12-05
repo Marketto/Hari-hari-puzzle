@@ -1,0 +1,24 @@
+/* Tema "Oblast' di Mosca", distretto Centrale: la Lavra della Trinità a Sergiev Posad (culla della matrioska), la Nuova
+ * Gerusalemme, il cremlino di Kolomna, Archangel'skoe, Abramcevo, gli artigianati di Gžel', Žostovo, Pavlovskij Posad,
+ * Fedoskino e Bogorodskoe, le palline di vetro di Klin e Čajkovskij. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-moskva-obl', [
+    ['trinity-lavra', () => R.kwall({ x1: 4, x2: 56, y: 58, base: 72, fill: 'snow' }) + R.church({ x: 24, base: 58, w: 26, h: 14, wall: 'snow', dome: 'blue', stars: 'gold', domes: 5, dome2: 'gold' }) + R.belfry({ x: 48, base: 58, w: 10, h: 50, tiers: 5, dome: 'gold', fill: 'sky', trim: 'snow' }), 'Trinity Lavra of St Sergius', 'Lavra della Trinità di San Sergio', 'Троице-Сергиева лавра'],
+    ['new-jerusalem', () => R.church({ x: 22, base: 70, w: 26, h: 20, wall: 'snow', dome: 'gold', domes: 1 }) + R.tentChurch({ x: 42, base: 70, w: 18, h: 56, fill: 'snow', roof: 'gold', dome: 'gold' }), 'New Jerusalem Monastery', 'Monastero della Nuova Gerusalemme', 'Новоиерусалимский монастырь'],
+    ['kolomna-kremlin', () => R.kwall({ x1: 4, x2: 56, y: 54, base: 72, fill: 'brick' }) + R.ktower({ x: 16, base: 72, w: 12, h: 32, fill: 'brick', roof: 'brick', top: 'tent', tiers: 1 }) + R.ktower({ x: 44, base: 72, w: 12, h: 32, fill: 'brick', roof: 'brick', top: 'tent', tiers: 1 }) + R.door(30, 72, 7, 'navy'), 'Kolomna Kremlin', 'Cremlino di Kolomna', 'Коломенский кремль'],
+    ['arkhangelskoye', () => rect(10, 44, 40, 24, 'yellow', 1.2) + P.temple({ x: 30, base: 68, w: 18, h: 24, cols: 4, fill: 'snow' }) + path('M22 38Q30 26 38 38Z', 'snow', 1.2) + R.ktower({ x: 30, base: 32, w: 5, h: 5, fill: 'snow', top: 'flat', merlon: '' }) + P.windows(12, 48, 6, 14, 1, 2, { ww: 3, wh: 5 }) + P.windows(42, 48, 6, 14, 1, 2, { ww: 3, wh: 5 }) + P.ground(70, 'grass'), 'Arkhangelskoye estate', 'Tenuta di Archangel\'skoe', 'Усадьба Архангельское'],
+    ['gzhel', () => R.paint({ obj: 'teapot', style: 'gzhel', y: 44 }), 'Gzhel porcelain', 'Porcellana di Gžel\'', 'Гжель'],
+    ['pavlovo-posad', () => R.cloth({ kind: 'shawl', fill: 'black', fill2: 'red' }), 'Pavlovo Posad shawl', 'Scialle di Pavlovskij Posad', 'Павловопосадский платок'],
+    ['zhostovo', () => R.paint({ obj: 'tray', style: 'zhostovo', y: 42 }), 'Zhostovo tray', 'Vassoio di Žostovo', 'Жостовский поднос'],
+    ['kolomna-pastila', () => R.pastila({ fill: 'cream', fill2: 'pink' }), 'Kolomna pastila', 'Pastila di Kolomna', 'Коломенская пастила'],
+    ['lukhovitsy-cucumber', () => R.veg({ kind: 'cucumber' }), 'Lukhovitsy cucumber', 'Cetriolo di Luchovicy', 'Луховицкий огурец'],
+    ['sergiev-matryoshka', () => R.matryoshka({ x: 24, k: 1, fill: 'red', scarf: 'yellow', kids: 2 }), 'Sergiev Posad matryoshka', 'Matrioska di Sergiev Posad', 'Сергиево-Посадская матрёшка'],
+    ['fedoskino', () => R.paint({ obj: 'box', style: 'fedoskino', y: 44 }) + P.sparkle(48, 24, 2.4), 'Fedoskino lacquer box', 'Scatola laccata di Fedoskino', 'Федоскинская шкатулка'],
+    ['bogorodsk', () => R.toy({ kind: 'bogorodsk' }), 'Bogorodskoye wooden toy', 'Giocattolo di legno di Bogorodskoe', 'Богородская игрушка'],
+    ['klin-ornament', () => line('M30 6V14', 'green-2', 1.4) + P.leaf({ x: 30, y: 10, len: 12, rot: 200, fill: 'cypress' }) + P.leaf({ x: 30, y: 10, len: 12, rot: -20, fill: 'cypress' }) + rect(26, 14, 8, 5, 'gold', 1) + circ(30, 40, 20, 'red', 1.3) + line('M12 34q18 8 36 0M12 46q18 8 36 0', 'gold', 1.6) + each(5, (i) => P.sparkle(16 + i * 7, 40, 1.6, 'snow')) + circ(23, 30, 3, 'shine', 0) + face(30, 52, .7), 'Klin glass Christmas ornament', 'Pallina di vetro di Klin', 'Клинская ёлочная игрушка'],
+    ['tchaikovsky-klin', () => path('M6 40H40C48 40 54 46 54 54V60H6Z', 'black', 1.3) + rect(6, 60, 48, 6, 'black', 1.2) + each(10, (i) => rect(8 + i * 4.4, 60, 4, 6, 'snow', .5)) + each(6, (i) => rect(11 + i * 7, 60, 2.4, 3.6, 'black', 0)) + line('M10 66v6M48 66v6', 'black', 2) + path('M14 40L22 22L24 40Z', 'black', 1) + each(3, (i) => path(`M${36 + i * 6} ${24 - i * 4}h2v-6l3 -1v6`, 'ink', .6)), "Tchaikovsky's piano at Klin", 'Il pianoforte di Čajkovskij a Klin', 'Рояль Чайковского в Клину'],
+    ['abramtsevo-hut', () => path('M14 50H46V30L30 18L14 30Z', 'wood', 1.2) + path('M10 32L30 14L50 32', 'none', 2.2) + R.isba({ x: 30, base: 50, w: 28, h: 16, fill: 'wood', roof: 'wood-2', shutter: 'green' }) + [[22, 1], [38, -1]].map(([x, s]) => path(`M${x - 2} 50L${x - 3} 62L${x - 8} 66M${x - 3} 62L${x} 67M${x - 3} 62L${x + 5} 66`, 'none', 0) + line(`M${x} 50L${x - s} 62M${x - s} 62l-5 5M${x - s} 62l1 6M${x - s} 62l5 5`, 'gold-2', 2)).join('') + P.ground(70, 'grass'), 'Hut on chicken legs at Abramtsevo', 'Isba su zampe di gallina ad Abramcevo', 'Избушка на курьих ножках в Абрамцеве'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);
