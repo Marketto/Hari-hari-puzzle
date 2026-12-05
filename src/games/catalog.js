@@ -27,6 +27,11 @@
     'sverdlovsk', 'tyumen', 'chelyabinsk', 'khanty-mansi', 'yamalo-nenets', 'altai', 'tuva', 'khakassia', 'altai-krai', 'krasnoyarsk', 'irkutsk', 'kemerovo',
     'novosibirsk', 'omsk', 'tomsk', 'buryatia', 'sakha', 'zabaykalsky', 'kamchatka', 'primorye', 'khabarovsk', 'amur', 'magadan', 'sakhalin', 'evrei',
     'chukotka', 'krym', 'sevastopol'].map((r) => 'ru-' + r));
+  // giochi di carte: CSS e script comuni (src/cards) attorno alla logica e alla UI del gioco; i 16 mazzi italiani da 40 carte
+  const CARDS_CSS = ['src/themes/themes.css', 'src/cards/cards.css'];
+  const CARDS_JS = (id) => ['src/themes/index.js', 'src/cards/cards-core.js', `src/games/${id}-logic.js`, 'src/cards/cards-net.js', 'src/cards/cards-art.js',
+    'src/cards/cards-table.js', `src/games/${id}-ui.js`];
+  const DECKS_IT = THEMES_IT.filter((x) => /\/(prims|deck-[a-z]+)\.js$/.test(x));
   HH.catalog = [
     { id: 'hedgedoku', name: 'Hedgedoku', rules: 'r1', files: f('hedgedoku.css', 'hedgedoku-logic.js', 'hog-kit.js', 'hedgedoku-ui.js') },
     { id: 'boba', name: 'Boba Sort', rules: 'r2', files: f('boba-logic.js', 'boba-ui.js') },
@@ -113,6 +118,14 @@
       rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic tiles or a region of Italy or Russia.',
       files: [...f('mahjong.css', 'mahjong-logic.js'), 'src/themes/themes.css', 'src/themes/index.js', 'src/themes/mahjong-classic.js', ...f('mahjong-tiles.js', 'mahjong-ui.js')],
       extra: [...THEMES_IT, ...THEMES_RU] },
+    // giochi di carte italiani (docs/cards.md): nucleo comune in src/cards (logica, rete, disegni, tavolo), mazzi
+    // regionali della libreria temi (src/themes) scaricati a richiesta con HH.loadDeck; rete locale con src/net
+    { id: 'scopa', name: 'Hari Scopa', since: '0.39.0', rules: 'r_scopa',
+      rulesEn: 'The classic Italian card game with the 40-card regional decks: capture table cards of the same value or that add up to your card. Sweep the table for a scopa! Points for cards, coins, the settebello, the primiera and every scopa. 2, 3 or 4 players in pairs, against the computer or a friend.',
+      files: [...CARDS_CSS, 'src/games/scopa.css', ...NET, ...CARDS_JS('scopa')], extra: DECKS_IT },
+    { id: 'briscola', name: 'Hari Briscola', since: '0.39.0', rules: 'r_briscola',
+      rulesEn: 'The classic Italian trick-taking game with the 40-card regional decks: the card under the deck sets the trump suit. The highest trump takes the trick, otherwise the highest card of the suit led. Aces and threes are worth the most: score more than 60 of the 120 points! 2 players, 4 in pairs, or 3.',
+      files: [...CARDS_CSS, 'src/games/briscola.css', ...NET, ...CARDS_JS('briscola')], extra: DECKS_IT },
     // voce di sistema (speechSynthesis, solo voci locali) in colors-voice.js; senza voce il nome appare nel fumetto
     { id: 'colors', name: 'Hari Colors', since: '0.27.0', rules: 'r_colors',
       rulesEn: 'Hari says a colour out loud: tap the shape of that colour as fast as you can! Quick answers and streaks score more. Later, colour words appear written in a different ink: tap the INK colour you hear, not the word.',

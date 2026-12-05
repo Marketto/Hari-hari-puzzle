@@ -15,6 +15,7 @@ Pulsanti separati in alto per **musica** e **effetti**, ricordati tra le session
 | rally | galoppo energico nel bosco con le sincopi, basso sulle ottave | synth pizzicato + marimba | 138 | Re |
 | fish | barcarola dondolante sul pontile | koto + carillon | 92 | Re |
 | escape | mistero allegro: parte sul VI grado (minore che sorride) e risolve in maggiore, swing curioso | marimba + carillon | 104 | Re |
+| cards | da osteria, tarantella allegra con il basso che saltella; lo suonano tutti i giochi di carte (`ALIAS`: scopa, briscola) | mandolino a tremolo + fisarmonica negli arpeggi | 132 | Re |
 
 ## Musica dinamica
 Il gioco calcola `progress` (0 → 1) a ogni mossa e la musica aggiunge strati man mano:
@@ -36,7 +37,7 @@ cuore perso (campanelle discendenti), bicchiere scelto (din), travaso (gorgoglio
 lanterna accesa (campanella che sale con il numero di lanterne accese), stelle, record, fanfara di vittoria, risatina di Hari,
 clacson "bip bip" (`honk`, il traffico di Hari Taxi) e "bonk" di gomma (`boing`), bip del navigatore di Hari Rally
 (`pace(dir, g)`: nell'orecchio del verso della curva, più gravi per le curve strette) e motore continuo
-(`HH.audio.engine(on, rpm, grit)`: ronzio leggero che segue i giri, ghiaia quando si scivola; spento in pausa e all'uscita), "ding-dong" di cabina (`chime`, segnale delle cinture di Hari Airlines) e "clic-clac" di serratura che si apre con due campanelle (`unlock`, Hari Escape). Hari Fishing: lancio (`whoosh(p)`, più lungo se il lancio è forte), tuffo (`splash(k)`), clic del mulinello (`reel(r)`, più fitti e acuti tirando forte), lenza rotta (`twang`) e scatto della foto (`shutter`).
+(`HH.audio.engine(on, rpm, grit)`: ronzio leggero che segue i giri, ghiaia quando si scivola; spento in pausa e all'uscita), "ding-dong" di cabina (`chime`, segnale delle cinture di Hari Airlines) e "clic-clac" di serratura che si apre con due campanelle (`unlock`, Hari Escape). Hari Fishing: lancio (`whoosh(p)`, più lungo se il lancio è forte), tuffo (`splash(k)`), clic del mulinello (`reel(r)`, più fitti e acuti tirando forte), lenza rotta (`twang`) e scatto della foto (`shutter`). Giochi di carte: carta giocata (`cdPlay`, fruscio e "tac" sul tavolo), presa (`cdTake`, carte raccolte e una nota di mandolino), scopa e mani ricche della briscola (`cdScopa`, scopata, arpeggio di mandolino e campanelle), mescolata (`cdShuffle`), carta pescata (`cdDeal`).
 
 ## Messaggi di Hari
 Fumetto con Hari animato in basso: all'inizio, a metà, quando manca poco, dopo un errore, dopo 30 s senza mosse,

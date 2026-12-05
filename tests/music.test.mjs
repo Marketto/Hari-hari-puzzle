@@ -7,7 +7,7 @@ const HH = load('src/core/audio.js');
 const { TRACKS, deg } = HH.music;
 
 test('brani: menu + uno per gioco', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongRussia', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'cards', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongRussia', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
 });
 
 for (const [name, tr] of Object.entries(TRACKS)) {
@@ -100,4 +100,21 @@ test('variante russa di Hari Mahjong: balalajka in minore (centro sul sesto grad
   assert.equal(tr.chords[0], 6);
   assert.ok(tr.melT[0].filter((x) => x === '6').length >= 2);
   assert.doesNotThrow(() => { HH.music.variant('mahjong', 'mahjongRussia'); HH.music.play('mahjong', 0); HH.music.variant('mahjong', null); });
+});
+
+test('giochi di carte: brano da osteria (mandolino e fisarmonica) condiviso da Scopa e Briscola, effetti', () => {
+  const { sfx } = HH.audio;
+  for (const k of ['cdPlay', 'cdTake', 'cdScopa', 'cdShuffle', 'cdDeal']) {
+    assert.equal(typeof sfx[k], 'function', k);
+    assert.doesNotThrow(() => sfx[k]());
+  }
+  assert.equal(TRACKS.cards.lead, 'mandolin');
+  assert.equal(TRACKS.cards.arp, 'accordion');
+  assert.ok(TRACKS.cards.bpm >= 120, 'allegro');
+  const M = HH.music;
+  M.play('scopa', 0);
+  assert.equal(M.current(), 'cards');
+  M.play('briscola', 0.5);
+  assert.equal(M.current(), 'cards');
+  M.play('menu', 0);
 });

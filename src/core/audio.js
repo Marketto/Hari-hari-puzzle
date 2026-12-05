@@ -3,6 +3,7 @@
  * HH.audio.unlock()            al primo tocco (i browser bloccano l'audio prima di un gesto)
  * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong')
  * HH.music.variant(id, alt)    il brano id suona come alt (null = di nuovo il suo): tessere siciliane e russe di Hari Mahjong
+ *                              (ALIAS: brani condivisi da più giochi, es. 'cards' per Hari Scopa e Hari Briscola)
  * HH.music.setIntensity(p)     0..1 = quanto manca alla soluzione; gli strumenti entrano a strati:
  *                                 0    melodia + pad
  *                                 .12+ basso          .38+ percussioni
@@ -107,6 +108,28 @@
         b.connect(env(d, tt, 0.003, vv, e));
         osc(b, 'sawtooth', f, tt, e); osc(b, 'triangle', f * 2.01, tt, e);
       }
+    },
+    // mandolino (giochi di carte): plettro brillante, tremolo sulle note lunghe come il mandolino napoletano
+    mandolin(d, f, t, dur, v) {
+      const n = Math.max(1, Math.min(8, Math.round(dur / 0.07)));
+      for (let i = 0; i < n; i++) {
+        const tt = t + i * 0.07, e = tt + 0.13, vv = v * (i ? 0.5 : 1);
+        const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 1.1; b.frequency.value = f * 2.6;
+        b.connect(env(d, tt, 0.002, vv, e));
+        osc(b, 'sawtooth', f, tt, e, -4); osc(b, 'sawtooth', f, tt, e, 4); osc(b, 'triangle', f * 2, tt, e);
+      }
+    },
+    // fisarmonica: ance (quadra + dente di sega leggermente scordate) con un poco di mantice
+    accordion(d, f, t, dur, v) {
+      const e = t + dur + 0.08;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v * 0.55, t + 0.04);
+      g.gain.setValueAtTime(v * 0.5, t + Math.max(0.05, dur));
+      g.gain.exponentialRampToValueAtTime(0.0001, e);
+      g.connect(d);
+      const b = lowpass(g, 2200, 0.9);
+      osc(b, 'square', f, t, e, -6); osc(b, 'sawtooth', f, t, e, 7); osc(b, 'square', f * 2, t, e, 3);
     },
     koto(d, f, t, dur, v) {
       const e = t + 1.2 + dur * 0.4;
@@ -351,6 +374,14 @@
       mel: ['6 . 6 7 8 . 7 6', '5 . 5 6 7 - - .', '4 . 4 5 6 . 5 4', '3 - 6 . 6 - - .',
         '10 . 9 8 9 . 8 7', '8 . 7 6 4 - - .', '5 . 6 7 8 7 6 5', '8 . 5 . 1 - - .'],
     },
+    // giochi di carte (Hari Scopa, Hari Briscola): da osteria, allegro, tarantella col mandolino a tremolo e la
+    // fisarmonica negli arpeggi, basso che saltella tonica-quinta
+    cards: {
+      bpm: 132, root: 62, lead: 'mandolin', arp: 'accordion', swing: 0.04, perc: 'pop',
+      chords: [1, 5, 1, 4, 1, 5, 5, 1], bass: 'R . F . R . F .',
+      mel: ['5 . 8 7 6 5 4 3', '2 . 5 4 3 2 1 7', '1 3 5 8 7 5 3 1', '4 . 6 8 6 4 3 2',
+        '3 5 8 . 8 7 6 5', '4 3 2 . 7 6 5 4', '5 . 7 . 9 . 7 5', '8 . 5 3 1 - - .'],
+    },
     lantern: {
       bpm: 76, root: 62, lead: 'koto', arp: 'koto', swing: 0, perc: 'night',
       chords: [6, 4, 6, 1, 1, 6, 5, 1], bass: 'R . . F . . R .',
@@ -432,10 +463,12 @@
 
   // varianti di un brano (es. Hari Mahjong con le tessere siciliane): play('mahjong') suona il brano scelto qui
   const VARIANT = {};
+  // brani condivisi da più giochi: tutti i giochi di carte suonano 'cards'
+  const ALIAS = { scopa: 'cards', briscola: 'cards' };
   const music = {
     variant(name, alt) { if (alt && TRACKS[alt]) VARIANT[name] = alt; else delete VARIANT[name]; },
     play(name, p) {
-      name = VARIANT[name] || name;
+      name = VARIANT[name] || ALIAS[name] || name;
       const tr = TRACKS[name];
       if (!tr) return;
       if (p != null) M.target = Math.max(0, Math.min(1, p));
@@ -558,6 +591,23 @@
     }),
     mjNo: S((t) => { V.wood(sfxBus, t, 0.1, 700); V.wood(sfxBus, t + 0.09, 0.08, 560); }),
     mjShuffle: S((t) => { for (let i = 0; i < 7; i++) V.wood(sfxBus, t + i * 0.045 + Math.random() * 0.02, 0.07, 1700 + Math.random() * 1200); }),
+    // giochi di carte: carta giocata (fruscio + "tac" sul tavolo), presa (carte raccolte + nota), scopa (festosa:
+    // scopata + arpeggio di mandolino e campanelle), mescolata (sfarfallio di carte), carta pescata
+    cdPlay: S((t) => { noiseHit(sfxBus, t, 0.05, 0.05, 'bandpass', 2600, 0.9); osc(env(sfxBus, t + 0.03, 0.002, 0.08, t + 0.09), 'sine', 260, t + 0.03, t + 0.09, 0, 170, 0.05); }),
+    cdTake: S((t) => {
+      for (let i = 0; i < 3; i++) noiseHit(sfxBus, t + i * 0.05, 0.04, 0.035, 'bandpass', 2200 + i * 400, 1);
+      V.mandolin(sfxBus, sc(5), t + 0.12, 0.12, 0.07);
+    }),
+    cdScopa: S((t) => {
+      const s0 = ac.createBufferSource(); s0.buffer = noise;
+      const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 0.9;
+      b.frequency.setValueAtTime(900, t); b.frequency.exponentialRampToValueAtTime(4200, t + 0.28);
+      s0.connect(b); b.connect(env(sfxBus, t, 0.03, 0.07, t + 0.3)); s0.start(t); s0.stop(t + 0.32);
+      [1, 3, 5, 8, 10].forEach((d, i) => V.mandolin(sfxBus, sc(d), t + 0.25 + i * 0.08, 0.08, 0.08));
+      [8, 12].forEach((d, i) => V.bell(sfxBus, sc(d), t + 0.7 + i * 0.1, 0.4, 0.07));
+    }),
+    cdShuffle: S((t) => { for (let i = 0; i < 12; i++) noiseHit(sfxBus, t + i * 0.028 + Math.random() * 0.01, 0.02, 0.03, 'bandpass', 2400 + Math.random() * 1600, 1.2); }),
+    cdDeal: S((t) => noiseHit(sfxBus, t, 0.06, 0.04, 'bandpass', 3000, 0.8)),
     // Hari Merenda: lancio (fruscio intonato per lanciatore), "gnam" (doppio col cibo preferito), sbadiglio, chiave,
     // porta che sale, segreto, ruggito tenero del boss, merenda rubata, schizzo appiccicoso, livello completato
     muThrow: S((t, w = 0) => {

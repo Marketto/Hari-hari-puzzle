@@ -1,0 +1,8 @@
+/* Hari Briscola — tinta della card e animazioni dell'illustrazione (il tavolo è in src/cards/cards.css). */
+:root { --tint-briscola: #fde6d8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tint-briscola: #4a3230; } }
+.br-a-up { animation: br-up 2.4s ease-in-out infinite; }
+.br-a-tw { transform-box: fill-box; transform-origin: center; animation: br-tw 1.8s ease-in-out infinite; }
+@keyframes br-up { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes br-tw { 0%, 100% { transform: scale(.7); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .br-a-up, .br-a-tw { animation: none; } }

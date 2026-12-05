@@ -195,7 +195,7 @@ Chiusura: `close('local')` → l'altro riceve `close('remote')`; 6 s di silenzio
   può comunque passare per l'elaborazione "voice". Non provato su un iPhone vero.
 - **Android**: con il microfono aperto alcuni telefoni abbassano o spostano l'audio; per questo l'host controlla di sentirsi.
 - **Rumore** forte (TV accesa, musica nella stessa banda) o telefoni lontani più di ~1 m: la canzone si ripete e poi c'è il QR.
-- Solo **2 giocatori**. Niente reconnessione automatica dopo una caduta: decide il gioco (CPU o menu).
+- Solo **2 giocatori** collegati (i giochi di carte a 3 e 4 riempiono gli altri posti col computer). Niente reconnessione automatica dopo una caduta: decide il gioco (CPU o menu; i giochi di carte offrono "Invita di nuovo", [cards.md](cards.md)).
 
 ## Privacy
 
