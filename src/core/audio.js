@@ -1,7 +1,8 @@
 /* Audio di Hari Hari Puzzle — tutto sintetizzato con WebAudio: nessun file, funziona offline.
  *
  * HH.audio.unlock()            al primo tocco (i browser bloccano l'audio prima di un gesto)
- * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors')
+ * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong')
+ * HH.music.variant(id, alt)    il brano id suona come alt (null = di nuovo il suo): tessere siciliane di Hari Mahjong
  * HH.music.setIntensity(p)     0..1 = quanto manca alla soluzione; gli strumenti entrano a strati:
  *                                 0    melodia + pad
  *                                 .12+ basso          .38+ percussioni
@@ -309,6 +310,21 @@
       mel: ['1 3 5 . 5 6 5 .', '4 6 8 . 6 5 4 .', '5 7 9 . 8 7 5 .', '8 - 5 . 3 - - .',
         '6 . 8 6 5 . 3 5', '4 . 6 4 8 . 6 .', '5 6 7 . 9 8 7 .', '8 . 5 . 1 - - .'],
     },
+    // Hari Mahjong: giardino del tè, koto calmo sulla scala pentatonica (solo gradi 1 2 3 5 6), sapore orientale
+    mahjong: {
+      bpm: 80, root: 62, lead: 'koto', arp: 'musicbox', swing: 0.06, perc: 'lullaby',
+      chords: [1, 6, 4, 1, 6, 2, 5, 1], bass: 'R . . F . . R .',
+      mel: ['3 . 5 6 5 . 3 .', '2 . 3 5 3 - - .', '6 . 8 9 8 6 5 .', '3 5 3 2 1 - - .',
+        '5 . 6 8 6 . 5 3', '2 . 3 5 6 - 5 .', '3 . 2 . 3 5 2 .', '1 . 2 3 1 - - .'],
+    },
+    // variante siciliana (tema delle tessere "Siciliano"): barcarola mediterranea in 6/8 "finto", mandolino a pizzico
+    // in minore-che-sorride (sesto grado), basso che dondola come una tarantella lenta
+    mahjongSicily: {
+      bpm: 96, root: 64, lead: 'pluck', arp: 'marimba', swing: 0.24, perc: 'lullaby',
+      chords: [6, 3, 4, 3, 6, 4, 5, 1], bass: 'R . F R . F O .',
+      mel: ['6 . 7 8 7 . 6 .', '5 . 6 7 5 - - .', '4 . 6 8 6 . 4 3', '5 - 3 . 5 - - .',
+        '6 8 10 . 9 8 7 .', '8 . 6 4 6 . 8 .', '7 . 5 . 2 4 5 .', '8 . 5 . 1 - - .'],
+    },
     lantern: {
       bpm: 76, root: 62, lead: 'koto', arp: 'koto', swing: 0, perc: 'night',
       chords: [6, 4, 6, 1, 1, 6, 5, 1], bass: 'R . . F . . R .',
@@ -388,8 +404,12 @@
     }
   }
 
+  // varianti di un brano (es. Hari Mahjong con le tessere siciliane): play('mahjong') suona il brano scelto qui
+  const VARIANT = {};
   const music = {
+    variant(name, alt) { if (alt && TRACKS[alt]) VARIANT[name] = alt; else delete VARIANT[name]; },
     play(name, p) {
+      name = VARIANT[name] || name;
       const tr = TRACKS[name];
       if (!tr) return;
       if (p != null) M.target = Math.max(0, Math.min(1, p));
@@ -504,6 +524,14 @@
     mtPop: S((t) => osc(env(sfxBus, t, 0.003, 0.035, t + 0.08), 'sine', 880, t, t + 0.08, 0, 1320, 0.05)),
     mtArrive: S((t) => { V.marimba(sfxBus, sc(3), t, 0.18, 0.04); noiseHit(sfxBus, t + 0.02, 0.12, 0.012, 'bandpass', 1800, 0.8); }),
     mtWarn: S((t) => [0, 0.22, 0.44].forEach((dt) => osc(lowpass(env(sfxBus, t + dt, 0.01, 0.05, t + dt + 0.16), 2200), 'triangle', 740, t + dt, t + dt + 0.16, 0, 660, 0.15))),
+    // Hari Mahjong: "clac" della tessera d'avorio scelta, coppia tolta (due clac + campanelle), tessera bloccata, rimescolo
+    mjClack: S((t) => { V.wood(sfxBus, t, 0.16, 2300); osc(env(sfxBus, t, 0.001, 0.05, t + 0.05), 'triangle', 1500, t, t + 0.05); }),
+    mjPair: S((t) => {
+      V.wood(sfxBus, t, 0.15, 2100); V.wood(sfxBus, t + 0.07, 0.15, 2500);
+      V.koto(sfxBus, sc(5), t + 0.1, 0.2, 0.09); V.bell(sfxBus, sc(8), t + 0.18, 0.3, 0.06);
+    }),
+    mjNo: S((t) => { V.wood(sfxBus, t, 0.1, 700); V.wood(sfxBus, t + 0.09, 0.08, 560); }),
+    mjShuffle: S((t) => { for (let i = 0; i < 7; i++) V.wood(sfxBus, t + i * 0.045 + Math.random() * 0.02, 0.07, 1700 + Math.random() * 1200); }),
     // "bonk" morbido: rimbalzo di gomma
     boing: S((t) => {
       osc(env(sfxBus, t, 0.004, 0.13, t + 0.28), 'sine', 380, t, t + 0.28, 0, 120, 0.25);

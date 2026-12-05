@@ -25,6 +25,7 @@ Puzzle di logica kawaii con **Hari**, un riccio dagli occhioni dolci. Tutto **of
 | **Hari Express** | gestionale di trasporti in 3D cel shading con vista isometrica: strade e binari tra i villaggi degli animali, bus, camion e treni con semafori, catene di merci (latte → formaggio, grano → pane, legna → giocattoli), città che crescono; campagna a livelli e modalità Libera |
 | **Hari Colors** | Hari dice un colore e tocchi quello giusto più in fretta che puoi: da 3 a 11 colori, poi parole colorate e l'effetto Stroop ("ROSSO" scritto in blu); voci del telefono offline, fumetto di riserva, simboli per chi distingue male i colori |
 | **Hari Memory** | memory con gli animali e i tesori del bosco (semi, frutta secca, bacche, alberi, foglie, funghi): dai livelli alti soggetti simili, coppie a tema (animale ↔ il suo cibo) e carte che scivolano; niente sconfitta, fragoline in base alle mosse |
+| **Hari Mahjong** | mahjong solitario a strati: togli le coppie di tessere libere uguali da 8 forme (mochi, cuore, fragola, piramide, Trinacria, Hari, Etna, la tartaruga da 144); partite sempre risolvibili, suggerimento, rimescolo, annulla, zoom; tessere Classiche o Siciliane (carte da scopa siciliane, Etna, cannoli, carretto…), vedi [docs/themes.md](docs/themes.md) |
 | **Hari Spot** | trova le differenze fra due illustrazioni di città o di bosco generate da seme (stagioni, giorno/tramonto/notte): da 3 a 10 differenze sempre visibili e mai sovrapposte, lente per gli aiuti, zoom col pizzico |
 | **Hari Airlines** | Hari assistente di volo: conta i passeggeri all'imbarco, sistema i bagagli nelle cappelliere, fa allacciare le cinture (anche ai testardi), cucina per il capitano e scalda i vassoi, serve le richieste e raccoglie i rifiuti col sacco giusto; fasi che si sbloccano livello dopo livello, niente sconfitta |
 | **Hari Sudoku** | il sudoku classico 9×9 coi numeri, da facile (solo single) a esperto (X-wing, swordfish, XY-wing); matita con note automatiche, aiuto che spiega la tecnica, 3 cuori; Hari accanto alla griglia fa il tifo, indica una casella facile quando sei fermo, festeggia righe e numeri completati e si spaventa all'ultimo cuore |
@@ -43,7 +44,7 @@ npm test        # logica dei giochi + traduzioni
 npm run build   # versione in un solo file
 npm run icons   # icone dalla mascotte
 ```
-Nessuna dipendenza. Documentazione in [docs/](docs/README.md), lavoro corrente in [TODO.md](TODO.md), piano in [ROADMAP.md](ROADMAP.md).
+Nessuna dipendenza. Temi grafici condivisi (mazzi di carte e icone regionali) in `src/themes/`, vedi [docs/themes.md](docs/themes.md). Documentazione in [docs/](docs/README.md), lavoro corrente in [TODO.md](TODO.md), piano in [ROADMAP.md](ROADMAP.md).
 Il progetto è pronto per lavorare con agenti: [CLAUDE.md](CLAUDE.md) contiene il router verso agenti e skill in `.claude/`.
 
 ## Licenza e crediti

@@ -84,6 +84,12 @@
     { id: 'memory', name: 'Hari Memory', since: '0.15.0', rules: 'r15',
       rulesEn: 'Turn over two cards at a time and find the pairs: forest animals, nuts, berries, trees and leaves. Remember where each picture hides: fewer moves, more strawberries!',
       files: f('memory.css', 'memory-logic.js', 'memory-art.js', 'memory-ui.js') },
+    // tessere disegnate dai temi condivisi di src/themes (index.js = HH.loadTheme): il Classico arriva con il gioco,
+    // il Siciliano (mazzo di carte siciliane + immagini dell'isola) è un file extra scaricato in lazy load
+    { id: 'mahjong', name: 'Hari Mahjong', since: '0.34.0', rules: 'r_mahjong',
+      rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic or Sicilian tiles.',
+      files: [...f('mahjong.css', 'mahjong-logic.js'), 'src/themes/index.js', 'src/themes/mahjong-classic.js', ...f('mahjong-tiles.js', 'mahjong-ui.js')],
+      extra: ['src/themes/deck-siciliane.js', 'src/themes/it-sicilia.js'] },
     // voce di sistema (speechSynthesis, solo voci locali) in colors-voice.js; senza voce il nome appare nel fumetto
     { id: 'colors', name: 'Hari Colors', since: '0.27.0', rules: 'r_colors',
       rulesEn: 'Hari says a colour out loud: tap the shape of that colour as fast as you can! Quick answers and streaks score more. Later, colour words appear written in a different ink: tap the INK colour you hear, not the word.',

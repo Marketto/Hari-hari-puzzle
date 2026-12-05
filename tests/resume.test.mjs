@@ -47,6 +47,18 @@ test('Hari Memory: vinta solo con tutte le coppie trovate', () => {
   assert.equal(R.solvedOnResume(g, JSON.parse(JSON.stringify(all))), true, 'anche dopo il giro in JSON del salvataggio');
 });
 
+test('Hari Mahjong: vinta solo con tutte le tessere tolte', () => {
+  const g = game('mahjong', 'src/games/mahjong-logic.js', 'src/themes/index.js', 'src/themes/mahjong-classic.js', 'src/games/mahjong-tiles.js', 'src/games/mahjong-ui.js');
+  const s = HH.mahjong.newGame(2, 777);
+  assert.equal(R.solvedOnResume(g, s), false);
+  const all = Object.assign({}, s, { gone: s.gone.map(() => 1) });
+  assert.equal(R.solvedOnResume(g, all), true);
+  const one = Object.assign({}, s, { gone: s.gone.map((_, i) => (i > 0 ? 1 : 0)) });
+  assert.equal(g.progress(one) < 1, true);
+  assert.equal(R.solvedOnResume(g, one), false);
+  assert.equal(R.solvedOnResume(g, JSON.parse(JSON.stringify(all))), true, 'anche dopo il giro in JSON del salvataggio');
+});
+
 // oracolo Hedgedoku: un riccio per riga, colonna e zona, nessuno vicino a un altro (anche in diagonale)
 function hogsOk(n, reg, board) {
   const hs = board.map((v, i) => (v === 2 ? i : -1)).filter((i) => i >= 0);

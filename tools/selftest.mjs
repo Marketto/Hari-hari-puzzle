@@ -261,6 +261,28 @@ for (const level of [1, 4, 8, 16]) {
   }
 }
 
+// Hari Mahjong: 8 disposizioni (22 → 144 tessere), partita generata all'indietro (sequenza di rimozioni sulle posizioni,
+// poi le facce): generazione < 10 ms; nodi del risolutore del suggerimento per arrivare a una soluzione completa
+{
+  vm.runInThisContext(fs.readFileSync(path.join(root, 'src/games/mahjong-logic.js'), 'utf8'), { filename: 'mahjong-logic.js' });
+  const { mahjong } = globalThis.HH;
+  for (const level of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const T = 40, g = mahjong.geometry(mahjong.layoutFor(level));
+    let ms = 0, solved = 0, free = 0;
+    const nodes = [];
+    for (let k = 0; k < T; k++) {
+      const t = performance.now();
+      const s = mahjong.newGame(level, level * 977 + k);
+      ms += performance.now() - t;
+      free += mahjong.freePairs(s).length;
+      const r = mahjong.solve(s, 300000);
+      if (r.ok) solved++;
+      nodes.push(r.nodes);
+    }
+    nodes.sort((a, b) => a - b);
+    ok(solved === T && ms / T < 10, `Hari Mahjong livello ${level}: ${g.id}, ${g.n} tessere, ${g.depth} strati; risolte ${solved}/${T}, coppie libere all'inizio ${(free / T).toFixed(1)}, nodi mediana ${nodes[T >> 1]} max ${nodes[T - 1]}, media ${(ms / T).toFixed(2)} ms`);
+  }
+}
 
 // Hari Spot (trova le differenze): 3 → 10 differenze, città/foresta alternate; esattamente N differenze con zone
 // che non si toccano, ognuna toccabile al centro; media < 10 ms per livello

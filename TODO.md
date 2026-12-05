@@ -7,6 +7,7 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [ ] **Hari Mahjong** (v0.34.0, branch `wip/mahjong`): mahjong solitario con 8 disposizioni (22 → 144 tessere), generazione all'indietro sempre risolvibile, suggerimento, rimescolo risolvibile, annulla, tessere libere, zoom; temi Classico e Siciliano con la libreria condivisa `src/themes/` ([docs/themes.md](docs/themes.md)); brani `mahjong`/`mahjongSicily`; 25 chiavi i18n in 43 lingue. Da provare su un telefono vero: leggibilità della tartaruga in verticale (tessere ~23 px, zoom a 46 px)
 
 ## Prossimo
 - [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità

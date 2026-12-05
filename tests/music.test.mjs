@@ -7,7 +7,7 @@ const HH = load('src/core/audio.js');
 const { TRACKS, deg } = HH.music;
 
 test('brani: menu + uno per gioco', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'memory', 'menu', 'metro', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongSicily', 'memory', 'menu', 'metro', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
 });
 
 for (const [name, tr] of Object.entries(TRACKS)) {
@@ -58,6 +58,26 @@ test('effetti di Hari Metro: stazione nuova, arrivo, treno, affollamento (senza 
     assert.equal(typeof sfx[k], 'function', k);
     assert.doesNotThrow(() => sfx[k]());
   }
+});
+test('effetti di Hari Mahjong e variante siciliana del brano', () => {
+  const { sfx } = HH.audio;
+  for (const k of ['mjClack', 'mjPair', 'mjNo', 'mjShuffle']) {
+    assert.equal(typeof sfx[k], 'function', k);
+    assert.doesNotThrow(() => sfx[k]());
+  }
+  // brano orientale: solo gradi della pentatonica maggiore (1 2 3 5 6 e le ottave)
+  const penta = new Set([1, 2, 3, 5, 6, 8, 9, 10, 12, 13]);
+  TRACKS.mahjong.melT.flat().filter((x) => /\d/.test(x)).forEach((x) => assert.ok(penta.has(+x), `mahjong: grado ${x} fuori dalla pentatonica`));
+  const M = HH.music;
+  M.variant('mahjong', 'mahjongSicily');
+  M.play('mahjong', 0);
+  assert.equal(M.current(), 'mahjongSicily');
+  M.variant('mahjong', null);
+  M.play('mahjong', 0);
+  assert.equal(M.current(), 'mahjong');
+  M.variant('mahjong', 'nope');
+  M.play('menu'); M.play('mahjong');
+  assert.equal(M.current(), 'mahjong', 'variante inesistente ignorata');
 });
 test('gradi della scala maggiore', () => {
   const tr = { root: 60 };
