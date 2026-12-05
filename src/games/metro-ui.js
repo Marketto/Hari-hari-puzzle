@@ -312,7 +312,7 @@
       return best;
     }
     function hitSeg(x, y) {
-      let best = null, bd = Math.max(14, 0.45 * V.k);
+      let best = null, bd = Math.max(18, 0.5 * V.k);
       for (const q of geom) {
         const p = q.p;
         for (let i = 0; i + 3 < p.length; i += 2) {
@@ -325,7 +325,7 @@
       }
       if (!best) return null;
       const L1 = s.ln[best.li], k = M.segs(L1).findIndex(([a, b]) => a === best.a && b === best.b);
-      return { li: best.li, k, a: best.a, b: best.b };
+      return { li: best.li, k, a: best.a, b: best.b, d: bd };
     }
     const why = (r) => { if (r === 'tk') { sfx('bad'); hint('mt_e_tk', true); buzz(25); } else if (r === 'noline') { sfx('bad'); hint('mt_h_full', true); } };
     function endOf(li, end) { const L1 = s.ln[li]; return end ? L1.st[L1.st.length - 1] : L1.st[0]; }
@@ -358,8 +358,15 @@
       const dist = (wx, wy) => { const [sx, sy] = toS(wx, wy); return Math.hypot(sx - x, sy - y); };
       // il tappo vince sulla stazione se è il più vicino al dito
       if (h && (st < 0 || dist(h.x, h.y) < dist(s.st[st].x, s.st[st].y))) drag = Object.assign(base, { mode: 'ext', li: h.li, end: h.end });
-      else if (st >= 0) drag = Object.assign(base, { mode: sel >= 0 && s.ln[sel] && s.ln[sel].st.includes(st) ? 'st' : 'new', id: st, li: M.freeSlot(s) });
-      else { const q = hitSeg(x, y); drag = q ? Object.assign(base, { mode: 'mid' }, q) : Object.assign(base, { mode: 'none' }); }
+      else {
+        // la linea vince sulla stazione se il dito è sulla linea e fuori dal disegno della stazione:
+        // così una linea si prende in qualsiasi punto, anche vicino alle fermate, e si trascina su un'altra fermata
+        const q = hitSeg(x, y), rSt = Math.max(8, 0.48 * V.k) * 1.15;
+        const onSeg = q && (st < 0 || (dist(s.st[st].x, s.st[st].y) > rSt && q.d < dist(s.st[st].x, s.st[st].y) * 0.6));
+        if (onSeg) drag = Object.assign(base, { mode: 'mid' }, q);
+        else if (st >= 0) drag = Object.assign(base, { mode: sel >= 0 && s.ln[sel] && s.ln[sel].st.includes(st) ? 'st' : 'new', id: st, li: M.freeSlot(s) });
+        else drag = Object.assign(base, { mode: 'none' });
+      }
       try { cv.setPointerCapture(e.pointerId); } catch (err) { /* vecchi browser */ }
     }
     function onMove(e) {

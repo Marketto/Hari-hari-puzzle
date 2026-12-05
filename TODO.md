@@ -41,6 +41,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.33.3)
+- [x] Hari Metro: una linea si prende in qualsiasi punto, anche vicino a una fermata, e si trascina su un'altra fermata (prima vicino alle fermate partiva una linea nuova); area di presa della linea più larga; controllo nel test nel browser
+
 ## Fatto (v0.33.2)
 - [x] Hari Metro: partita ferma riaprendo un salvataggio fatto con il premio della settimana in sospeso (la simulazione aspettava una scelta senza finestra): la finestra del premio ricompare sempre quando serve e, scelto il premio, la partita riparte; controllo nel test nel browser
 

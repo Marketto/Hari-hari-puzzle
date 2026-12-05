@@ -108,6 +108,20 @@ for (const scheme of ['light', 'dark']) {
   await ctx.close();
 }
 
+// ---------- 2b. linea presa in qualsiasi punto (anche vicino a una fermata) e trascinata su un'altra fermata ----------
+{
+  const { ctx, page } = await open({ store: { 'metro:seen': 1, 'metro:city': 'roma' } });
+  await openMetro(page);
+  const segPt = (f) => Q(page, (el, f) => { const s = el._metro.state(), M = el._metro.M, p = M.segPath(s, 0, 1), c = el.querySelector('.mt-cv').getBoundingClientRect(), V = el._metro.view(); const L = []; let tot = 0; for (let i = 0; i + 3 < p.length; i += 2) { const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]); L.push(l); tot += l; } let d = tot * f, i = 0; while (d > L[i] && i < L.length - 1) { d -= L[i]; i++; } const t = d / L[i], x = p[2 * i] + (p[2 * i + 2] - p[2 * i]) * t, y = p[2 * i + 1] + (p[2 * i + 3] - p[2 * i + 1]) * t; return [c.left + V.ox + x * V.k, c.top + V.oy + y * V.k]; }, f);
+  for (const f of [0.15, 0.5, 0.85]) {
+    await Q(page, (el) => { const s = el._metro.state(), M = el._metro.M; s.ln.forEach((l, i) => { if (l) M.deleteLine(s, i); }); M.newLine(s, 0, 1); el._metro.speed(0); });
+    await sleep(200);
+    await swipe(page, [await segPt(f), await stPos(page, 2)], 12);
+    const L = await Q(page, (el) => el._metro.state().ln.filter(Boolean).map((l) => l.st.slice()));
+    check(L.length === 1 && L[0].join() === '0,2,1', `linea presa al ${Math.round(f * 100)}% del tratto e trascinata su un'altra fermata: ${JSON.stringify(L)}`);
+  }
+  await ctx.close();
+}
 // ---------- 3. città con il bot (in pagina) e foto ----------
 const botSrc = fs.readFileSync(new globalThis.URL('../tests/_metro-bot.mjs', import.meta.url), 'utf8').replace('export function metroBot', 'window.metroBot = function metroBot');
 async function cityShot(city, { scheme = 'light', w = 402, h = 874, secs = 200, name, after } = {}) {
