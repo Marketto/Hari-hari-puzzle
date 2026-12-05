@@ -574,6 +574,42 @@ for (const level of [1, 4, 8, 16]) {
   }
 }
 
+// Giochi di carte (Hari Scopa, Hari Briscola; nucleo src/cards/cards-core.js): una mano intera tra bot esperti
+// (distribuzione con seme + tutte le giocate) per taglia/variante, media < 10 ms; forza dei bot su molte partite
+// (l'esperto deve battere il facile in modo netto)
+{
+  for (const f of ['src/cards/cards-core.js', 'src/games/scopa-logic.js', 'src/games/briscola-logic.js']) vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f });
+  const C = globalThis.HH.cards;
+  const setups = [['scopa', 2, {}], ['scopa', 3, {}], ['scopa', 4, {}], ['scopa', 4, { scopone: true }], ['briscola', 2, {}], ['briscola', 3, {}], ['briscola', 4, { signals: true }]];
+  for (const [game, players, variants] of setups) {
+    const T = 60;
+    let ms = 0, plays = 0, worst = 0;
+    for (let k = 0; k < T; k++) {
+      const t = performance.now();
+      const m = C.newMatch(game, { players, level: 2, variants, target: game === 'scopa' ? 11 : 3 }, k * 7919 + players);
+      while (m.phase === 'play') { const st = performance.now(); C.step(m); worst = Math.max(worst, performance.now() - st); plays++; }
+      ms += performance.now() - t;
+    }
+    const tag = Object.keys(variants).filter((x) => variants[x]).join('+');
+    ok(ms / T < 10, `Hari ${game === 'scopa' ? 'Scopa' : 'Briscola'} ${players} giocatori${tag ? ' (' + tag + ')' : ''}: mano intera tra esperti ${(ms / T).toFixed(2)} ms (${(plays / T).toFixed(0)} giocate, mossa più lenta ${worst.toFixed(2)} ms)`);
+  }
+  const duel = (game, a, b, N) => {
+    let w = 0;
+    for (let i = 0; i < N; i++) {
+      const flip = i % 2, m = C.newMatch(game, { players: 2, target: game === 'scopa' ? 11 : 1 }, 31337 + i);
+      let g = 0;
+      while (m.phase !== 'over' && g++ < 5000) C.step(m, flip ? [b, a] : [a, b]);
+      if (m.winner === (flip ? 1 : 0)) w++;
+    }
+    return w / N;
+  };
+  for (const game of ['scopa', 'briscola']) {
+    const N = game === 'scopa' ? 300 : 600;
+    const ef = duel(game, 2, 0, N), en = duel(game, 2, 1, N), nf = duel(game, 1, 0, N);
+    ok(ef >= 0.7, `Bot ${game} su ${N} partite a 2: esperto–facile ${(ef * 100).toFixed(0)}% · esperto–normale ${(en * 100).toFixed(0)}% · normale–facile ${(nf * 100).toFixed(0)}%`);
+  }
+}
+
 const L = vm.runInThisContext(fs.readFileSync(path.join(root, 'src/i18n/locales.js'), 'utf8'));
 ok(Object.keys(globalThis.HH.LOCALES).length >= 43, `Lingue: ${Object.keys(globalThis.HH.LOCALES).length}`);
 process.exit(fail ? 1 : 0);

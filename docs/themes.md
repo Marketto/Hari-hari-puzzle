@@ -2,8 +2,8 @@
 
 Libreria di **mazzi di carte regionali** e **temi regionali** (icone di monumenti, simboli, piatti, paesaggi) disegnati a
 mano in SVG, pensata per essere riusata da più giochi. Due paesi: **Italia** (20 regioni, 16 mazzi) e **Russia** (85
-soggetti federali, mazzo russo da 36 carte). Oggi la usa Hari Mahjong per le tessere; i futuri giochi di carte
-(scopa, briscola, tresette, rubamazzo, solitario) useranno gli stessi mazzi, che per questo sono completi (40 carte e il
+soggetti federali, mazzo russo da 36 carte). La usano Hari Mahjong per le tessere e i giochi di carte (Hari Scopa,
+Hari Briscola, [cards.md](cards.md)); i prossimi (tresette, rubamazzo, solitario) useranno gli stessi mazzi, che per questo sono completi (40 carte e il
 dorso). Ogni tema e ogni mazzo è un file piccolo scaricato in **lazy load** solo quando serve; una volta scaricato resta
 nella cache offline.
 
@@ -473,11 +473,12 @@ HH.loadDeck('napoletane').then((d) => {
 6. Documenta le icone nella tabella e nell'elenco qui sopra.
 
 ## Prossimi passi (piano deciso)
-- **Giochi di carte** con i mazzi della libreria, anche **multigiocatore in rete locale** (`src/net/`, abbinamento col
-  suono o col QR): **scopa**, **rubamazzo**, **briscola**, **tresette** e **solitario** coi mazzi italiani (la scelta del
-  mazzo segue la regione, con gli `alt`); col **mazzo russo** il **durak** (`value()` dà la forza 6–14) e un solitario.
-  Usano `HH.loadDeck`, `value()` per le prese, `label(s, r, lingua)` per gli indici (cirillici in russo) e `back()` per
-  le carte coperte.
+- **Giochi di carte**: fase 1 fatta (**Hari Scopa** e **Hari Briscola**, nucleo comune `src/cards/`, vedi
+  [cards.md](cards.md)): usano i 16 mazzi italiani da 40 carte con `HH.loadDeck` (scelta condivisa, elenco con ricerca,
+  `draw` per le facce, `back()` per le carte coperte, `label` per le etichette), multigiocatore in rete locale con
+  `src/net/`. Fase 2: **tresette**, **rubamazzo** e **solitario** sullo stesso nucleo; poi, col **mazzo russo**, il
+  **durak** (`value()` dà la forza 6–14, `label(s, r, 'ru')` gli indici cirillici) e un solitario; proporre il mazzo della
+  regione (con gli `alt`) come primo della lista.
 - Revisione madrelingua dei nomi dei soggetti russi e dei mazzi (agente `i18n-translator`) e, se un gioco li mostra,
   traduzione dei nomi delle icone oltre a inglese, italiano e russo.
 - Ritocchi alle icone segnate come meno riconoscibili nel resoconto della revisione (giocattoli di argilla, alcune

@@ -1,0 +1,10 @@
+/* Hari Scopa — tinta della card e animazioni dell'illustrazione e del tutorial (il tavolo è in src/cards/cards.css). */
+:root { --tint-scopa: #dff2e4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tint-scopa: #23443a; } }
+.sc-a-up { animation: sc-up 2.6s ease-in-out infinite; }
+.sc-a-broom { transform-box: fill-box; transform-origin: 80% 0; animation: sc-sweep 2.6s ease-in-out infinite; }
+.sc-a-tw { transform-box: fill-box; transform-origin: center; animation: sc-tw 1.6s ease-in-out infinite; }
+@keyframes sc-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes sc-sweep { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes sc-tw { 0%, 100% { transform: scale(.7); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sc-a-up, .sc-a-broom, .sc-a-tw { animation: none; } }
