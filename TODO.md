@@ -45,6 +45,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.38.0)
+- [x] Hari Merenda 2 (branch `wip/munch2`): animali e boss in 3D cel shaded (`toon3d.js` condiviso, stessa tecnica di Rally in software, z-buffer per pixel, LOD), animazioni (camminata/salto/volo/scivolata/palla, mangia, sbadiglia, dorme col respiro, attacchi dei boss con anticipazioni), niente compenetrazioni (Hari, animali, boss, lanci; test di stress), 8 livelli ridisegnati larghi (corridoi ≥ 3, controllo dell'oracolo), salvataggi delle mappe vecchie ripartono dall'inizio del livello. Da provare su telefono vero: fps con molti animali vicini (caso peggiore 13–25 ms a CPU 4×)
+
 ## Fatto (v0.37.0)
 - [x] Temi regionali russi (branch `wip/themes-ru`): 85 soggetti federali per distretto (Crimea e Sebastopoli nel gruppo a parte "territorio conteso"), mazzo russo da 36 carte, primitive russe, sezione Russia nell'elenco delle tessere di Hari Mahjong, variante russa del brano; 97 chiavi i18n da far rivedere (`i18n-translator`). Vedi docs/themes.md
 

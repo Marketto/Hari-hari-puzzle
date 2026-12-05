@@ -107,9 +107,10 @@ export function munchBot(HH) {
     const inp = { mx: 0, my: 0, turn: 0, fire: false, use: false, weapon: -1 };
     const here = cellOf(Mo, p.x, p.y);
     const face = (a) => { const e = norm(a - p.a); inp.turn = Math.max(-TURN * DT, Math.min(TURN * DT, e)); return Math.abs(e); };
-    // 1. un animale sveglio in vista: si gira e lancia
+    // 1. un animale sveglio in vista: si gira e lancia (senza cibo no: si va a cercarlo, facendosi strada)
     let tgt = null, td = 1e9;
-    for (const m of s.mobs) {
+    const anyFood = MU.FOODS.some((f, w) => p.has[w] && p.ammo[f] > 0);
+    for (const m of anyFood ? s.mobs : []) {
       if (!MU.targetable(m) || m.st === 'idle' && !m.boss) { if (!(m.st === 'idle' && Math.hypot(m.x - p.x, m.y - p.y) < 9)) continue; }
       if (!MU.targetable(m)) continue;
       if (m.boss && !s.bossAwake && m.st === 'idle') continue;

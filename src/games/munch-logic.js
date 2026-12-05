@@ -23,7 +23,8 @@
   const PH = 0.7;            // spazio in altezza che serve a Hari (e agli animali che camminano) per passare
   const EYE = 0.5;           // altezza degli occhi sopra il pavimento
   const PR = 0.22;           // raggio di Hari
-  const SPEED = 3.1;         // caselle al secondo
+  const SPEED = 3.4;         // caselle al secondo
+  const MAPV = 2;            // versione delle mappe: un salvataggio di mappe diverse riparte dall'inizio del livello
   const MAXE = 100;          // energia (merenda) piena
   const NLEV = 8;
 
@@ -67,14 +68,14 @@
   Object.keys(KINDS).forEach((k) => { BYCH[KINDS[k].ch] = k; });
   // boss: fasi = schemi d'attacco usati a turno (la fase cambia a 1/3 e 2/3 della sazietà)
   const BOSSES = {
-    bear: { r: 0.62, h: 1.5, v: 1.15, hunger: 45, fav: 'honey', steal: 16, blob: 'crumb', phases: [['stomp'], ['stomp', 'spit'], ['charge', 'stomp', 'spit']] },
-    cat: { r: 0.6, h: 1.4, v: 1.4, hunger: 55, fav: 'cookie', steal: 16, blob: 'yarn', minion: 'raccoon', phases: [['leap'], ['leap', 'spit'], ['leap', 'summon', 'spit']] },
-    frog: { r: 0.62, h: 1.3, v: 1.2, hunger: 62, fav: 'candy', steal: 16, blob: 'jam', minion: 'squirrel', phases: [['leap', 'spit'], ['leap', 'cloud', 'spit'], ['leap', 'summon', 'cloud', 'spit']] },
-    whale: { r: 0.75, h: 1.5, v: 1.0, hunger: 72, fav: 'cake', steal: 18, blob: 'mud', minion: 'mole', phases: [['burrow', 'stomp'], ['burrow', 'stomp', 'spit'], ['burrow', 'summon', 'stomp']] },
-    hippo: { r: 0.75, h: 1.4, v: 1.2, hunger: 82, fav: 'berry', steal: 18, blob: 'bubble', minion: 'octopus', phases: [['charge', 'spit'], ['charge', 'spit', 'stomp'], ['charge', 'summon', 'spit']] },
-    walrus: { r: 0.72, h: 1.4, v: 1.25, hunger: 92, fav: 'honey', steal: 18, blob: 'snow', minion: 'penguin', phases: [['charge', 'spit'], ['charge', 'stomp', 'spit'], ['charge', 'summon', 'stomp', 'spit']] },
-    tanuki: { r: 0.65, h: 1.45, v: 1.35, hunger: 102, fav: 'cookie', steal: 18, blob: 'leaf', minion: 'bee', phases: [['burrow', 'spit'], ['burrow', 'cloud', 'spit'], ['burrow', 'summon', 'cloud', 'spit']] },
-    dragon: { r: 0.72, h: 1.6, v: 1.3, hunger: 125, fav: 'candy', steal: 20, blob: 'cotton', minion: 'owl', fly: 0.6, phases: [['spit', 'stomp'], ['spit', 'cloud', 'summon'], ['charge', 'stomp', 'spit', 'cloud']] },
+    bear: { r: 0.86, h: 1.5, v: 1.15, hunger: 45, fav: 'honey', steal: 16, blob: 'crumb', phases: [['stomp'], ['stomp', 'spit'], ['charge', 'stomp', 'spit']] },
+    cat: { r: 0.84, h: 1.4, v: 1.4, hunger: 55, fav: 'cookie', steal: 16, blob: 'yarn', minion: 'raccoon', phases: [['leap'], ['leap', 'spit'], ['leap', 'summon', 'spit']] },
+    frog: { r: 0.98, h: 1.3, v: 1.2, hunger: 62, fav: 'candy', steal: 16, blob: 'jam', minion: 'squirrel', phases: [['leap', 'spit'], ['leap', 'cloud', 'spit'], ['leap', 'summon', 'cloud', 'spit']] },
+    whale: { r: 0.98, h: 1.5, v: 1.0, hunger: 72, fav: 'cake', steal: 18, blob: 'mud', minion: 'mole', phases: [['burrow', 'stomp'], ['burrow', 'stomp', 'spit'], ['burrow', 'summon', 'stomp']] },
+    hippo: { r: 0.9, h: 1.4, v: 1.2, hunger: 82, fav: 'berry', steal: 18, blob: 'bubble', minion: 'octopus', phases: [['charge', 'spit'], ['charge', 'spit', 'stomp'], ['charge', 'summon', 'spit']] },
+    walrus: { r: 0.9, h: 1.4, v: 1.25, hunger: 92, fav: 'honey', steal: 18, blob: 'snow', minion: 'penguin', phases: [['charge', 'spit'], ['charge', 'stomp', 'spit'], ['charge', 'summon', 'stomp', 'spit']] },
+    tanuki: { r: 0.88, h: 1.45, v: 1.35, hunger: 102, fav: 'cookie', steal: 18, blob: 'leaf', minion: 'bee', phases: [['burrow', 'spit'], ['burrow', 'cloud', 'spit'], ['burrow', 'summon', 'cloud', 'spit']] },
+    dragon: { r: 0.95, h: 1.6, v: 1.3, hunger: 125, fav: 'candy', steal: 20, blob: 'cotton', minion: 'owl', fly: 0.6, phases: [['spit', 'stomp'], ['spit', 'cloud', 'summon'], ['charge', 'stomp', 'spit', 'cloud']] },
   };
   // difficoltà: quantità (facile toglie un animale su tre, difficile aggiunge i "+"), velocità, merenda rubata, fame
   const DIFF = {
@@ -258,7 +259,7 @@
     const M = mapOf(level);
     if (!M) return null;
     const L = M.L, mul = DIFF[diff] || DIFF.normal;
-    const s = { v: 1, level, lv: L.id, lap: lapOf(level), diff: DIFF[diff] ? diff : 'normal', rs: seed >>> 0, t: 0, moves: 0,
+    const s = { v: 1, mv: MAPV, level, lv: L.id, lap: lapOf(level), diff: DIFF[diff] ? diff : 'normal', rs: seed >>> 0, t: 0, moves: 0,
       p: { x: M.start.x, y: M.start.y, a: L.start || 0, z: 0, vz: 0, vx: 0, vy: 0, e: MAXE, stick: 0, cd: 0, w: 0, keys: '', bob: 0, push: 0, hurt: 0,
         has: WFROM.map((lv) => (lv < L.id ? 1 : 0)), ammo: { berry: 0, candy: 0, cookie: 0, honey: 0, cake: 0 }, alt: 0 },
       mobs: [], shots: [], blobs: [], items: [], dyn: [], sw: [], secrets: [], seen: [],
@@ -290,7 +291,16 @@
         } else s.mobs.push(mkMob(kind, th.x, th.y, M, s, mul, false));
         continue;
       }
-      if (ch === 'Z') { s.boss = s.mobs.length; s.mobs.push(mkMob(L.boss, th.x, th.y, M, s, mul, true)); continue; }
+      if (ch === 'Z') {
+        // il boss è grande: se non ci sta, la casella libera più vicina dove ci sta tutto (mai dentro i muri dell'arena)
+        let bx = th.x, by = th.y;
+        const R0 = BOSSES[L.boss].r;
+        if (!fits(s, M, bx, by, R0, 0, 9, 0.5, true)) {
+          let best = 1e9;
+          for (let oy = -4; oy <= 4; oy++) for (let ox = -4; ox <= 4; ox++) { const x = th.x + ox, y = th.y + oy, d = ox * ox + oy * oy; if (d < best && fits(s, M, x, y, R0, 0, 9, 0.5, true)) { best = d; bx = x; by = y; } }
+        }
+        s.boss = s.mobs.length; s.mobs.push(mkMob(L.boss, bx, by, M, s, mul, true)); continue;
+      }
       if (PICK[ch]) { s.items.push({ k: ch, x: th.x, y: th.y, n: Math.round(PICK[ch][1] * mul.ammo), got: 0 }); continue; }
       if (ch in WPICK || ch in KEYCH || 'jJFEpl'.includes(ch)) { s.items.push({ k: ch, x: th.x, y: th.y, n: 0, got: 0 }); continue; }
       throw new Error(`munch: cosa "${ch}" sconosciuta (livello ${L.id})`);
@@ -400,10 +410,17 @@
     p.vx += (tx - p.vx) * k; p.vy += (ty - p.vy) * k;
     const zf = p.z;
     let blocked = false;
-    const nx = p.x + p.vx * DT;
-    if (fits(s, M, nx, p.y, PR, zf, STEP, PH, false) && !mobBlocks(s, nx, p.y)) p.x = nx; else { blocked = true; p.vx *= 0.3; }
-    const ny = p.y + p.vy * DT;
-    if (fits(s, M, p.x, ny, PR, zf, STEP, PH, false) && !mobBlocks(s, p.x, ny)) p.y = ny; else { blocked = true; p.vy *= 0.3; }
+    // a passi piccoli (≤ 0,1 caselle), un asse alla volta: si scivola lungo i muri e non si attraversa niente anche veloci
+    const ddx = p.vx * DT, ddy = p.vy * DT, n = Math.max(1, Math.ceil(Math.max(Math.abs(ddx), Math.abs(ddy)) / 0.1));
+    let bx = false, by = false;
+    for (let i = 0; i < n; i++) {
+      const nx = p.x + ddx / n;
+      if (!bx && fits(s, M, nx, p.y, PR, zf, STEP, PH, false) && (shove(s, M, nx, p.y), !mobBlocks(s, nx, p.y))) p.x = nx; else bx = true;
+      const ny = p.y + ddy / n;
+      if (!by && fits(s, M, p.x, ny, PR, zf, STEP, PH, false) && (shove(s, M, p.x, ny), !mobBlocks(s, p.x, ny))) p.y = ny; else by = true;
+    }
+    if (bx) { blocked = true; p.vx *= 0.3; }
+    if (by) { blocked = true; p.vy *= 0.3; }
     p.push = blocked && my > 0.5 ? p.push + DT : 0;
     // quota: sale subito sui gradini, scende con la gravità
     const f = floorUnder(s, M, p.x, p.y, PR);
@@ -415,20 +432,41 @@
     if (p.cd > 0) p.cd -= DT;
   }
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-  // i panda seduti e svegli (e i boss) sono ostacoli
+  // stessa altezza? (intervalli verticali [z, z + h] che si sovrappongono)
+  const zOver = (z0, h0, z1, h1) => z0 < z1 + h1 - 0.03 && z1 < z0 + h0 - 0.03;
+  const solidMob = (m) => m.st !== 'under' && m.st !== 'dig' && !m.gone;
+  const awake = (m) => m.st !== 'sleep' && m.st !== 'yawn';
+  // gli animali svegli (e i boss) sono ostacoli per Hari: niente compenetrazione; ci si può sempre allontanare
   function mobBlocks(s, x, y) {
+    const p = s.p;
     for (let i = 0; i < s.mobs.length; i++) {
       const m = s.mobs[i];
-      if (m.st === 'sleep' || m.st === 'yawn' || m.st === 'under') continue;
-      if (!(m.k === 'panda' || m.boss)) continue;
-      const rr = (m.boss ? BOSSES[m.k].r : KINDS[m.k].r) + PR - 0.04;
+      if (!solidMob(m) || !awake(m)) continue;
+      if (!zOver(p.z, PH, m.z, hOf(m))) continue;
+      const rr = rOf(m) + PR;
       const dx = x - m.x, dy = y - m.y;
+      if (Math.abs(dx) > rr || Math.abs(dy) > rr) continue;
       if (dx * dx + dy * dy < rr * rr) {
-        const d0 = (s.p.x - m.x) ** 2 + (s.p.y - m.y) ** 2;
-        if (dx * dx + dy * dy < d0) return true;   // ci si può sempre allontanare
+        const d0 = (p.x - m.x) ** 2 + (p.y - m.y) ** 2;
+        if (dx * dx + dy * dy < d0) return true;
       }
     }
     return false;
+  }
+  // Hari si fa strada fra gli animali piccoli (svegli o addormentati) spostandoli piano, mai nei muri né dentro altri
+  // animali; i boss e i panda seduti non si spostano (bloccano), chi dorme e non si può spostare si scavalca
+  function shove(s, M, x, y) {
+    const p = s.p;
+    for (let i = 0; i < s.mobs.length; i++) {
+      const m = s.mobs[i];
+      if (!solidMob(m) || m.boss || (m.k === 'panda' && m.st === 'sit')) continue;
+      const rr = rOf(m) + PR, dx = m.x - x, dy = m.y - y;
+      if (Math.abs(dx) > rr || Math.abs(dy) > rr) continue;
+      const d = Math.hypot(dx, dy);
+      if (d >= rr || !zOver(p.z, PH, m.z, hOf(m))) continue;
+      const ux = d > 1e-4 ? dx / d : Math.cos(p.a), uy = d > 1e-4 ? dy / d : Math.sin(p.a), push = Math.min(0.1, rr - d + 0.002);
+      nudge(s, M, m, ux * push, uy * push, false, x, y);
+    }
   }
 
   /* porte, interruttori, segreti */
@@ -631,16 +669,25 @@
     if (m.k === 'hamster') { const a = Math.atan2(s.p.y - m.y, s.p.x - m.x); m.vx = Math.cos(a); m.vy = Math.sin(a); }
   }
 
+  // fra due punti di un proiettile: si passa in diagonale fra due caselle piene (spigolo)? Allora si ferma
+  function cornerHit(M, x0, y0, x1, y1) {
+    const ax = Math.floor(x0), ay = Math.floor(y0), bx = Math.floor(x1), by = Math.floor(y1);
+    if (ax === bx || ay === by) return false;
+    const i = cellAt(M, bx, ay), j = cellAt(M, ax, by);
+    return i < 0 || j < 0 || !!M.solid[i] || !!M.solid[j];
+  }
   function shots(s, M) {
     for (let j = s.shots.length - 1; j >= 0; j--) {
       const b = s.shots[j];
       let gone = false;
-      for (let sub = 0; sub < 2 && !gone; sub++) {
-        const d = b.sp * DT / 2;
+      // passi di al massimo 0,06 caselle: non attraversano muri, spigoli e porte chiuse
+      const nsub = Math.max(2, Math.ceil((b.sp * DT) / 0.06));
+      for (let sub = 0; sub < nsub && !gone; sub++) {
+        const d = b.sp * DT / nsub, ox = b.x, oy = b.y;
         b.x += b.dx * d; b.y += b.dy * d; b.z += b.dz * d;
-        b.ttl -= DT / 2;
+        b.ttl -= DT / nsub;
         const i = cellAt(M, b.x, b.y);
-        if (i < 0 || M.solid[i] || b.z < F(s, M, i) || b.z > C(s, M, i) || b.ttl <= 0) { gone = true; splash(s, M, b, null); break; }
+        if (i < 0 || M.solid[i] || cornerHit(M, ox, oy, b.x, b.y) || b.z < F(s, M, i) || b.z > C(s, M, i) || b.ttl <= 0) { b.x = ox; b.y = oy; gone = true; splash(s, M, b, null); break; }
         for (let k = 0; k < s.mobs.length; k++) {
           const m = s.mobs[k];
           if (!targetable(m)) continue;
@@ -701,9 +748,14 @@
         if (m.flyz == null && isFly(m)) m.z = Math.max(floorUnder(s, M, m.x, m.y, 0.1), m.z - DT * 1.2);
         if (m.t <= 0) {
           m.st = 'sleep'; m.z = floorUnder(s, M, m.x, m.y, 0.1);
+          settle(s, M, m);
           if (!m.minion) s.slept++;
           ev('asleep', { m: k, boss: m.boss });
-          if (m.boss) { s.exitOpen = 1; openGates(s, M); ev('bossAsleep'); ev('exitOpen'); }
+          if (m.boss) {
+            s.exitOpen = 1; openGates(s, M); ev('bossAsleep'); ev('exitOpen');
+            // il boss dorme: anche gli aiutanti che ha chiamato sbadigliano e si addormentano (tutti a nanna)
+            s.mobs.forEach((o) => { if (o.minion && awake(o)) { o.fed = o.hunger; o.st = 'yawn'; o.t = 1.1; } });
+          }
         }
         continue;
       }
@@ -728,31 +780,91 @@
         if (d < reach && zOk) steal(s, m, k, mul);
       }
     }
-    // gli animali si spingono un po' a vicenda (mai dentro i muri)
-    for (let a = 0; a < s.mobs.length; a++) {
-      const A = s.mobs[a];
-      if (A.st === 'sleep' || A.st === 'under' || A.st === 'dig') continue;
-      for (let b = a + 1; b < s.mobs.length; b++) {
-        const B = s.mobs[b];
-        if (B.st === 'sleep' || B.st === 'under' || B.st === 'dig') continue;
-        const ddx = B.x - A.x, ddy = B.y - A.y, rr = rOf(A) + rOf(B);
-        if (Math.abs(ddx) > rr || Math.abs(ddy) > rr) continue;
-        const dd = Math.hypot(ddx, ddy);
-        if (dd >= rr || dd < 1e-4) continue;
-        const push = (rr - dd) * 0.5, ux = ddx / dd, uy = ddy / dd;
-        if (!A.boss && A.k !== 'panda') nudge(s, M, A, -ux * push, -uy * push);
-        if (!B.boss && B.k !== 'panda') nudge(s, M, B, ux * push, uy * push);
+    // separazione: due animali non stanno mai uno dentro l'altro (stessa altezza); chi dorme, il panda seduto e i boss
+    // non si spostano, gli altri sì; due passate, sempre senza entrare nei muri
+    for (let pass = 0; pass < 2; pass++) {
+      for (let a = 0; a < s.mobs.length; a++) {
+        const A = s.mobs[a];
+        if (!solidMob(A)) continue;
+        const fa = fixedMob(A);
+        for (let b = a + 1; b < s.mobs.length; b++) {
+          const B = s.mobs[b];
+          if (!solidMob(B)) continue;
+          const fb = fixedMob(B);
+          if (fa && fb) continue;
+          const ddx = B.x - A.x, ddy = B.y - A.y, rr = rOf(A) + rOf(B);
+          if (Math.abs(ddx) > rr || Math.abs(ddy) > rr) continue;
+          if (!zOver(A.z, hOf(A), B.z, hOf(B))) continue;
+          let dd = Math.hypot(ddx, ddy);
+          if (dd >= rr) continue;
+          let ux, uy;
+          if (dd < 1e-4) { ux = Math.cos(a * 2.4); uy = Math.sin(a * 2.4); dd = 0; } else { ux = ddx / dd; uy = ddy / dd; }
+          const over = rr - dd + 0.002;
+          const ka = fa ? 0 : fb ? 1 : 0.5;
+          if (ka) nudge(s, M, A, -ux * over * ka, -uy * over * ka);
+          // quel che resta (A contro un muro o un altro animale) lo fa B, e viceversa; mai spinti dentro un terzo
+          let rest = rr - Math.hypot(B.x - A.x, B.y - A.y) + 0.002;
+          if (rest > 0 && !fb) nudge(s, M, B, ux * rest, uy * rest);
+          rest = rr - Math.hypot(B.x - A.x, B.y - A.y) + 0.002;
+          if (rest > 0 && !fa) nudge(s, M, A, -ux * rest, -uy * rest);
+        }
       }
     }
   }
+  // non si sposta nelle separazioni: chi dorme, il panda seduto, il boss (chi sbadiglia sì: scende piano e si fa posto)
+  const fixedMob = (m) => (m.boss && m.st !== 'yawn') || m.st === 'sleep' || (m.k === 'panda' && m.st === 'sit');
+  // chi si addormenta (chi vola scende a terra) si sposta un poco se sotto c'è già qualcuno: mai uno sopra l'altro
+  function settle(s, M, m) {
+    if (clearSpot(s, m)) return;
+    const r = rOf(m), x0 = m.x, y0 = m.y, zf = floorUnder(s, M, x0, y0, r);
+    for (let k = 1; k <= 40; k++) {
+      const a = k * 2.399, d = 0.04 * k, x = x0 + Math.cos(a) * d, y = y0 + Math.sin(a) * d;
+      if (!fits(s, M, x, y, r, zf, STEP, Math.min(PH, hOf(m)), false)) continue;
+      m.x = x; m.y = y;
+      if (clearSpot(s, m)) { m.z = floorUnder(s, M, x, y, 0.1); return; }
+    }
+    m.x = x0; m.y = y0;
+  }
+  // posto libero per spuntare da sotto terra (talpa, boss che si immerge): nessuno sopra, Hari compreso
+  function clearSpot(s, m) {
+    const r = rOf(m), h = hOf(m), p = s.p;
+    if (zOver(p.z, PH, m.z, h) && Math.hypot(m.x - p.x, m.y - p.y) < r + PR) return false;
+    for (let i = 0; i < s.mobs.length; i++) {
+      const o = s.mobs[i];
+      if (o === m || !solidMob(o)) continue;
+      if (Math.hypot(m.x - o.x, m.y - o.y) < r + rOf(o) && zOver(m.z, h, o.z, hOf(o))) return false;
+    }
+    return true;
+  }
   const isFly = (m) => (m.boss ? !!BOSSES[m.k].fly : !!KINDS[m.k].fly);
-  function nudge(s, M, m, ox, oy) {
+  // sposta un animale di (ox, oy), un asse alla volta: mai dentro i muri, mai dentro Hari, mai più dentro un altro animale
+  // (sep = spinta della separazione: allora si guardano solo muri e Hari)
+  function nudge(s, M, m, ox, oy, sep, hx, hy) {
     const r = rOf(m), h = Math.min(PH, hOf(m)), fly = isFly(m);
     const zf = fly ? 0 : floorUnder(s, M, m.x, m.y, r);
     let moved = false;
-    if (ox && fits(s, M, m.x + ox, m.y, r, zf, STEP, h, fly)) { m.x += ox; moved = true; }
-    if (oy && fits(s, M, m.x, m.y + oy, r, zf, STEP, h, fly)) { m.y += oy; moved = true; }
+    if (ox && fits(s, M, m.x + ox, m.y, r, zf, STEP, h, fly) && free(s, m, m.x + ox, m.y, sep, hx, hy)) { m.x += ox; moved = true; }
+    if (oy && fits(s, M, m.x, m.y + oy, r, zf, STEP, h, fly) && free(s, m, m.x, m.y + oy, sep, hx, hy)) { m.y += oy; moved = true; }
     return moved;
+  }
+  // il punto (x, y) è libero per m? Non si avvicina a Hari oltre il contatto e non entra di più in un altro animale
+  function free(s, m, x, y, sep, hx, hy) {
+    const p = s.p, r = rOf(m), h = hOf(m);
+    if (hx == null) { hx = p.x; hy = p.y; }
+    if (zOver(p.z, PH, m.z, h)) {
+      const rr = r + PR, dx = x - hx, dy = y - hy, d2 = dx * dx + dy * dy;
+      if (d2 < rr * rr && d2 < (m.x - hx) ** 2 + (m.y - hy) ** 2) return false;
+    }
+    if (sep) return true;
+    for (let i = 0; i < s.mobs.length; i++) {
+      const o = s.mobs[i];
+      if (o === m || !solidMob(o)) continue;
+      const rr = r + rOf(o) - 0.01, dx = x - o.x, dy = y - o.y;
+      if (Math.abs(dx) > rr || Math.abs(dy) > rr) continue;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < rr * rr && d2 < (m.x - o.x) ** 2 + (m.y - o.y) ** 2 && zOver(m.z, h, o.z, hOf(o))) return false;
+    }
+    return true;
   }
   // passo in direzione (ux, uy) a velocità sp; ritorna false se un muro lo ferma
   function walk(s, M, m, ux, uy, sp) {
@@ -768,7 +880,18 @@
     const fly = m.boss ? BOSSES[m.k].fly : KINDS[m.k].fly;
     const want = f + (fly ? m.flyz != null ? m.flyz : fly : 0);
     if (m.st === 'leap') return;
+    const z0 = m.z;
     m.z += (want - m.z) * Math.min(1, DT * (fly ? 3 : 12));
+    // chi vola non scende sulla testa di un altro animale (né di Hari): resta sopra
+    if (fly && m.z < z0) {
+      const r = rOf(m), h = hOf(m), p = s.p;
+      if (zOver(p.z, PH, m.z, h) && !zOver(p.z, PH, z0, h) && Math.hypot(m.x - p.x, m.y - p.y) < r + PR) m.z = z0;
+      for (let i = 0; i < s.mobs.length && m.z < z0; i++) {
+        const o = s.mobs[i];
+        if (o === m || !solidMob(o)) continue;
+        if (Math.hypot(m.x - o.x, m.y - o.y) < r + rOf(o) && zOver(m.z, h, o.z, hOf(o)) && !zOver(z0, h, o.z, hOf(o))) m.z = z0;
+      }
+    }
     const c = C(s, M, cellAt(M, m.x, m.y));
     if (m.z + hOf(m) > c) m.z = Math.max(f, c - hOf(m));
   }
@@ -832,10 +955,11 @@
         if (m.st === 'under') {
           const { x: ux, y: uy } = towards(s, M, m, fl, d, dx, dy);
           walk(s, M, m, ux, uy, sp);
-          if (d < 1.7 && m.t > 1.2) { m.st = 'up'; m.t = 0; ev('pop', { m: k }); }
+          if (d < 1.7 && m.t > 1.2 && clearSpot(s, m)) { m.st = 'up'; m.t = 0; ev('pop', { m: k }); }
           return;
         }
         if (m.st === 'up') { if (m.t > 3.2) { m.st = 'under'; m.t = 0; } return; }
+        if (m.st === 'back' && !clearSpot(s, m)) { m.st = 'under'; m.t = 0; return; }
         if (m.st === 'back') break;
         m.st = 'under';
         return;
@@ -884,8 +1008,9 @@
           const na = cur + turn;
           m.vx = Math.cos(na); m.vy = Math.sin(na);
           const st = sp * DT, r = rOf(m), zf = floorUnder(s, M, m.x, m.y, r);
-          if (fits(s, M, m.x + m.vx * st, m.y, r, zf, STEP, hOf(m), false)) m.x += m.vx * st; else { m.vx = -m.vx; ev('boing', { m: k }); }
-          if (fits(s, M, m.x, m.y + m.vy * st, r, zf, STEP, hOf(m), false)) m.y += m.vy * st; else { m.vy = -m.vy; ev('boing', { m: k }); }
+          const hh = Math.min(PH, hOf(m));
+          if (fits(s, M, m.x + m.vx * st, m.y, r, zf, STEP, hh, false) && free(s, m, m.x + m.vx * st, m.y)) m.x += m.vx * st; else { m.vx = -m.vx; ev('boing', { m: k }); }
+          if (fits(s, M, m.x, m.y + m.vy * st, r, zf, STEP, hh, false) && free(s, m, m.x, m.y + m.vy * st)) m.y += m.vy * st; else { m.vy = -m.vy; ev('boing', { m: k }); }
           m.a = Math.atan2(m.vy, m.vx);
           settleZ(s, M, m);
           return;
@@ -956,8 +1081,8 @@
       // salto ad arco verso il punto scelto
       const T = 0.9, u = Math.min(1, m.t / T);
       const nx = m.lx0 + (m.lx - m.lx0) * u, ny = m.ly0 + (m.ly - m.ly0) * u;
-      if (fits(s, M, nx, m.y, B.r, -9, 9, 0.5, true)) m.x = nx;
-      if (fits(s, M, m.x, ny, B.r, -9, 9, 0.5, true)) m.y = ny;
+      if (fits(s, M, nx, m.y, B.r, -9, 9, 0.5, true) && free(s, m, nx, m.y)) m.x = nx;
+      if (fits(s, M, m.x, ny, B.r, -9, 9, 0.5, true) && free(s, m, m.x, ny)) m.y = ny;
       m.z = floorUnder(s, M, m.x, m.y, B.r * 0.8) + Math.sin(u * Math.PI) * 1.3;
       if (u >= 1) { m.st = 'chase'; m.t = 0; m.z = floorUnder(s, M, m.x, m.y, B.r * 0.8); ev('stomp', { m: k, small: 1 }); }
       return;
@@ -966,7 +1091,7 @@
       // sottoterra: si avvicina a Hari senza farsi vedere, poi spunta a 2 caselle
       const { x: ux, y: uy } = towards(s, M, m, fl, d, dx, dy);
       walk(s, M, m, ux, uy, sp * 1.6);
-      if (m.t > 1.7 || d < 2.2) { m.st = 'chase'; m.t = 0; m.cd = 0.6; const n = 8; for (let j = 0; j < n; j++) blob(s, m, B.blob, (j / n) * Math.PI * 2, 2.6, 0.2); ev('pop', { m: k, boss: 1 }); }
+      if ((m.t > 1.7 || d < 2.2) && clearSpot(s, m)) { m.st = 'chase'; m.t = 0; m.cd = 0.6; const n = 8; for (let j = 0; j < n; j++) blob(s, m, B.blob, (j / n) * Math.PI * 2, 2.6, 0.2); ev('pop', { m: k, boss: 1 }); }
       return;
     }
     if (m.st === 'spit') {
@@ -999,7 +1124,7 @@
       if (seeing && d > 1.5) {
         m.st = 'leap'; m.lx0 = m.x; m.ly0 = m.y;
         // atterra a ~1 casella da Hari, dove c'è posto
-        const back = Math.min(d, 1.3);
+        const back = Math.min(d, B.r + PR + 0.35);
         m.lx = p.x - (dx / d) * back; m.ly = p.y - (dy / d) * back;
         if (!fits(s, M, m.lx, m.ly, B.r, -9, 9, 0.5, true)) { m.lx = m.x; m.ly = m.y; }
         ev('roar', { m: k });
@@ -1020,6 +1145,7 @@
       const K = KINDS[B.minion];
       if (!fits(s, M, x, y, K.r, floorUnder(s, M, m.x, m.y, 0.2), STEP, K.fly ? 0.5 : PH, !!K.fly)) continue;
       const n = mkMob(B.minion, x, y, M, s, mul, false);
+      if (!clearSpot(s, n)) continue;
       n.minion = 1; n.hunger = Math.max(1, Math.round(n.hunger * 0.6));
       wake(s, n);
       s.mobs.push(n);
@@ -1034,6 +1160,7 @@
     const b = { k: kind, x: m.x + Math.cos(a) * (rOf(m) * 0.8), y: m.y + Math.sin(a) * (rOf(m) * 0.8), z: m.z + hOf(m) * 0.45,
       dx: Math.cos(a), dy: Math.sin(a), sp, ttl: 3.5, r: 0.18, dmg: 1 };
     if (o) Object.assign(b, o);
+    if (!o) { const M0 = mapOf(s.level), ci = cellAt(M0, b.x, b.y); if (ci < 0 || M0.solid[ci]) { b.x = m.x; b.y = m.y; } }
     b.e = Math.round((b.cloud ? 4 : m.boss ? 6 : 5) * (DIFF[s.diff] || DIFF.normal).steal);
     s.blobs.push(b);
   }
@@ -1042,13 +1169,16 @@
     for (let j = s.blobs.length - 1; j >= 0; j--) {
       const b = s.blobs[j];
       b.ttl -= DT;
+      let corner = false;
       if (!b.cloud) {
+        const ox = b.x, oy = b.y;
         b.x += b.dx * b.sp * DT; b.y += b.dy * b.sp * DT;
+        corner = cornerHit(M, ox, oy, b.x, b.y);
         const want = p.z + 0.35;
         b.z += (want - b.z) * Math.min(1, DT * 1.5);
       }
       const i = cellAt(M, b.x, b.y);
-      if (b.ttl <= 0 || i < 0 || M.solid[i] || (!b.cloud && (b.z < F(s, M, i) - 0.05 || b.z > C(s, M, i)))) { s.blobs.splice(j, 1); continue; }
+      if (b.ttl <= 0 || i < 0 || M.solid[i] || corner || (!b.cloud && (b.z < F(s, M, i) - 0.05 || b.z > C(s, M, i)))) { s.blobs.splice(j, 1); continue; }
       const rr = b.r + PR;
       if (Math.abs(b.x - p.x) < rr && Math.abs(b.y - p.y) < rr && Math.hypot(b.x - p.x, b.y - p.y) < rr && (b.cloud || Math.abs(b.z - (p.z + 0.35)) < 0.6)) {
         p.stick = Math.max(p.stick, b.cloud ? 0.6 : 2);
@@ -1113,13 +1243,19 @@
   }
   // salvataggio valido per questa versione dei livelli?
   function okSaved(st) {
-    if (!st || st.v !== 1 || !st.p || !Array.isArray(st.mobs) || !Array.isArray(st.dyn)) return false;
+    if (!st || st.v !== 1 || st.mv !== MAPV || !st.p || !Array.isArray(st.mobs) || !Array.isArray(st.dyn)) return false;
     const M = mapOf(st.level);
     return !!M && st.dyn.length === M.dyns.length && st.seen.length === M.N && st.sw.length === M.switches.length;
   }
   const available = (level) => !!levelData(level);
+  // ripresa: il salvataggio se è di queste mappe, altrimenti (mappe cambiate) lo stesso livello dall'inizio
+  function restore(st, level, diff, seed) {
+    if (okSaved(st) && !st.won) return st;
+    const lv = st && Number.isInteger(st.level) && st.level >= 1 && !st.won ? st.level : level;
+    return newLevel(available(lv) ? lv : level, (st && DIFF[st.diff] ? st.diff : diff) || 'normal', seed);
+  }
 
   HH.munch = { DT, STEP, PH, EYE, PR, SPEED, MAXE, NLEV, FOODS, AMMO_MAX, PICK, WEAPONS, WPICK, WGIFT, WFROM, KINDS, BOSSES, DIFF, BYCH,
-    PICK, KEYCH, ENTCH, FLOORCH, newLevel, step, isWon, progress, rate, par, okSaved, available, levelData, map: (s) => mapOf(s.level), mapOf, F, C, cellAt, fits, floorUnder, los,
+    PICK, KEYCH, ENTCH, FLOORCH, MAPV, newLevel, step, isWon, progress, rate, par, okSaved, restore, available, levelData, map: (s) => mapOf(s.level), mapOf, F, C, cellAt, fits, floorUnder, los,
     targetable, hOf, rOf, favOf, isFly, lapOf };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

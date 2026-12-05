@@ -1393,10 +1393,12 @@
 :root {
   --tint-munch: #ffe6cf;
   --mu-ink: #4b2e28; --mu-hi: #ffffff; --mu-eye: #3a2320; --mu-blush: #ff9fb6; --mu-white: #fffaf4;
+  
+  --mu-shade: #7a4f86;
   --mu-hari: #9a6a4f; --mu-hari-2: #f6d2b8; --mu-hari-3: #6d4434;
   --mu-bunny: #fff6f2; --mu-bunny-2: #ffc4d3; --mu-squirrel: #e0884a; --mu-squirrel-2: #ffe2c2; --mu-bear: #b07a52; --mu-bear-2: #f1d3b0;
   --mu-raccoon: #a5a2b5; --mu-raccoon-2: #4f4a63; --mu-owl: #a07a9c; --mu-owl-2: #fff0d6; --mu-beak: #ffb347; --mu-fox: #f39a4a; --mu-fox-2: #fff7ec;
-  --mu-mole: #6f5a5a; --mu-mole-2: #ffb3c1; --mu-octo: #f48fc0; --mu-octo-2: #ffd3ea; --mu-goat: #fbf7ef; --mu-goat-2: #d9c4a2;
+  --mu-mole: #8d7474; --mu-mole-2: #ffb3c1; --mu-octo: #f48fc0; --mu-octo-2: #ffd3ea; --mu-goat: #fbf7ef; --mu-goat-2: #d9c4a2;
   --mu-peng: #3d4f7c; --mu-peng-2: #fffdf8; --mu-panda: #fffefb; --mu-panda-2: #3b3438; --mu-bee: #ffd447; --mu-bee-2: #4a3a30; --mu-wing: #e6f6ff;
   --mu-ham: #f2b866; --mu-ham-2: #fff1da; --mu-ball: rgba(200, 236, 255, .45);
   --mu-cat: #f6c68d; --mu-cat-2: #fff3e3; --mu-frog: #8fd16a; --mu-frog-2: #e8f9c8; --mu-whale: #7fb3e8; --mu-whale-2: #e2f1ff; --mu-hippo: #b9a3d6; --mu-hippo-2: #e9ddf7;
@@ -1427,11 +1429,11 @@
     --tint-munch: #3d2c45;
     --mu-sky: #1c1838; --mu-sky-2: #4a3768; --mu-cloud: #6d5a8f; --mu-star: #fff2b8; --mu-fog: #2a2140; --mu-fog-dark: #140f20; --mu-night: 0.45;
     --mu-hunger-bg: #2c2340; --mu-hud-bg: rgba(36, 28, 56, .88); --mu-msg: rgba(36, 28, 56, .94); --mu-pad: #241c38;
-    --mu-joy: rgba(255, 255, 255, .16); --mu-joy-2: rgba(255, 255, 255, .5); --mu-zzz: #c8dcff;
+    --mu-joy: rgba(255, 255, 255, .16); --mu-joy-2: rgba(255, 255, 255, .5); --mu-zzz: #c8dcff; --mu-shade: #3d2a5c;
   }
 }
 @media (prefers-contrast: more) {
-  :root { --mu-ink: #1e0d09; --mu-hud-bg: #ffffff; --mu-msg: #ffffff; --mu-hunger: #d81b60; --mu-energy: #c25a00; --mu-joy-2: rgba(255, 255, 255, .95); --mu-map-wall: #ffffff; --mu-map-floor: #3a2a4a; }
+  :root { --mu-ink: #1e0d09; --mu-shade: #4a2a40; --mu-hud-bg: #ffffff; --mu-msg: #ffffff; --mu-hunger: #d81b60; --mu-energy: #c25a00; --mu-joy-2: rgba(255, 255, 255, .95); --mu-map-wall: #ffffff; --mu-map-floor: #3a2a4a; }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --mu-ink: #000000; --mu-hud-bg: #000000; --mu-msg: #000000; --mu-hunger: #ff8fb8; --mu-energy: #ffb347; }

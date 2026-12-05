@@ -1,12 +1,14 @@
 // Prova reale di Hari Merenda in Chromium (Playwright):
-//   node tools/serve.mjs 5280 &  node tools/munch-e2e.mjs [--port 5280] [--shots DIR]
+//   node tools/serve.mjs 5283 &  node tools/munch-e2e.mjs [--port 5283] [--shots DIR]
 // - presentazione del livello e "Gioca" con un tocco vero; levetta, sguardo e lancio con tocchi veri (CDP), anche a
 //   due dita insieme (levetta + lancio); il lancio sveglia e sfama un animale;
-// - una foto per livello (1–8) da un punto scelto, la galleria degli animali e quella dei boss;
+// - una foto per livello (1–8, un tema ciascuno) in orizzontale e in verticale, chiaro e scuro;
+// - animali e boss 3D da vicino (fronte, tre quarti, profilo) e mentre dormono; gallerie; occlusione dietro un muro;
 // - boss sveglio e poi addormentato (Zzz), uscita, fine livello con i contatori e vittoria dell'app;
 // - verticale (comandi sotto la vista), tema scuro, arabo (pannelli da destra a sinistra), mappa automatica;
 // - ripresa dopo la chiusura (stesso livello e posizione, in pausa); pausa automatica nascondendo la pagina;
-// - fotogrammi al secondo con la CPU rallentata 4× (telefono di fascia media) e tempo di disegno; nessun errore in console.
+// - fotogrammi al secondo con boss e 10 animali in vista, anche con la CPU rallentata 4× (telefono di fascia media), e
+//   tempo di disegno; nessun errore in console.
 import fs from 'node:fs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -63,14 +65,17 @@ async function touch(page, type, pts) {
 async function tap(page, x, y) { await touch(page, 'touchStart', [[x, y, 1]]); await sleep(60); await touch(page, 'touchEnd', []); await sleep(80); }
 const center = (page, sel) => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
 // porta Hari in un punto (x, y, angolo) e fa una foto ferma (pausa senza pannello)
-async function view(page, x, y, a, name, setup) {
-  await Q(page, (B, [x, y, a, setup]) => {
+// (post: script dopo il passo, per rimettere pose e angoli scelti dalla foto)
+async function view(page, x, y, a, name, setup, post) {
+  await Q(page, (B, [x, y, a, setup, post]) => {
     const M = B._munch, s = M.state();
     if (setup) new Function('s', 'MU', setup)(s, HH.munch);
     s.p.x = x; s.p.y = y; s.p.a = a; s.p.z = HH.munch.floorUnder(s, M.map(), x, y, 0.22); s.p.vx = s.p.vy = 0;
+    const keep = s.mobs.map((m) => [m.x, m.y, m.a, m.st, m.z]);
     HH.munch.step(s, 1 / 60, {});                       // aggiorna mappa vista, porte vicine
+    if (post) s.mobs.forEach((m, i) => { if (keep[i]) { [m.x, m.y, m.a, m.st, m.z] = keep[i]; } });
     M.pause(); document.querySelector('.mu-pause').hidden = true; M.frame();
-  }, [x, y, a, setup || '']);
+  }, [x, y, a, setup || '', post || '']);
   await sleep(150);
   await shot(page, name);
   await Q(page, (B) => { B._munch.resume(); });
@@ -137,41 +142,67 @@ async function view(page, x, y, a, name, setup) {
   await ctx.close();
 }
 
-/* ---------- 2. una foto per livello (punti scelti), animali, boss ---------- */
+/* ---------- 2. una foto per livello (punti scelti) per tema, orizzontale e verticale, chiaro e scuro ---------- */
 const VIEWS = {
-  1: [10.5, 8.5, -1.25], 2: [11.5, 15.4, 1.45], 3: [16.5, 10.5, -2.6], 4: [12, 10.5, -0.35], 5: [8.5, 10.5, 0.15], 6: [6.5, 8.5, -0.9], 7: [10.5, 5.5, 0], 8: [14.5, 6.5, 1.0],
+  1: [14.5, 9.5, -0.35], 2: [15.5, 8.5, -0.1], 3: [24.5, 9.5, -0.15], 4: [17.5, 6.5, 0.05], 5: [4.5, 6.5, 0.05], 6: [23.5, 27.5, -0.05], 7: [4.5, 6.5, -0.1], 8: [9.5, 31.5, -1.2],
 };
-for (let lv = 1; lv <= 8; lv++) {
-  const { ctx, page } = await open({ level: lv });
-  await openMunch(page);
-  const name = await page.$eval('.mu-intro h3', (e) => e.textContent);
-  await Q(page, (B) => B._munch.go());
-  await sleep(200);
-  const [x, y, a] = VIEWS[lv];
-  // animali fermi (svegli) per la foto
-  await view(page, x, y, a, `level-${lv}`, "s.mobs.forEach((m) => { if (!m.boss && m.st === 'idle') m.st = 'chase'; })");
-  const q = await Q(page, (B) => B._munch.quality());
-  check(true, `livello ${lv} «${name}»: foto, risoluzione interna ${q.w}×${q.h}`);
-  await ctx.close();
+const wake = "s.mobs.forEach((m) => { if (!m.boss && m.st === 'idle') { m.st = 'chase'; } })";
+for (const scheme of ['light', 'dark']) {
+  for (let lv = 1; lv <= 8; lv++) {
+    let name = '', q = null;
+    for (const [w, h, tag] of [[844, 390, 'land'], [402, 874, 'port']]) {
+      const { ctx, page } = await open({ level: lv, scheme, w, h });
+      await openMunch(page);
+      name = await page.$eval('.mu-intro h3', (e) => e.textContent);
+      await Q(page, (B) => B._munch.go());
+      await sleep(200);
+      const [x, y, a] = VIEWS[lv];
+      await view(page, x, y, a, `level-${lv}-${tag}-${scheme}`, wake);
+      if (tag === 'land') q = await Q(page, (B) => B._munch.quality());
+      await ctx.close();
+    }
+    check(true, `livello ${lv} «${name}» (${scheme}): foto in orizzontale (${q.w}×${q.h}) e in verticale`);
+  }
 }
-// galleria: tutti gli animali in fila nell'arena del livello 1, poi i boss due alla volta
+
+/* ---------- 2b. animali e boss da vicino: fronte, tre quarti, profilo; poi mentre dormono ----------
+ * nell'arena del livello 1 (spaziosa), un animale alla volta davanti a Hari, fermo (pausa) */
 {
   const { ctx, page } = await open({ level: 1 });
   await openMunch(page);
   await Q(page, (B) => B._munch.go());
-  const kinds = Object.keys((await page.evaluate(() => HH.munch.KINDS)));
-  const lay = (list, boss, frame) => `
+  // la risoluzione interna si adatta (sale se il disegno è veloce) prima delle foto
+  await Q(page, (B) => { const s = B._munch.state(); s.mobs.forEach((m) => { m.st = 'sleep'; }); s.p.e = 1e9; });
+  await sleep(1800);
+  const kinds = Object.keys(await page.evaluate(() => HH.munch.KINDS)), bosses = Object.keys(await page.evaluate(() => HH.munch.BOSSES));
+  const one = (k, boss, a, st) => `
+    s.mobs = []; s.boss = -1; s.bossAwake = 1; s.blobs = []; s.shots = [];
+    s.t = 1; const K = ${boss ? 'MU.BOSSES' : 'MU.KINDS'}['${k}'], x = 37.5, y = 20.5;
+    s.mobs.push({ k: '${k}', boss: ${boss ? 1 : 0}, x, y, z: '${st}' === 'sleep' ? 0 : (K.fly ? K.fly * 0.6 : 0), hx: x, hy: y, a: ${a}, fed: '${st}' === 'sleep' ? K.hunger : K.hunger * 0.4, hunger: K.hunger, st: '${st}', t: '${st}' === 'up' ? 1 : 0, cd: 9, slow: 0, eat: 0, vx: 1, vy: 0, ph: 0, pi: 0, act: 9, minion: 0, vis: 1 });`;
+  const dist = async (k, boss) => page.evaluate(([k, boss]) => { const m = HH.munchModels.get(k, boss); return boss ? m.hgt * 1.15 + 1.2 : Math.max(1.05, m.hgt * 1.3 + 0.55); }, [k, boss]);
+  for (const [k, boss] of [...kinds.map((k) => [k, false]), ...bosses.map((k) => [k, true])]) {
+    const D = await dist(k, boss);
+    for (const [ang, tag] of [[Math.PI, 'front'], [Math.PI + 0.75, 'threequarter'], [Math.PI / 2, 'profile']]) {
+      await view(page, 37.5 - D, 20.5, 0.3, `close-${boss ? 'boss' : 'animal'}-${k}-${tag}`, one(k, boss, ang, k === 'panda' ? 'sit' : k === 'mole' ? 'up' : 'chase'), 1);
+    }
+    await view(page, 37.5 - D, 20.5, 0.3, `sleep-${boss ? 'boss' : 'animal'}-${k}`, one(k, boss, Math.PI + 0.5, 'sleep'), 1);
+  }
+  check(true, `foto ravvicinate: ${kinds.length} animali e ${bosses.length} boss × 3 angolazioni, e mentre dormono`);
+  // tutti insieme nell'arena (contatto visivo d'insieme): animali in fila, poi i boss a due a due
+  const lay = (list, boss, st) => `
     s.mobs = []; s.boss = -1; s.bossAwake = 1;
     ${JSON.stringify(list)}.forEach((k, i) => {
-      const x = 15.8 + (i % ${boss ? 2 : 7}) * ${boss ? 4.2 : 1.12}, y = ${boss ? 11.5 : 11.2};
+      const x = 32.6 + (i % ${boss ? 2 : 7}) * ${boss ? 6 : 1.75}, y = ${boss ? 18.5 : 19.5};
       const K = ${boss ? 'MU.BOSSES' : 'MU.KINDS'}[k];
-      s.mobs.push({ k, boss: ${boss ? 1 : 0}, x, y, z: K.fly ? 0.5 : 0, hx: x, hy: y, a: 0, fed: K.hunger * 0.4, hunger: K.hunger, st: '${frame}', t: 0, cd: 9, slow: 0, eat: 0, vx: 0, vy: 0, ph: 0, pi: 0, act: 9, minion: 0, vis: 1 });
+      s.mobs.push({ k, boss: ${boss ? 1 : 0}, x, y, z: K.fly ? 0.5 : 0, hx: x, hy: y, a: Math.PI / 2 + 0.4, fed: K.hunger * 0.4, hunger: K.hunger, st: '${st}', t: 0, cd: 9, slow: 0, eat: 0, vx: 0, vy: 0, ph: 0, pi: 0, act: 9, minion: 0, vis: 1 });
     });`;
-  await view(page, 19.5, 14.6, -Math.PI / 2, 'animals-1', lay(kinds.slice(0, 7), false, 'chase'));
-  await view(page, 19.5, 14.6, -Math.PI / 2, 'animals-2', lay(kinds.slice(7), false, 'chase'));
-  await view(page, 19.5, 14.6, -Math.PI / 2, 'animals-asleep', lay(kinds.slice(0, 7), false, 'sleep'));
-  const bosses = Object.keys(await page.evaluate(() => HH.munch.BOSSES));
-  for (let i = 0; i < bosses.length; i += 2) await view(page, 17.7, 14.5, -Math.PI / 2, `bosses-${i / 2 + 1}`, lay(bosses.slice(i, i + 2), true, 'chase'));
+  await view(page, 37.8, 24.6, -Math.PI / 2, 'animals-1', lay(kinds.slice(0, 7), false, 'chase'), 1);
+  await view(page, 37.8, 24.6, -Math.PI / 2, 'animals-2', lay(kinds.slice(7), false, 'chase'), 1);
+  await view(page, 37.8, 24.6, -Math.PI / 2, 'animals-asleep', lay(kinds.slice(0, 7), false, 'sleep'), 1);
+  for (let i = 0; i < bosses.length; i += 2) await view(page, 37.8, 25.4, -Math.PI / 2, `bosses-${i / 2 + 1}`, lay(bosses.slice(i, i + 2), true, 'chase'), 1);
+  // occlusione: dalla terrazza, attraverso la finestra sull'arena (davanzale e architrave), un orsetto e un coniglio
+  // dietro il muro: si vedono tagliati pixel per pixel dal davanzale, dall'architrave e dal bordo del muro
+  await view(page, 37.6, 11.3, Math.PI / 2, 'occlusion-window', "s.boss = -1; s.mobs = [['bearcub', 36.6, 15.2], ['bunny', 39.6, 14.6]].map(([k, x, y]) => ({ k, boss: 0, x, y, z: 0, hx: x, hy: y, a: -Math.PI / 2, fed: 1, hunger: 9, st: 'chase', t: 0, cd: 9, slow: 0, eat: 0, vx: 0, vy: 0, ph: 0, pi: 0, act: 9, minion: 0, vis: 1 }));", 1);
   await ctx.close();
 }
 
@@ -266,24 +297,32 @@ for (let lv = 1; lv <= 8; lv++) {
 }
 
 /* ---------- 5. prestazioni ----------
- * fps senza rallentamento (densità 1) e, con la CPU rallentata 4× (telefono di fascia media), il tempo del NOSTRO
- * fotogramma (motore + sprite + sopra-disegno). In Chromium headless la composizione è software e da sola limita gli fps
- * (~11 fps a densità 2 anche con Hari Taxi): su un telefono vero la compone la GPU. */
+ * Scena pesante: arena del livello 1 con il boss sveglio e 10 animali svegli che si muovono, tutti in vista. fps senza
+ * rallentamento (densità 1) e, con la CPU rallentata 4× (telefono di fascia media), il tempo del NOSTRO fotogramma
+ * (mondo + modelli 3D + sopra-disegno) e la risoluzione interna scelta. In Chromium headless la composizione è software
+ * e da sola limita gli fps (~11 fps a densità 2 anche con Hari Taxi): su un telefono vero la compone la GPU. */
 const fpsOf = (page) => page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); (function f() { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / ((performance.now() - t0) / 1000)); })(); }));
 for (const [w, h, name] of [[844, 390, 'orizzontale'], [402, 874, 'verticale']]) {
-  const { ctx, page } = await open({ w, h, level: 7, dsf: 1 });
+  const { ctx, page } = await open({ w, h, level: 1, dsf: 1 });
   await openMunch(page);
   await Q(page, (B) => B._munch.go());
-  await Q(page, (B) => { const s = B._munch.state(); s.p.x = 10.5; s.p.y = 5.5; s.p.a = 0; s.p.e = 1e9; });
+  await Q(page, (B) => {
+    const s = B._munch.state(), b = s.mobs[s.boss], kinds = ['bunny', 'squirrel', 'bearcub', 'raccoon', 'owl', 'fox', 'goat', 'penguin', 'bee', 'hamster'];
+    s.mobs = [b]; s.boss = 0; s.bossAwake = 1; b.st = 'chase'; b.x = 38.5; b.y = 17.5;
+    kinds.forEach((k, i) => { const K = HH.munch.KINDS[k], x = 32.5 + (i % 5) * 2.4, y = 20 + Math.floor(i / 5) * 2.2; s.mobs.push({ k, boss: 0, x, y, z: K.fly || 0, hx: x, hy: y, a: 0, fed: 0, hunger: 999, st: k === 'hamster' ? 'roll' : 'chase', t: 0, cd: 0, slow: 0, eat: 0, vx: 1, vy: 0.2, ph: 0, pi: 0, act: 2, minion: 0, vis: 1 }); });
+    s.p.x = 38; s.p.y = 25.5; s.p.a = -Math.PI / 2; s.p.e = 1e9;
+  });
   await sleep(2500);
   const fps = await fpsOf(page);
   const q0 = await Q(page, (B) => B._munch.quality());
+  const vis = await Q(page, (B) => B._munch.state().mobs.length);
+  await shot(page, `perf-${name}`);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await sleep(3000);                                    // la risoluzione interna si adatta
+  await sleep(3500);                                    // la risoluzione interna si adatta
   const fps4 = await fpsOf(page);
   const q = await Q(page, (B) => B._munch.quality());
-  check(fps > 30 && q.ms < 12, `${name}: ${fps.toFixed(0)} fps (fotogramma ${q0.ms.toFixed(1)} ms a ${q0.w}×${q0.h}); CPU 4× più lenta: fotogramma ${q.ms.toFixed(1)} ms a ${q.w}×${q.h} (${fps4.toFixed(0)} fps col compositore software)`);
+  check(fps > 30 && q0.ms < 10 && q.ms < 28, `${name}, boss + ${vis - 1} animali in vista: ${fps.toFixed(0)} fps (fotogramma ${q0.ms.toFixed(1)} ms, modelli 3D ${q0.models.toFixed(1)} ms, a ${q0.w}×${q0.h}); CPU 4× più lenta: fotogramma ${q.ms.toFixed(1)} ms (modelli ${q.models.toFixed(1)} ms) a ${q.w}×${q.h} (${fps4.toFixed(0)} fps col compositore software)`);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   await ctx.close();
 }

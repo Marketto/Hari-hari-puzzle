@@ -192,3 +192,50 @@ export function verify(L, diff = 'normal') {
   if (food < need * 1.3) out.push(`cibo ${food.toFixed(0)} < 1,3 × fame ${need.toFixed(0)}`);
   return { problems: out, info, Mo };
 }
+
+// LARGHEZZA MINIMA DI PASSAGGIO (erosione della mappa): una casella è "larga" se lei e le sue 8 vicine sono aperte (non
+// muri, interruttori o finestre), cioè ci passa un quadrato di 3 caselle. Con una BFS sugli stati come explore() ma
+// contando le caselle strette di fila (run), tutto quello che serve (cose, chiavi, interruttori, arena, uscita) deve
+// essere raggiungibile passando al massimo per maxRun caselle strette di fila: porte e brevi passaggi voluti sì,
+// corridoi larghi 1 o 2 no. Le zone segrete sono escluse (i passaggi segreti possono essere stretti).
+export function widthCheck(L, maxRun = 4) {
+  const Mo = model(L), W = Mo.W, H = Mo.H;
+  const open = (i) => { const k = Mo.cells[i].kind; return k !== 'wall' && k !== 'switch' && k !== 'window'; };
+  const wide = new Uint8Array(Mo.N);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    let ok = true;
+    for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) if (!open((y + dy) * W + x + dx)) { ok = false; break; }
+    wide[y * W + x] = ok ? 1 : 0;
+  }
+  const free = (i) => wide[i] || Mo.cells[i].secret >= 0 || (Mo.cells[i].kind === 'door' && Mo.cells[i].door === 'secret');
+  const keyAt = new Map(), swNear = new Map();
+  for (const t of Mo.things) if (t.ch in KEYBIT) keyAt.set(t.i, KEYBIT[t.ch]);
+  Mo.cells.forEach((c, i) => { if (c.kind === 'switch') for (const j of nb(i, W, H)) swNear.set(j, (swNear.get(j) || 0) | (c.tag === 1 ? 8 : 16)); });
+  const enter = (i, st) => { let s2 = st; if (keyAt.has(i)) s2 |= keyAt.get(i); if (swNear.has(i)) s2 |= swNear.get(i); if (Mo.cells[i].arena) s2 |= 32; return s2; };
+  const R1 = maxRun + 1, seen = new Uint8Array(Mo.N * 64 * R1), q = [];
+  const code = (i, st, r) => (i * 64 + st) * R1 + r;
+  const s0 = enter(Mo.start, 0), r0 = free(Mo.start) ? 0 : 1;
+  seen[code(Mo.start, s0, r0)] = 1; q.push(code(Mo.start, s0, r0));
+  const reached = new Set();
+  for (let h = 0; h < q.length; h++) {
+    const n = q[h], r = n % R1, st = ((n / R1) | 0) % 64, i = (n / R1 / 64) | 0;
+    reached.add(i);
+    for (const j of nb(i, W, H)) {
+      if (!passable(Mo, i, j, st)) continue;
+      const r2 = free(j) ? 0 : r + 1;
+      if (r2 > maxRun) continue;
+      const c2 = code(j, enter(j, st), r2);
+      if (!seen[c2]) { seen[c2] = 1; q.push(c2); }
+    }
+    const s2 = enter(i, st);
+    if (s2 !== st) { const c2 = code(i, s2, r); if (!seen[c2]) { seen[c2] = 1; q.push(c2); } }
+  }
+  const out = [];
+  for (const t of Mo.things) if (!reached.has(t.i) && Mo.cells[t.i].secret < 0) out.push(`${t.ch} in ${t.i % W},${(t.i / W) | 0} raggiungibile solo da passaggi stretti`);
+  if (Mo.exit >= 0 && !reached.has(Mo.exit)) out.push('uscita raggiungibile solo da passaggi stretti');
+  Mo.cells.forEach((c, i) => { if (c.kind === 'switch' && !nb(i, W, H).some((j) => reached.has(j))) out.push(`interruttore in ${i % W},${(i / W) | 0} raggiungibile solo da passaggi stretti`); });
+  // quota di pavimento "largo" fra le caselle raggiungibili (statistica)
+  let fl = 0, wd = 0;
+  reached.forEach((i) => { if (Mo.cells[i].kind === 'floor' || Mo.cells[i].kind === 'lift' || Mo.cells[i].kind === 'raise') { fl++; if (wide[i]) wd++; } });
+  return { problems: out, wideShare: fl ? wd / fl : 0, wide };
+}

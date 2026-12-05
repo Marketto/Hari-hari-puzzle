@@ -34,7 +34,7 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- token di colore (nomi senza --mu-) ---------- */
-  const TOK = ['ink', 'hi', 'eye', 'blush', 'white', 'hari', 'hari-2', 'hari-3',
+  const TOK = ['ink', 'shade', 'hi', 'eye', 'blush', 'white', 'hari', 'hari-2', 'hari-3',
     'bunny', 'bunny-2', 'squirrel', 'squirrel-2', 'bear', 'bear-2', 'raccoon', 'raccoon-2', 'owl', 'owl-2', 'beak', 'fox', 'fox-2',
     'mole', 'mole-2', 'octo', 'octo-2', 'goat', 'goat-2', 'peng', 'peng-2', 'panda', 'panda-2', 'bee', 'bee-2', 'wing', 'ham', 'ham-2', 'ball',
     'cat', 'cat-2', 'frog', 'frog-2', 'whale', 'whale-2', 'hippo', 'hippo-2', 'walrus', 'walrus-2', 'tanuki', 'tanuki-2', 'dragon', 'dragon-2', 'crown',
