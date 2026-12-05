@@ -41,6 +41,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.33.5)
+- [x] Test di ripresa di Hari Metro allineato: la vittoria arriva solo con la bandierina
+
 ## Fatto (v0.33.4)
 - [x] Hari Metro: la folla finisce sempre la partita con «Troppa folla!», anche dopo aver preso fragoline (prima diceva «Hai vinto»); le fragoline prese restano e si vedono nella finestra; si vince solo chiudendo la giornata con la bandierina; «Prossima fragolina» indica quella ancora da prendere
 

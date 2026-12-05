@@ -69,15 +69,16 @@ test('Hedgedoku: progress 1 con ricci sbagliati NON è una vittoria', () => {
   assert.equal(R.solvedOnResume(g, right), true);
 });
 
-test('Hari Metro: vinta solo a partita finita con almeno la prima fragolina', () => {
+test('Hari Metro: vinta solo chiudendo la giornata con la bandierina dopo la prima fragolina (la folla non è una vittoria)', () => {
   const g = game('metro', 'src/games/metro-geo.js', 'src/games/metro-logic.js', 'src/games/metro-city-roma.js', 'src/games/metro-art.js', 'src/games/metro-draw.js', 'src/games/metro-ui.js');
   const s = HH.metro.newGame('roma', 7), goal = HH.metro.goals(s)[0];
   assert.equal(R.solvedOnResume(g, s), false);
   const run = Object.assign({}, s, { score: goal + 5 });          // traguardo raggiunto ma partita ancora in corso
   assert.equal(R.solvedOnResume(g, run), false);
-  assert.equal(R.solvedOnResume(g, Object.assign({}, run, { over: true, end: 'crowd' })), true);
+  assert.equal(R.solvedOnResume(g, Object.assign({}, run, { over: true, end: 'crowd' })), false, 'troppa folla con le fragoline: non è una vittoria');
+  assert.equal(R.solvedOnResume(g, Object.assign({}, run, { over: true, end: 'done' })), true, 'chiusa con la bandierina');
   assert.equal(R.solvedOnResume(g, Object.assign({}, s, { score: goal - 1, over: true, end: 'crowd' })), false, 'finita senza fragoline');
-  assert.equal(R.solvedOnResume(g, JSON.parse(JSON.stringify(Object.assign({}, run, { over: true })))), true, 'anche dopo il giro in JSON');
+  assert.equal(R.solvedOnResume(g, JSON.parse(JSON.stringify(Object.assign({}, run, { over: true, end: 'done' })))), true, 'anche dopo il giro in JSON');
 });
 
 test('Hari Spot: vinta con tutte le differenze trovate', () => {
