@@ -1389,6 +1389,54 @@
 }
 .mt-card-train { animation: mt-ride 3.2s ease-in-out infinite; }
 @keyframes mt-ride { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-12px); } }
+/* munch */
+:root {
+  --tint-munch: #ffe6cf;
+  --mu-ink: #4b2e28; --mu-hi: #ffffff; --mu-eye: #3a2320; --mu-blush: #ff9fb6; --mu-white: #fffaf4;
+  --mu-hari: #9a6a4f; --mu-hari-2: #f6d2b8; --mu-hari-3: #6d4434;
+  --mu-bunny: #fff6f2; --mu-bunny-2: #ffc4d3; --mu-squirrel: #e0884a; --mu-squirrel-2: #ffe2c2; --mu-bear: #b07a52; --mu-bear-2: #f1d3b0;
+  --mu-raccoon: #a5a2b5; --mu-raccoon-2: #4f4a63; --mu-owl: #a07a9c; --mu-owl-2: #fff0d6; --mu-beak: #ffb347; --mu-fox: #f39a4a; --mu-fox-2: #fff7ec;
+  --mu-mole: #6f5a5a; --mu-mole-2: #ffb3c1; --mu-octo: #f48fc0; --mu-octo-2: #ffd3ea; --mu-goat: #fbf7ef; --mu-goat-2: #d9c4a2;
+  --mu-peng: #3d4f7c; --mu-peng-2: #fffdf8; --mu-panda: #fffefb; --mu-panda-2: #3b3438; --mu-bee: #ffd447; --mu-bee-2: #4a3a30; --mu-wing: #e6f6ff;
+  --mu-ham: #f2b866; --mu-ham-2: #fff1da; --mu-ball: rgba(200, 236, 255, .45);
+  --mu-cat: #f6c68d; --mu-cat-2: #fff3e3; --mu-frog: #8fd16a; --mu-frog-2: #e8f9c8; --mu-whale: #7fb3e8; --mu-whale-2: #e2f1ff; --mu-hippo: #b9a3d6; --mu-hippo-2: #e9ddf7;
+  --mu-walrus: #c09a7a; --mu-walrus-2: #ecd9c4; --mu-tanuki: #a87a5a; --mu-tanuki-2: #f3dfc8; --mu-dragon: #ff9fc7; --mu-dragon-2: #8fe0c8; --mu-crown: #ffd34f;
+  --mu-berry: #ff5d7a; --mu-leaf: #5cc26a; --mu-candy: #b98cf2; --mu-candy-2: #7fd8f0; --mu-cookie: #e8b678; --mu-choc: #6a3f2c; --mu-honey: #ffbe3b; --mu-honey-2: #ffe08a;
+  --mu-cake: #fff1dc; --mu-cake-2: #ff9fc0; --mu-cream: #fff8ea; --mu-key-r: #ff4f6d; --mu-key-u: #4f8ff0; --mu-key-y: #ffc93a; --mu-box: #ffd7a8; --mu-box-2: #e09a5f;
+  --mu-inkb: #6a4f8f; --mu-jam: #ff6f8f; --mu-snowball: #f2fbff; --mu-mud: #9a7356; --mu-cotton: #ffc6e3; --mu-crumb: #e3b47a; --mu-yarn: #ff9fb6; --mu-bubble: rgba(190, 235, 255, .7); --mu-leafb: #7cc66a; --mu-zzz: #a9c8ff;
+  --mu-hedge: #6cc27a; --mu-hedge-2: #57ad68; --mu-hedge-3: #ffb4cc; --mu-fence: #f5d6a8; --mu-fence-2: #d9ae7c; --mu-brick: #f2a9a0; --mu-brick-2: #e8958e; --mu-mortar: #fbe7da;
+  --mu-trunk: #a8784f; --mu-trunk-2: #8a5f3d; --mu-grass: #9edb83; --mu-grass-2: #7cc466; --mu-beams: #e3c39b; --mu-beams-2: #c9a274;
+  --mu-door: #e8a86e; --mu-door-2: #c9824b; --mu-metal: #c9c3d8; --mu-wood: #e9c393; --mu-wood-2: #dcb07c; --mu-dirt: #c99e78; --mu-dirt-2: #b2876a; --mu-flower: #ff9fc6;
+  --mu-path: #efe0c8; --mu-path-2: #d9c4a6; --mu-tile: #fdfaf4; --mu-tile-2: #bfe8dd; --mu-cab: #a9dccb; --mu-cab-2: #82c4b1; --mu-check: #fff3f1; --mu-check-2: #ffc9d4;
+  --mu-plaster: #fff6ea; --mu-plaster-2: #f1dfca; --mu-rug: #ffb8c8; --mu-rug-2: #fff3c4; --mu-moss: #8ccf86; --mu-moss-2: #74b874; --mu-leaves: #5fb56d; --mu-leaves-2: #8fd685;
+  --mu-rock: #a59bb8; --mu-rock-2: #82779a; --mu-rock-3: #b8aec9; --mu-crystal: #b8e8ff; --mu-crystal-2: #6fb8e6; --mu-stone: #c8bfd8; --mu-stone-2: #b6abc9;
+  --mu-plank: #f0cfa0; --mu-plank-2: #e2b984; --mu-shell: #ffe3d6; --mu-shell-2: #f3c7b5; --mu-stripe: #ff6f7f; --mu-stripe-2: #fff8f2; --mu-palm: #c79a6a;
+  --mu-sand: #fbe6b8; --mu-sand-2: #eccf92; --mu-water: #8fd3f2; --mu-water-2: #c6ecfb; --mu-snow: #f6fbff; --mu-snow-2: #dbe9f7; --mu-ice: #c8ecfb; --mu-ice-2: #9ccfea;
+  --mu-logs: #c08a5a; --mu-logs-2: #a8744a; --mu-pine: #4f9a6a; --mu-shoji: #fffaf0; --mu-shoji-2: #b07a52; --mu-bamboo: #9fd17c; --mu-bamboo-2: #6ea85a; --mu-redwood: #e0645c;
+  --mu-tatami: #e3dca0; --mu-tatami-2: #cfc683; --mu-candyw: #ffc2dc; --mu-candyw-2: #fff4fa; --mu-choco: #8a5a42; --mu-choco-2: #6a4232; --mu-wafer: #f2cf96; --mu-wafer-2: #d9ac6c;
+  --mu-cfloor: #ffd8e8; --mu-cfloor-2: #c8f2e3; --mu-frost: #fff2fa; --mu-frost-2: #ffc2dc; --mu-gate: #ffd34f; --mu-switch: #ffe08a; --mu-switch-on: #5cd38a; --mu-lift: #dcd6ea;
+  --mu-exit: #c9b8f2; --mu-exit-2: #fff3c4;
+  --mu-sky: #9fd8ff; --mu-sky-2: #ffe3ef; --mu-cloud: #ffffff; --mu-star: #fff6c8; --mu-fog: #ffe9e4; --mu-fog-dark: #3b2d4a; --mu-night: 0;
+  
+  --mu-hunger: #ff8fb0; --mu-hunger-bg: #fffaf4; --mu-energy: #ffb347; --mu-energy-low: #ff5d7a; --mu-hud-bg: rgba(255, 250, 244, .88);
+  --mu-map-bg: rgba(43, 30, 52, .82); --mu-map-wall: #f2c9d8; --mu-map-floor: #5e4a72; --mu-map-door: #ffe08a; --mu-map-me: #7fe0b0;
+  --mu-joy: rgba(255, 255, 255, .28); --mu-joy-2: rgba(255, 255, 255, .7); --mu-fire: #ff8fb0; --mu-fire-2: #ff5d8a; --mu-pad: #f6e4d8; --mu-msg: rgba(255, 250, 244, .94);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tint-munch: #3d2c45;
+    --mu-sky: #1c1838; --mu-sky-2: #4a3768; --mu-cloud: #6d5a8f; --mu-star: #fff2b8; --mu-fog: #2a2140; --mu-fog-dark: #140f20; --mu-night: 0.45;
+    --mu-hunger-bg: #2c2340; --mu-hud-bg: rgba(36, 28, 56, .88); --mu-msg: rgba(36, 28, 56, .94); --mu-pad: #241c38;
+    --mu-joy: rgba(255, 255, 255, .16); --mu-joy-2: rgba(255, 255, 255, .5); --mu-zzz: #c8dcff;
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --mu-ink: #1e0d09; --mu-hud-bg: #ffffff; --mu-msg: #ffffff; --mu-hunger: #d81b60; --mu-energy: #c25a00; --mu-joy-2: rgba(255, 255, 255, .95); --mu-map-wall: #ffffff; --mu-map-floor: #3a2a4a; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --mu-ink: #000000; --mu-hud-bg: #000000; --mu-msg: #000000; --mu-hunger: #ff8fb8; --mu-energy: #ffb347; }
+}
+:root[data-cvd] { --mu-key-r: #d55e00; --mu-key-u: #0072b2; --mu-key-y: #f0e442; --mu-hunger: #cc79a7; --mu-energy: #e69f00; --mu-energy-low: #d55e00; }
 /* memory */
 :root {
   --tint-memory: #dff0d2;

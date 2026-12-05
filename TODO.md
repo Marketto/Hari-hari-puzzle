@@ -7,6 +7,7 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [ ] Hari Merenda (`munch`, branch `wip/munch`): avventura in prima persona senza violenza (raycasting con altezze su canvas 2D), 8 livelli disegnati a mano, 13 animali, 8 boss, 5 lanciamerenda, oracolo BFS e bot che finisce ogni livello; da provare su telefono vero (comodità di levetta e sguardo, fps, leggibilità in verticale) prima del merge
 
 ## Prossimo
 - [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità
