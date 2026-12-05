@@ -7,9 +7,11 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
-- [ ] **Hari Mahjong** (v0.34.0, branch `wip/mahjong`): mahjong solitario con 8 disposizioni (22 → 144 tessere), generazione all'indietro sempre risolvibile, suggerimento, rimescolo risolvibile, annulla, tessere libere, zoom; temi Classico e Siciliano con la libreria condivisa `src/themes/` ([docs/themes.md](docs/themes.md)); brani `mahjong`/`mahjongSicily`; 25 chiavi i18n in 43 lingue. Da provare su un telefono vero: leggibilità della tartaruga in verticale (tessere ~23 px, zoom a 46 px)
 
 ## Prossimo
+- [ ] Hari Mahjong su telefono vero: leggibilità delle tessere in verticale sulle forme grandi (tartaruga, Etna)
+- [ ] Temi regionali (src/themes): 19 regioni italiane con il loro mazzo, 85 regioni russe con il mazzo russo (piano in docs/themes.md)
+- [ ] Giochi di carte: scopa, rubamazzo, solitario, briscola, tresette, con multigiocatore in rete locale
 - [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità
 - [ ] Hari Express su telefono vero (fluidità, comandi di costruzione)
 - [ ] Hari Express fase 2: navi e porti, dirigibili, invecchiamento e guasti, primi avversari, livelli 7–12
@@ -41,6 +43,9 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.34.0)
+- [x] **Hari Mahjong** (v0.34.0, branch `wip/mahjong`): mahjong solitario con 8 disposizioni (22 → 144 tessere), generazione all'indietro sempre risolvibile, suggerimento, rimescolo risolvibile, annulla, tessere libere, zoom; temi Classico e Siciliano con la libreria condivisa `src/themes/` ([docs/themes.md](docs/themes.md)); brani `mahjong`/`mahjongSicily`; 25 chiavi i18n in 43 lingue. Da provare su un telefono vero: leggibilità della tartaruga in verticale (tessere ~23 px, zoom a 46 px)
 
 ## Fatto (v0.33.5)
 - [x] Test di ripresa di Hari Metro allineato: la vittoria arriva solo con la bandierina
