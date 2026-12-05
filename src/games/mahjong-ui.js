@@ -1,11 +1,11 @@
 /* Hari Mahjong — interfaccia.
  * Tessere come <button> posizionati in assoluto su un tavolo di feltro (dir="ltr"), scala adattata allo spazio
  * (contratto fill) con lo zoom per le forme larghe (il tavolo si sposta trascinando). Tocca una tessera libera, poi
- * un'altra uguale: la coppia vola via. Strumenti: tema delle tessere (Classico o una regione italiana, scelto da un elenco
- * per paese con ricerca e anteprima, ricordato con HH.store; temi in src/themes, scaricati a richiesta con HH.loadTheme),
+ * un'altra uguale: la coppia vola via. Strumenti: tema delle tessere (Classico, una regione italiana o russa, scelto da un
+ * elenco per paese — la Russia anche per distretto federale — con ricerca e anteprima, ricordato con HH.store; temi in src/themes, scaricati a richiesta con HH.loadTheme),
  * mostra libere (velo sulle bloccate, ricordato), zoom, suggerimento, rimescola, annulla.
  * Nessuna mossa: avviso con Rimescola e Annulla. Stato (snapshot JSON): vedi mahjong-logic.js.
- * Disegni delle tessere: mahjong-tiles.js + src/themes/*; musica 'mahjong' (variante mediterranea per i temi italiani).
+ * Disegni delle tessere: mahjong-tiles.js + src/themes/*; musica 'mahjong' (variante mediterranea per i temi italiani, russa per quelli russi).
  */
 (function (G) {
   const HH = (G.HH = G.HH || {});
@@ -18,7 +18,7 @@
     mj_nomoves: 'No pairs left to take! Shuffle the tiles or undo a move.', mj_noshuffle: "Shuffling can't help here: undo a move.",
     mj_l_mochi: 'Mochi', mj_l_heart: 'Heart', mj_l_berry: 'Strawberry', mj_l_pyramid: 'Pyramid', mj_l_hari: 'Hari', mj_l_etna: 'Etna',
     mj_l_trinacria: 'Trinacria', mj_l_turtle: 'Turtle', undo: 'Undo',
-    th_search: 'Search', th_close: 'Close', th_none: 'Nothing found', th_offline: 'This theme is not available offline yet', th_c_it: 'Italy',
+    th_search: 'Search', th_close: 'Close', th_none: 'Nothing found', th_offline: 'This theme is not available offline yet', th_c_it: 'Italy', th_c_ru: 'Russia', th_disputed: 'disputed',
   };
   const L = (k) => label(k, EN[k] || k);
   const ART = () => HH.mahjongArt;
@@ -32,7 +32,8 @@
   const ready = (th) => !!(HH.themes && HH.themes[themeId(th)] && HH.mahjongArt[th]);
   const loadTheme = (th) => (ready(th) ? Promise.resolve() : HH.loadTheme ? HH.loadTheme(themeId(th)) : Promise.reject(new Error('no loader')));
   const faceSvg = (th, f) => `<svg viewBox="0 0 60 80" aria-hidden="true">${ART()[ready(th) ? th : 'classic'].face(f)}</svg>`;
-  const music = (th) => { if (HH.music && HH.music.variant) HH.music.variant('mahjong', th && th !== 'classic' ? 'mahjongSicily' : null); };
+  // musica: variante russa (minore, balalajka) per i temi russi, mediterranea per gli altri temi regionali
+  const music = (th) => { if (HH.music && HH.music.variant) HH.music.variant('mahjong', !th || th === 'classic' ? null : info(th).country === 'ru' ? 'mahjongRussia' : 'mahjongSicily'); };
   // ricerca senza accenti né maiuscole ("Valle d'Aosta" ← "valle aosta")
   const norm = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -306,16 +307,20 @@
       return PREV.slice(0, n).map((f) => `<i class="mj-pk-t">${faceSvg(t, f)}</i>`).join('');
     }
     function pickRow(t) {
-      const d = info(t).deck;
-      return `<button type="button" class="mj-pk-o" role="option" data-th="${t}" aria-selected="${t === th}">
-        <span class="mj-pk-ts">${pickTiles(t, 3)}</span><span class="mj-pk-n"><b>${L(nameKey(t))}</b>${d ? `<small>${L('th_d_' + d)}</small>` : ''}</span></button>`;
+      const d = info(t).deck, dis = info(t).disputed ? ` · ${L('th_disputed')}` : '';
+      return `<button type="button" class="mj-pk-o" role="option" data-th="${t}"${info(t).district ? ` data-d="${info(t).district}"` : ''} aria-selected="${t === th}">
+        <span class="mj-pk-ts">${pickTiles(t, 3)}</span><span class="mj-pk-n"><b>${L(nameKey(t))}</b>${d ? `<small>${L('th_d_' + d)}${dis}</small>` : ''}</span></button>`;
     }
     function openPicker() {
       if (pick) return;
       const keys = Object.keys(TT()).filter((k) => k !== 'classic');
       const coll = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator((HH.i18n && HH.i18n.code) || 'en') : null;
-      const byCountry = (HH.COUNTRIES || []).map((c) => [c, keys.filter((k) => info(k).country === c.id)
-        .sort((a, b) => (coll ? coll.compare(L(nameKey(a)), L(nameKey(b))) : L(nameKey(a)) < L(nameKey(b)) ? -1 : 1))]);
+      const byName = (a, b) => (coll ? coll.compare(L(nameKey(a)), L(nameKey(b))) : L(nameKey(a)) < L(nameKey(b)) ? -1 : 1);
+      const byCountry = (HH.COUNTRIES || []).map((c) => [c, keys.filter((k) => info(k).country === c.id).sort(byName)]);
+      // paesi divisi in distretti (Russia: distretti federali, poi il gruppo a parte della Crimea contesa)
+      const rows = (c, ks) => (HH.DISTRICTS && HH.DISTRICTS[c.id]
+        ? HH.DISTRICTS[c.id].map((d) => `<div class="mj-pk-d" data-c="${c.id}" data-d="${d.id}">${L(d.name)}</div>${ks.filter((k) => info(k).district === d.id).map(pickRow).join('')}`).join('')
+        : ks.map(pickRow).join(''));
       pick = document.createElement('div');
       pick.className = 'mj-pick';
       pick.setAttribute('role', 'dialog'); pick.setAttribute('aria-modal', 'true'); pick.setAttribute('aria-label', L('mj_theme'));
@@ -324,7 +329,7 @@
         <div class="mj-pk-prev" aria-hidden="true"></div>
         ${keys.length > 8 ? `<input type="search" class="mj-pk-q" placeholder="${L('th_search')}" aria-label="${L('th_search')}" autocomplete="off">` : ''}
         <div class="mj-pk-list" role="listbox" aria-label="${L('mj_theme')}">${pickRow('classic')}
-          ${byCountry.map(([c, ks]) => `<div class="mj-pk-c" data-c="${c.id}">${L(c.name)}</div>${ks.map(pickRow).join('')}`).join('')}
+          ${byCountry.map(([c, ks]) => `<div class="mj-pk-c" data-c="${c.id}">${L(c.name)}</div>${rows(c, ks)}`).join('')}
           <p class="mj-pk-none" hidden>${L('th_none')}</p></div></div>`;
       el.querySelector('.mj-wrap').appendChild(pick);
       pickPrev();
@@ -355,11 +360,12 @@
       const w = norm(v);
       let any = false;
       pick.querySelectorAll('.mj-pk-o').forEach((o) => {
-        const t = o.dataset.th, hay = norm(`${L(nameKey(t))} ${info(t).deck ? L('th_d_' + info(t).deck) : ''} ${themeId(t)}`);
+        const t = o.dataset.th, i = info(t), hay = norm(`${L(nameKey(t))} ${i.deck ? L('th_d_' + i.deck) : ''} ${i.district ? L('th_fd_' + i.district) : ''} ${i.country ? L('th_c_' + i.country) : ''} ${themeId(t)}`);
         o.hidden = !!w && !hay.includes(w);
         any = any || !o.hidden;
       });
       pick.querySelectorAll('.mj-pk-c').forEach((c) => { c.hidden = !!w && !pick.querySelector(`.mj-pk-o:not([hidden])[data-th^="${c.dataset.c}-"]`); });
+      pick.querySelectorAll('.mj-pk-d').forEach((c) => { c.hidden = !!w && !pick.querySelector(`.mj-pk-o:not([hidden])[data-d="${c.dataset.d}"]`); });
       pick.querySelector('.mj-pk-none').hidden = any;
     }
     function choose(t) {
@@ -432,7 +438,7 @@
 
   HH.games.push({
     id: 'mahjong', name: 'Hari Mahjong', rules: 'r_mahjong', art, create, tutorial, fill: true,
-    rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic tiles or one of the twenty Italian regions.',
+    rulesEn: 'Solitaire mahjong: tiles are stacked in layers. Take away pairs of identical tiles, but only free ones: nothing on top and an open left or right side. Flowers go with any flower, seasons with any season. Clear the whole shape! Choose classic tiles or a region of Italy or Russia.',
     rate: (s) => HH.mahjong.rate(s),
     parTime: (s) => HH.mahjong.parTime(s),
     solved: (s) => HH.mahjong.isWon(s),

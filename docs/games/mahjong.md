@@ -2,8 +2,9 @@
 
 Mahjong solitario kawaii: le tessere sono impilate a strati in forme diverse (un mochi, un cuore, una fragola, una
 piramide, la Trinacria, Hari il riccio, l'Etna, la tartaruga classica da 144 tessere) e si tolgono a coppie uguali,
-solo se sono libere. Temi delle tessere a scelta: **Classico** e le **20 regioni italiane** (ognuna col suo mazzo di
-carte regionale e 15 immagini tipiche: monumenti, piatti, paesaggi), dalla libreria condivisa `src/themes/`. Arrivato
+solo se sono libere. Temi delle tessere a scelta: **Classico**, le **20 regioni italiane** (ognuna col suo mazzo di
+carte regionale e 15 immagini tipiche: monumenti, piatti, paesaggi) e gli **85 soggetti federali russi** (mazzo russo da 36
+carte, 15 immagini ciascuno), dalla libreria condivisa `src/themes/`. Arrivato
 nella versione 0.34.0 (Classico e Siciliano); le altre 19 regioni nella versione successiva.
 
 File:
@@ -98,7 +99,7 @@ Oracoli scritti nel test, indipendenti dal gioco:
   Prova di carico fuori dai test: 3200 partite, nessun fallimento;
 - **rimescolo**: dopo mosse a caso resta risolvibile, stesse facce sulle stesse posizioni rimaste, annullabile; caso impossibile → `false`;
 - mosse, annulla, suggerimento, partita bloccata, determinismo, **ripresa da JSON identica**, salvataggi rotti rifiutati, stelle, tempo di generazione;
-- **temi**: 42 disegni distinti per ognuno dei 21 temi (Classico + 20 regioni), solo colori da token `--mj-*` (`mahjong.css`) o `--th-*` (`themes.css`) definiti, cornici uguali dentro ogni gruppo; interfaccia comune dei temi di `src/themes`. I temi regionali e i mazzi hanno i loro test in `tests/themes.test.mjs`.
+- **temi**: 42 disegni distinti per ognuno dei 106 temi (Classico + 20 regioni italiane + 85 russe), solo colori da token `--mj-*` (`mahjong.css`) o `--th-*` (`themes.css`) definiti, cornici uguali dentro ogni gruppo; interfaccia comune dei temi di `src/themes`. I temi regionali e i mazzi hanno i loro test in `tests/themes.test.mjs`.
 
 Prova nel browser (`node tools/serve.mjs 5279 &` poi `node tools/mahjong-e2e.mjs --port 5279 --shots DIR`): tocchi veri,
 tessera bloccata, suggerimento, vittoria, tartaruga in verticale/orizzontale e chiaro/scuro, zoom, tema Siciliano
@@ -113,12 +114,16 @@ scelto dall'elenco e scaricato a richiesta, nessuna mossa → rimescolo, ripresa
 - In orizzontale su telefono gli strumenti passano in colonna a destra (solo icone).
 - Tema delle tessere: pulsante con la tessera in miniatura e il nome del tema; apre la finestra **Tessere**: anteprima di
   6 tessere del tema scelto, ricerca (senza accenti né maiuscole, anche per nome del mazzo), elenco con il Classico e poi
-  i paesi (oggi l'Italia, 20 regioni in ordine alfabetico della lingua dell'app) con 3 tessere di anteprima per i temi già
+  i paesi (Italia, 20 regioni in ordine alfabetico della lingua dell'app; Russia, divisa nei distretti federali e nel
+  gruppo a parte "Crimea (territorio conteso)", con la parola "conteso" accanto al mazzo; la ricerca trova anche il
+  distretto e il paese) con 3 tessere di anteprima per i temi già
   scaricati e l'iniziale per gli altri. Toccare una voce applica subito il tema (scaricandolo se serve); ✕, Esc o il
   velo chiudono. Scelta ricordata in `mj:theme` (`classic`, `sicily` o l'id della regione, es. `it-lazio`).
   Si scarica solo il tema scelto: offline, un tema mai scaricato avvisa (`th_offline`) e resta il Classico.
 - Mappatura dei temi regionali: tre semi del mazzo × (1–7 + ultime due figure) al posto di cerchi, bambù e caratteri, le
   15 icone del tema come 4 venti, 3 draghi, 4 fiori, 4 stagioni (dentro le cornici l'icona è un po' più piccola).
+  Temi russi: cuori, quadri e fiori con tutti e 9 i valori del mazzo russo (6–10, Fante, Donna, Re, Asso); le picche
+  restano ai giochi di carte; brano `mahjongRussia` (minore, balalajka).
   `aria-label` di una tessera: indice della carta o nome dell'icona (es. "Tessera Colosseo", fiori e stagioni col numero).
 - `el._mahjong` (stato, posizione di una tessera, stato forzato) esiste solo per le prove nel browser.
 

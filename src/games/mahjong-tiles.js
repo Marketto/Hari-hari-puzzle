@@ -15,6 +15,8 @@
  * Temi regionali (it-*, tutti tranne la Sicilia, generati da HH.THEME_INFO di src/themes/index.js): i primi tre semi del
  * mazzo con i valori 1–7 e le ultime due figure (Cavallo e Re, Donna e Re, Ober e Re) al posto dei tre semi; le 15 icone
  * del tema nell'ordine in cui le dichiara: 4 venti, 3 draghi, 4 fiori, 4 stagioni.
+ * Temi russi (ru-*, mazzo russo da 36 carte): cuori, quadri e fiori con tutti e 9 i valori (6–10, Fante, Donna, Re, Asso)
+ * al posto dei tre semi; le picche restano ai giochi di carte; venti, draghi, fiori e stagioni dalle 15 icone della regione.
  *
  * HH.mahjongTiles = { THEMES, spec(th, f), face(th, f) → SVG, label(th, f) } · HH.mahjongArt[th] = { face, label }
  */
@@ -41,7 +43,7 @@
       const t = themeOf(th);
       if (!t) return null;
       const d = t.deck, r = d.ranks;
-      T = { suits: d.suits.slice(0, 3), ranks: [...r.slice(0, 7), r[8], r[9]], honors: t.icons.slice(0, 4).map((k) => [k]), icons: t.icons.slice(4, 15) };
+      T = { suits: d.suits.slice(0, 3), ranks: r.length === 9 ? r : [...r.slice(0, 7), r[8], r[9]], honors: t.icons.slice(0, 4).map((k) => [k]), icons: t.icons.slice(4, 15) };
     }
     if (f < 27) return { deck: [T.suits[(f / 9) | 0], T.ranks[f % 9]] };
     if (f < 31) { const h = T.honors[f - 27]; return h.length === 2 ? { deck: h } : { icon: h[0] }; }

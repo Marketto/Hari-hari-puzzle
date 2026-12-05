@@ -29,6 +29,8 @@
   --th-tomato: #e5342a; --th-basil: #3f9a3a; --th-cheese: #ffe08a; --th-crust: #e3a456; --th-bread: #f0c27a; --th-pasta: #ffe7a3;
   --th-meat: #c7584f; --th-ham: #f29a90; --th-choco: #6b3a24; --th-coffee: #4a2c1c; --th-wine: #8e1f3a; --th-cream-2: #f7e3b5;
   --th-honey: #f5b324; --th-saffron: #f28c1c; --th-chili: #d8261c;
+  /* palette delle icone russe: boršč e barbabietola, aurora boreale */
+  --th-beet: #b3204e; --th-aurora: #5ee0a0;
   /* carte (per gli altri giochi) */
   --th-card: #fffaf0; --th-card-line: rgba(90, 60, 30, .35);
 }
@@ -49,7 +51,7 @@
 :root[data-cvd] {
   --th-red: #d55e00; --th-red-2: #9a4300; --th-green: #009e73; --th-green-2: #00704f; --th-blue: #0072b2; --th-sky: #56b4e9;
   --th-orange: #e69f00; --th-yellow: #f0e442; --th-pink: #cc79a7; --th-tomato: #d55e00; --th-basil: #009e73; --th-leaf: #009e73;
-  --th-chili: #d55e00; --th-wine: #9a4300; --th-grass: #56b4a0;
+  --th-chili: #d55e00; --th-wine: #9a4300; --th-grass: #56b4a0; --th-beet: #cc79a7; --th-aurora: #56b4e9;
 }
 /* indice della carta (valore nell'angolo) */
 .th-ix { font: 800 10.5px/1 var(--font-display); fill: var(--th-ink); }

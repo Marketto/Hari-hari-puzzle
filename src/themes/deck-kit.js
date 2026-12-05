@@ -110,6 +110,15 @@
     [[19, 21, 13], [41, 21, 13], [30, 31.5, 13], [19, 42, 13], [41, 42, 13], [19, 63, 13], [41, 63, 13]],
   ];
 
+  // disposizione del mazzo russo (6–10, come le carte "Atlas"): due colonne, il centro per 7, 8 (due), 9 e 10 (due)
+  const RPIPS = {
+    6: [[19, 21, 13], [41, 21, 13], [19, 42, 13], [41, 42, 13], [19, 63, 13], [41, 63, 13]],
+    7: [[19, 21, 13], [41, 21, 13], [30, 31.5, 13], [19, 42, 13], [41, 42, 13], [19, 63, 13], [41, 63, 13]],
+    8: [[19, 21, 12], [41, 21, 12], [30, 31.5, 12], [19, 42, 12], [41, 42, 12], [30, 52.5, 12], [19, 63, 12], [41, 63, 12]],
+    9: [[19, 19, 11], [41, 19, 11], [19, 34, 11], [41, 34, 11], [30, 42, 11], [19, 50, 11], [41, 50, 11], [19, 65, 11], [41, 65, 11]],
+    10: [[19, 19, 11], [41, 19, 11], [30, 27, 11], [19, 34, 11], [41, 34, 11], [19, 50, 11], [41, 50, 11], [30, 57, 11], [19, 65, 11], [41, 65, 11]],
+  };
+
   /* ---------- figure (corpo intero o mezzo busto speculare) ---------- */
   function hatOf(kind, robe, x, y) {
     // y = sommità della testa
@@ -120,6 +129,8 @@
     if (kind === 'turban') return ell(x, y + 1, 11, 6, 'snow', 1.2) + line(`M${x - 9} ${y + 2}Q${x} ${y - 3} ${x + 9} ${y + 2}`, robe, 1.4) + circ(x, y - 4, 2, 'red', .8);
     if (kind === 'tyrol') return path(`M${x - 12} ${y + 3}H${x + 12}L${x + 7} ${y}L${x + 5} ${y - 8}H${x - 5}L${x - 7} ${y}Z`, 'green-2', 1.2) + line(`M${x - 6} ${y - 1}H${x + 6}`, 'red', 1.4) + path(`M${x + 5} ${y - 4}l6 -9l-3 10Z`, 'snow', .9);
     if (kind === 'beret') return ell(x + 1, y + 1, 12, 4.4, robe, 1.2) + circ(x + 1, y - 3.6, 1.6, robe, .9) + path(`M${x - 9} ${y + 2}l-3 7 3 -1Z`, 'gold', .8);
+    // berretto boiardo di pelliccia (mazzo russo): calotta alta col bordo di pelo
+    if (kind === 'boyar') return path(`M${x - 8} ${y + 2}C${x - 9} ${y - 10} ${x + 9} ${y - 10} ${x + 8} ${y + 2}Z`, robe, 1.2) + rect(x - 10.5, y + .4, 21, 4.4, 'tan', 1.1, 2.2) + each(5, (i) => circ(x - 8 + i * 4, y + 2.6, .7, 'wood', 0)) + circ(x, y - 7, 1.4, 'gold', .7);
     if (kind === 'helmet') return path(`M${x - 10} ${y + 5}C${x - 10} ${y - 7} ${x + 10} ${y - 7} ${x + 10} ${y + 5}Z`, 'grey', 1.2) + path(`M${x} ${y - 4}C${x + 4} ${y - 12} ${x + 10} ${y - 10} ${x + 12} ${y - 6}C${x + 8} ${y - 7} ${x + 4} ${y - 5} ${x + 2} ${y - 2}Z`, 'red', 1);
     return path(`M${x - 9.5} ${y + 9}C${x - 9} ${y + 1} ${x - 4} ${y - 1} ${x} ${y - 1}C${x + 4} ${y - 1} ${x + 9} ${y + 1} ${x + 9.5} ${y + 9}C${x + 6} ${y + 5} ${x + 3} ${y + 4} ${x} ${y + 6}C${x - 3} ${y + 4} ${x - 6} ${y + 5} ${x - 9.5} ${y + 9}Z`, 'hair', 1);
   }
@@ -127,6 +138,12 @@
     if (kind === 'tall') return path(`M${x - 9} ${y + 3}L${x - 10} ${y - 9}L${x - 4} ${y - 3}L${x} ${y - 12}L${x + 4} ${y - 3}L${x + 10} ${y - 9}L${x + 9} ${y + 3}Z`, 'gold', 1.2) + circ(x, y - 2, 1.5, 'red', 0);
     if (kind === 'round') return path(`M${x - 9} ${y + 3}V${y - 2}C${x - 9} ${y - 10} ${x + 9} ${y - 10} ${x + 9} ${y - 2}V${y + 3}Z`, 'red', 1.2) + line(`M${x} ${y + 3}V${y - 8}M${x - 9} ${y - 2}Q${x} ${y - 5} ${x + 9} ${y - 2}`, 'gold', 1.6) + circ(x, y - 9, 1.6, 'gold', .8) + rect(x - 10, y, 20, 3.4, 'gold', 1);
     if (kind === 'laurel') return each(5, (i) => ell(x - 8 + i * 4, y + .6, 1.6, 3, 'leaf', .8, -30 + i * 15)) + line(`M${x - 9} ${y + 3}Q${x} ${y - 1} ${x + 9} ${y + 3}`, 'green-2', 1);
+    // corona "di Monomaco" (mazzo russo): calotta d'oro a spicchi col bordo di pelliccia e la perla in cima
+    if (kind === 'monomakh') return path(`M${x - 8.6} ${y + 2}C${x - 9} ${y - 9} ${x + 9} ${y - 9} ${x + 8.6} ${y + 2}Z`, 'gold', 1.2) + line(`M${x - 4} ${y + 1}Q${x - 4} ${y - 6} ${x} ${y - 7.4}M${x + 4} ${y + 1}Q${x + 4} ${y - 6} ${x} ${y - 7.4}`, 'gold-2', .9)
+      + circ(x, y - 8.8, 1.6, 'red', .8) + rect(x - 10.4, y + .6, 20.8, 4.4, 'tan', 1.1, 2.2) + circ(x - 4, y - 2, .9, 'sky', 0) + circ(x + 4, y - 2, .9, 'sky', 0);
+    // kokošnik (mazzo russo): diadema a ventaglio con le perle
+    if (kind === 'kokoshnik') return path(`M${x - 10} ${y + 4}C${x - 11} ${y - 6} ${x - 5} ${y - 11} ${x} ${y - 11}C${x + 5} ${y - 11} ${x + 11} ${y - 6} ${x + 10} ${y + 4}Z`, 'red', 1.2) + path(`M${x - 7} ${y + 3}C${x - 7} ${y - 4} ${x - 3} ${y - 7.4} ${x} ${y - 7.4}C${x + 3} ${y - 7.4} ${x + 7} ${y - 4} ${x + 7} ${y + 3}`, 'none', 0).replace('fill="none"', `fill="none" stroke="${C('gold')}" stroke-width="1.4"`)
+      + each(5, (i) => circ(x - 8 + i * 4, y + 3.4, .9, 'snow', .4)) + circ(x, y - 3, 1.6, 'gold', .7);
     if (kind === 'tiara') return path(`M${x - 8} ${y + 3}Q${x} ${y - 6} ${x + 8} ${y + 3}Z`, 'gold', 1.1) + circ(x, y - 1, 1.6, 'sky', .7) + circ(x - 4, y + 1, 1, 'red', 0) + circ(x + 4, y + 1, 1, 'red', 0);
     return path(`M${x - 10.5} ${y + 4}L${x - 9} ${y - 7}L${x - 4.5} ${y - 1}L${x} ${y - 9.5}L${x + 4.5} ${y - 1}L${x + 9} ${y - 7}L${x + 10.5} ${y + 4}Z`, 'gold', 1.2)
       + circ(x, y - 1, 1.6, 'red', 0) + circ(x - 6.5, y + 1, 1.1, 'blue', 0) + circ(x + 6.5, y + 1, 1.1, 'blue', 0);
@@ -167,7 +184,7 @@
     out += circ(30, 16, 8, 'skin', 1.1);
     if (kind === 'king') out += path('M22.6 17.6C22.6 26 37.4 26 37.4 17.6C35 21 25 21 22.6 17.6Z', o.beard || 'snow', 1) + face(30, 15.4, .78, false) + crownOf(o.crown, 30, 7.6);
     else if (kind === 'queen') out += path('M22.4 14C23 8 27 6.6 30 6.6C33 6.6 37 8 37.6 14C35 11 25 11 22.4 14Z', o.hair || 'hair', 1) + face(30, 15.6, .78) + crownOf(o.qcrown || 'tiara', 30, 6.6);
-    else out += face(30, 16, .78) + hatOf(o.hat === 'feather' ? 'feather' : 'cap', robe, 30, 5.6);
+    else out += face(30, 16, .78) + hatOf(o.hat === 'feather' || o.hat === 'boyar' ? o.hat : 'cap', robe, 30, 5.6);
     return out + sym(48, 13, 10);
   }
 
@@ -196,7 +213,7 @@
   }
 
   /* ---------- mazzo con semi italiani (spagnoli separati o italiani intrecciati) ---------- */
-  HH.deckKit = { DENARI, COPPE, BASTONI, SPADE, FRENCH, GERMAN, PIPS, FPIPS, figure, bust, back, at };
+  HH.deckKit = { DENARI, COPPE, BASTONI, SPADE, FRENCH, GERMAN, PIPS, FPIPS, RPIPS, figure, bust, back, at };
 
   HH.deckKit.italian = function (o) {
     const SUITS = ['denari', 'coppe', 'bastoni', 'spade'];
@@ -290,6 +307,38 @@
     return {
       id: o.id, name: o.name, system: 'german', suits: SUITS, ranks: [1, 2, 3, 4, 5, 6, 7, 'unter', 'ober', 're'],
       draw, back: () => back(o.back), label: (s, r) => (FIG[r] ? FIG[r][0] : r === 1 ? 'A' : String(r)), value: (r) => (FIG[r] ? FIG[r][2] : r),
+      symbol: (s, size = 20) => sym(s, 0, 0, size), robe,
+    };
+  };
+
+  /* ---------- mazzo russo da 36 carte (semi francesi: 6–10, Fante, Donna, Re, Asso) ----------
+   * Figure a due teste come nelle carte "Atlas" (disegno nuovo): berretto boiardo, kokošnik, corona di pelliccia.
+   * Indici in cirillico come sulle carte russe: В (valet), Д (dama), К (korol'), Т (tuz); label(s, r) dà J Q K A
+   * (per le altre lingue) e le lettere cirilliche con la lingua 'ru'. value(r): 6…14, la forza nel durak. */
+  HH.deckKit.russian = function (o) {
+    const SUITS = ['cuori', 'quadri', 'fiori', 'picche'];
+    const ink = Object.assign({ cuori: 'red', quadri: 'red', fiori: 'black', picche: 'black' }, o.ink);
+    const sym = (s, x, y, size) => at(x, y, size, 0, FRENCH[s]((1.15 * 20) / size, ink[s]));
+    const robe = Object.assign({ cuori: 'red', quadri: 'gold', fiori: 'blue', picche: 'purple' }, o.robe);
+    const fig = Object.assign({ hat: 'boyar', crown: 'monomakh', qcrown: 'kokoshnik', beard: 'hair', medal: true }, o.figures);
+    const FIG = { fante: ['J', 'В', 'page', 11], donna: ['Q', 'Д', 'queen', 12], re: ['K', 'К', 'king', 13], asso: ['A', 'Т', '', 14] };
+    const frame = o.frame ? rect(3.5, 3.5, 53, 73, 'none', 0, 4).replace('fill="none"', `fill="none" stroke="${C(o.frame)}" stroke-width="1.4"`) : '';
+    // ornamento dell'asso: corona di foglie e fiorellini attorno al seme
+    const wreath = (s) => each(12, (i) => { const a = i * Math.PI / 6, x = 30 + 17 * Math.sin(a), y = 42 - 19 * Math.cos(a); return i % 3 ? ell(x, y, 2, 3.4, 'leaf', .7, i * 30) : circ(x, y, 2.2, ink[s] === 'red' ? 'gold' : 'red', .7); });
+    function draw(suit, rank) {
+      const sy = (x, y, size) => sym(suit, x, y, size);
+      if (rank === 'asso') return ix(FIG.asso[1]) + wreath(suit) + sym(suit, 30, 42, 26);
+      if (FIG[rank]) {
+        const [, cyr, kind] = FIG[rank];
+        const half = g(bust(kind, fig, robe[suit], sy), 'translate(30 40) scale(.84) translate(-30 -40)');
+        return frame + rect(5, 5, 50, 70, 'none', 0, 3).replace('fill="none"', `fill="none" stroke="${C(robe[suit])}" stroke-width="1.2"`) + half + g(half, 'rotate(180 30 40)')
+          + path('M6 40H54', 'none', 0).replace('fill="none"', `fill="none" stroke="${C(o.trim || 'gold')}" stroke-width="1.4" stroke-dasharray="2 1.4"`) + ix(cyr);
+      }
+      return frame + ix(rank) + RPIPS[rank].map(([x, y, z]) => g(sym(suit, x, y, z), y > 50 ? `rotate(180 ${x} ${y})` : '')).join('');
+    }
+    return {
+      id: o.id, name: o.name, system: 'russian', suits: SUITS, ranks: [6, 7, 8, 9, 10, 'fante', 'donna', 're', 'asso'],
+      draw, back: () => back(o.back), label: (s, r, code) => (FIG[r] ? FIG[r][code === 'ru' ? 1 : 0] : String(r)), value: (r) => (FIG[r] ? FIG[r][3] : r),
       symbol: (s, size = 20) => sym(s, 0, 0, size), robe,
     };
   };

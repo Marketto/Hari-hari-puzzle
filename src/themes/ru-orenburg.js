@@ -1,0 +1,24 @@
+/* Tema "Oblast' di Orenburg", distretto del Volga: lo scialle di piuma d'Orenburg e la sua capra, il ponte sull'Ural fra
+ * Europa e Asia, il Caravanserraglio, il lago salato di Sol'-Ileck e le sue angurie, il diaspro di Orsk, la pineta di
+ * Buzuluk, la volpe corsac, la steppa della riserva, la cattedrale di San Nicola, l'otarda, il fuso. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-orenburg', [
+    ['ural-bridge', () => P.sea({ y: 56, fill: 'sea-2', bottom: 75 }) + rect(4, 46, 52, 4, 'snow', 1.1) + each(9, (i) => line(`M${6 + i * 6} 46v-6`, 'grey-2', 1)) + line('M4 40h52', 'grey-2', 1) + R.obelisk({ x: 30, base: 46, h: 22, w: 5, fill: 'snow', top: 'gold' }), 'Ural bridge between Europe and Asia', 'Il ponte sull\'Ural fra Europa e Asia', 'Мост через Урал: Европа — Азия'],
+    ['caravanserai', () => rect(6, 46, 40, 22, 'cream', 1.2) + P.arches(8, 52, 36, 16, 4, { fill: 'cream', hole: 'sky' }) + R.mosque({ x: 26, base: 46, w: 14, h: 0.1, minarets: 1, mh: 54, dome: 'sky', fill: 'snow' }).replace(/<path d="M[^"]*" fill="var\(--th-snow\)" stroke[^>]*\/><rect[^>]*\/>$/, '') + P.ground(70, 'grass'), 'Orenburg Caravanserai', 'Il Caravanserraglio di Orenburg', 'Караван-сарай'],
+    ['nikolsky-orenburg', () => R.church({ x: 30, base: 70, w: 36, h: 24, wall: 'snow', dome: 'blue', domes: 5, stars: 'gold', drum: 1.1 }), 'St Nicholas Cathedral of Orenburg', 'Cattedrale di San Nicola a Orenburg', 'Никольский собор'],
+    ['sol-iletsk', () => P.lake({ x: 30, y: 56, rx: 24, ry: 10, fill: 'lagoon' }) + each(4, (i) => P.person({ x: 16 + i * 9, base: 56, k: .22, robe: ['red', 'yellow', 'blue', 'pink'][i], hat: 'none', mood: 'happy' })) + path('M4 70Q30 64 56 70V74H4Z', 'snow', 1), 'Sol-Iletsk salt lake', 'Il lago salato di Sol\'-Ileck', 'Соль-Илецк'],
+    ['down-shawl', () => R.cloth({ kind: 'down' }), 'Orenburg down shawl', 'Lo scialle di piuma d\'Orenburg', 'Оренбургский пуховый платок'],
+    ['orenburg-goat', () => R.beast({ x: 32, y: 46, k: 1.15, fill: 'grey', belly: 'smoke', horns: 'goat', beard: 'grey', ears: 'point', tail: 'short', legs: 'grey-2' }) + each(5, (i) => path(`M${22 + i * 5} 38q2 -3 4 0`, 'none', .8)) + R.steppe({ y: 66 }), 'Orenburg down goat', 'La capra da piumino d\'Orenburg', 'Оренбургская пуховая коза'],
+    ['iletsk-watermelon', () => R.veg({ kind: 'watermelon', x: 30, y: 40 }) + P.plate({ x: 30, y: 62, rx: 22, ry: 6 }), 'Sol-Iletsk watermelon', 'Anguria di Sol\'-Ileck', 'Соль-илецкий арбуз'],
+    ['orsk-jasper', () => R.gem({ kind: 'jasper', x: 30, y: 42 }), 'Orsk jasper', 'Diaspro di Orsk', 'Орская яшма'],
+    ['buzuluk-forest', () => [10, 22, 34, 46].map((x, i) => P.tree({ x, base: 70, h: 46 + (i % 2) * 6, kind: 'pine', fill: 'cypress' })).join('') + P.ground(70, 'sand'), 'Buzuluk pine forest', 'La pineta di Buzuluk', 'Бузулукский бор'],
+    ['korsak', () => R.beast({ x: 32, y: 46, k: 1.1, fill: 'sand', belly: 'cream', ears: 'point', tail: 'bushy', legs: 'tan', snout: 'long' }) + line('M47 46l6 -6', 'none', 0) + R.steppe({ y: 64, fill: 'sand', grass: 'olive' }), 'Corsac fox of the steppe', 'Volpe corsac della steppa', 'Корсак'],
+    ['orenburg-steppe', () => R.steppe({ y: 54, fill: 'grass', grass: 'gold' }) + R.steppe({ y: 64, fill: 'sand', grass: 'olive' }) + P.sun(44, 22, 6) + R.bird2({ x: 18, y: 26, k: .3, kind: 'eagle', fill: 'wood' }), 'Orenburg steppe reserve', 'La steppa della riserva di Orenburg', 'Оренбургская степь'],
+    ['bustard', () => g(path('M-14 6C-16 -4 -8 -10 2 -8L10 -4C16 0 16 8 10 12C0 16 -12 14 -14 6Z', 'tan', 1.3) + dots([[-6, 0], [0, -2], [6, 2], [0, 6]], 1.2, 'wood-2') + line('M-8 -6C-10 -16 -6 -22 -2 -22', 'grey', 3) + circ(-2, -23, 3.2, 'grey', 1) + path('M-5 -23l-4 1 4 1Z', 'gold', .6) + line('M-4 -20l-4 4M-2 -20l-2 5', 'snow', .7) + line('M-4 14v8M2 14v8', 'gold', 1.4), 'translate(32 42)') + R.steppe({ y: 66 }), 'Great bustard', 'Otarda', 'Дрофа'],
+    ['down-spindle', () => P.bowl({ x: 18, y: 54, w: 20, h: 10, fill: 'wood', band: '', food: 'snow' }) + each(4, (i) => circ(12 + i * 4, 52, 3, 'snow', .6)) + line('M40 20V64', 'wood', 2) + ell(40, 56, 7, 3, 'wood-2', 1) + ell(40, 38, 6, 8, 'snow', 1) + line('M34 34L22 48', 'smoke', 1), 'Spindle and goat down', 'Il fuso e la piuma di capra', 'Веретено и козий пух'],
+    ['orenburg-yurt', () => R.yurt({ x: 30, base: 68, w: 40, h: 14, fill: 'cream', band: 'red', roof: 'snow' }) + R.steppe({ y: 70, fill: 'sand' }), 'Kazakh yurt of the Orenburg steppe', 'Jurta kazaka della steppa di Orenburg', 'Казахская юрта'],
+    ['orenburg-pie', () => P.plate({ x: 30, y: 60, rx: 24, ry: 8 }) + R.pie({ kind: 'round', x: 30, y: 52, fill: 'crust', inner: 'saffron' }), 'Orenburg pumpkin vatrushka', 'Vatruška alla zucca di Orenburg', 'Оренбургская ватрушка с тыквой'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,0 +1,25 @@
+/* Tema "Oblast' di Samara", distretto del Volga: il teatro drammatico, il monumento della Barca (Lad'ja), il razzo Sojuz,
+ * il monastero di Iver, i monti Žiguli, l'ansa di Samara (Samarskaja Luka), i Burlaki di Repin a Širjaevo, il lungofiume,
+ * il kurgan Molodeckij, la diga di Togliatti, Buratino di Aleksej Tolstoj, il cioccolato, la birra, il lucioperca, la
+ * spiaggia. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-samara', [
+    ['samara-theatre', () => rect(10, 38, 40, 30, 'brick', 1.2) + R.ktower({ x: 10, base: 68, w: 8, h: 36, fill: 'brick', roof: 'green', top: 'tent', merlon: '' }) + R.ktower({ x: 50, base: 68, w: 8, h: 36, fill: 'brick', roof: 'green', top: 'tent', merlon: '' }) + path('M18 38L30 28L42 38Z', 'brick', 1.1) + P.arches(16, 52, 28, 16, 3, { fill: 'brick', hole: 'wood-2' }), 'Samara Drama Theatre', 'Teatro drammatico di Samara', 'Самарский драмтеатр'],
+    ['ladya', () => P.sea({ y: 62, fill: 'sea', foam: false }) + rect(10, 56, 40, 6, 'stone', 1) + path('M12 44H48L44 54H16Z', 'copper', 1.2) + line('M48 44C52 38 52 32 48 28', 'copper', 2) + line('M28 44V16', 'copper', 1.4) + path('M28 18Q40 26 40 40H28Z', 'copper', 1) + line('M12 44C8 38 10 32 14 30', 'copper', 2), 'Ladya (Rook) monument', 'Monumento della Barca (Lad\'ja)', 'Памятник «Ладья»'],
+    ['soyuz', () => rect(18, 62, 24, 8, 'stone', 1.2) + R.rocket({ x: 30, base: 62, h: 54, fill: 'snow', trim: 'grey', flame: false }), 'Soyuz rocket monument', 'Monumento al razzo Sojuz', 'Ракета «Союз»'],
+    ['iversky-samara', () => R.church({ x: 24, base: 70, w: 28, h: 22, wall: 'snow', dome: 'blue', domes: 5, stars: 'snow' }) + R.belfry({ x: 48, base: 70, w: 9, h: 44, tiers: 3, top: 'onion', dome: 'blue' }), 'Iversky Convent of Samara', 'Monastero di Iver a Samara', 'Иверский монастырь'],
+    ['zhiguli', () => P.sea({ y: 60, fill: 'sea-2' }) + path('M4 60L10 40L22 32L32 38L44 28L56 36V60Z', 'leaf', 1.2) + R.taiga({ y: 50, n: 5, h: 12, fill: 'cypress' }), 'Zhiguli mountains on the Volga', 'I monti Žiguli sul Volga', 'Жигулёвские горы'],
+    ['samarskaya-luka', () => path('M4 20H56V72H4Z', 'grass', 1.2) + path('M12 20C12 50 48 50 48 20H40C40 40 20 40 20 20Z', 'sea-2', 1.1) + R.taiga({ y: 40, n: 2, h: 12, x1: 22, x2: 38, fill: 'cypress' }), 'Samarskaya Luka, the Volga bend', 'Samarskaja Luka, l\'ansa del Volga', 'Самарская Лука'],
+    ['burlaki', () => path('M4 60Q30 54 56 62V72H4Z', 'sand', 1.1) + P.sea({ y: 40, fill: 'sea', bottom: 54 }) + each(4, (i) => P.person({ x: 12 + i * 10, base: 64 - i, k: .38, robe: ['wood', 'tan', 'grey', 'wood-2'][i], hat: 'cap', hatFill: 'wood-2', mood: 'smile' })) + line('M12 50L56 34', 'wood-2', .8), "Repin's Barge Haulers at Shiryaevo", 'I Burlaki sul Volga di Repin a Širjaevo', '«Бурлаки на Волге», Ширяево'],
+    ['molodetsky', () => P.sea({ y: 62, fill: 'sea' }) + path('M4 62L18 36L30 26L40 34L56 62Z', 'olive', 1.2) + path('M30 26L40 34L44 62H34Z', 'stone-2', 1) + P.cloud(14, 18, .7), 'Molodetsky Kurgan', 'Il kurgan Molodeckij', 'Молодецкий курган'],
+    ['zhiguli-dam', () => P.sea({ y: 30, fill: 'sea-2', bottom: 44 }) + rect(4, 42, 52, 12, 'stone', 1.2) + each(8, (i) => rect(6 + i * 6.2, 54, 4, 8, 'grey', .8)) + P.sea({ y: 62, fill: 'sea', foam: true }) + line('M4 42h52', 'grey-2', 1), 'Zhiguli hydroelectric dam, Tolyatti', 'La diga di Togliatti sul Volga', 'Жигулёвская ГЭС'],
+    ['buratino', () => P.person({ x: 30, base: 74, k: 1.05, robe: 'red', hat: 'cone', hatFill: 'snow', hair: 'hair' }) + path('M22 41L8 39L22 44Z', 'skin', 1) + line('M28 18h4', 'red', 1.4) + path('M42 58l8 -4 2 3-8 3Z', 'gold', .9) + circ(52, 55, 2.4, 'none', 1.2), 'Buratino of Aleksey Tolstoy', 'Buratino di Aleksej Tolstoj', 'Буратино'],
+    ['samara-chocolate', () => R.candy({ kind: 'bar', fill: 'red', fill2: 'gold' }), 'Samara chocolate', 'Cioccolato di Samara', 'Самарский шоколад'],
+    ['samara-beer', () => P.glass({ x: 26, base: 70, h: 40, w: 22, kind: 'tumbler', drink: 'honey' }) + path('M15 30C15 24 37 24 37 30Z', 'snow', 1) + path('M37 38c8 0 8 16 0 16', 'none', 2), 'Samara beer', 'Birra di Samara', 'Самарское пиво'],
+    ['volga-sudak-samara', () => R.soup({ soup: 'shurpa', garnish: 'lemon', band: 'red', bowl: 'cream' }), 'Volga fish soup', 'Zuppa di pesce del Volga', 'Волжская уха'],
+    ['samara-beach', () => P.sea({ y: 40, fill: 'sea-2', bottom: 56 }) + path('M4 54Q30 50 56 54V72H4Z', 'sand', 1.1) + path('M14 54V36', 'wood', 1.4) + path('M6 40Q14 30 22 40Z', 'red', 1) + P.sun(44, 20, 6) + P.person({ x: 38, base: 66, k: .3, robe: 'sky', hat: 'cap', hatFill: 'yellow' }), 'Samara Volga beach', 'La spiaggia sul Volga a Samara', 'Самарский пляж'],
+    ['samara-stalin-skyscraper', () => rect(14, 34, 32, 36, 'cream', 1.2) + P.windows(17, 38, 26, 28, 5, 4, { ww: 2.4, wh: 4 }) + R.ktower({ x: 30, base: 34, w: 10, h: 10, fill: 'cream', merlon: '', top: 'spire', roof: 'gold' }) + P.ground(70, 'grass'), 'Samara Railway Station tower', 'La torre della stazione di Samara', 'Самарский вокзал'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

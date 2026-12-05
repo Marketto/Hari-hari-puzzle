@@ -1,0 +1,24 @@
+/* Tema "Oblast' di Rjazan'", distretto Centrale: il cremlino di Rjazan', Konstantinovo (paese di Esenin) e i covoni
+ * sull'Oka, Solotča, il minareto di Kasimov, la Meščëra, il cane di Pavlov, la ceramica di Skopin, il merletto di Michajlov,
+ * i "funghi con gli occhi" del modo di dire. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-ryazan', [
+    ['ryazan-kremlin', () => R.church({ x: 24, base: 70, w: 30, h: 24, wall: 'snow', dome: 'blue', stars: 'gold', domes: 5, dome2: 'gold' }) + R.belfry({ x: 50, base: 70, w: 10, h: 60, tiers: 4, top: 'spire', dome: 'gold', spire: .4, fill: 'snow' }), 'Ryazan Kremlin', 'Cremlino di Rjazan\'', 'Рязанский кремль'],
+    ['konstantinovo', () => R.isba({ x: 30, base: 66, w: 32, h: 16, fill: 'wood', roof: 'wood-2', shutter: 'blue' }) + P.ground(66, 'grass') + R.birch({ x: 52, base: 68, h: 36 }) + path('M4 70H56V74H4Z', 'grass', .8), "Konstantinovo, Yesenin's birthplace", 'Konstantinovo, paese di Esenin', 'Константиново, родина Есенина'],
+    ['solotcha', () => R.kwall({ x1: 4, x2: 56, y: 56, base: 70, fill: 'snow', merlon: '' }) + R.church({ x: 28, base: 56, w: 24, h: 14, wall: 'snow', dome: 'green', domes: 5 }) + R.ktower({ x: 52, base: 70, w: 7, h: 26, fill: 'snow', roof: 'green', top: 'onion' }), 'Solotcha Monastery', 'Monastero di Solotča', 'Солотчинский монастырь'],
+    ['kasimov-minaret', () => R.mosque({ x: 22, base: 70, w: 22, h: 14, minarets: 1, mh: 54, dome: 'green', fill: 'snow', domeH: .7 }) + P.ground(70, 'grass'), 'Khan\'s Mosque minaret, Kasimov', 'Minareto della moschea del Khan a Kasimov', 'Ханская мечеть в Касимове'],
+    ['meshchera', () => P.lake({ x: 30, y: 58, rx: 24, ry: 8, fill: 'sea-2' }) + R.taiga({ y: 52, n: 5, h: 22 }) + each(4, (i) => line(`M${12 + i * 10} 64v-5`, 'green-2', 1) + ell(12 + i * 10, 58, 1.2, 2.4, 'wood-2', 0)), 'Meshchera forests and marshes', 'Boschi e paludi della Meščëra', 'Мещёра'],
+    ['pavlov-dog', () => R.beast({ x: 32, y: 46, k: 1.15, fill: 'snow', ears: 'point', tail: 'bushy', legs: 'snow' }) + dots([[30, 42], [36, 46], [24, 46]], 2, 'tan') + R.bell({ x: 50, y: 14, w: 10 }) + line('M50 14V8', 'wood-2', 1), "Pavlov's dog", 'Il cane di Pavlov', 'Собака Павлова'],
+    ['skopin', () => g(path('M-12 20C-16 8 -14 -4 -6 -10L-8 -18H8L6 -10C14 -4 16 8 12 20Z', 'olive', 1.3) + path('M-6 -10C-10 -18 -20 -16 -18 -8C-16 -4 -12 -6 -12 -8', 'none', 1.4) + line('M-10 4q10 -6 20 0M-10 12q10 -6 20 0', 'honey', 1.4) + path('M8 -16C14 -24 22 -20 18 -12L12 -12Z', 'olive', 1) + circ(16, -18, .9, 'ink', 0), 'translate(30 46)'), 'Skopin glazed ceramics', 'Ceramica invetriata di Skopin', 'Скопинская керамика'],
+    ['mikhaylov-lace', () => rect(10, 18, 40, 50, 'snow', 1.2) + each(3, (r) => each(3, (c) => path(`M${18 + c * 12} ${28 + r * 14}l5 -5 5 5-5 5Z`, r === 1 ? 'red' : 'snow', .8))) + each(10, (i) => path(`M${10 + i * 4} 68l2 4 2 -4`, 'snow', .7)), 'Mikhaylov coloured lace', 'Merletto colorato di Michajlov', 'Михайловское кружево'],
+    ['mushrooms-eyes', () => R.mushroom({ kind: 'porcini', x: 24, base: 70 }) + path('M34 70C33 64 34 60 35 58H43C44 60 45 64 44 70Z', 'cream', 1.1) + path('M30 58C30 46 48 46 48 58Z', 'red', 1.2) + P.eyes(39, 64, .6) + P.eyes(24, 46, .9), 'Ryazan mushrooms "with eyes"', 'I funghi "con gli occhi" di Rjazan\'', 'Рязанские грибы с глазами'],
+    ['shchi', () => R.soup({ soup: 'cabbage', garnish: 'cream', band: 'red' }), 'Shchi cabbage soup', 'Šči, zuppa di cavolo', 'Щи'],
+    ['yesenin-birch', () => R.birch({ x: 30, base: 70, h: 56, leaf: 'gold' }) + R.flake(12, 20, 3.6) + R.flake(48, 16, 3) + P.ground(70, 'snow'), 'Yesenin\'s white birch', 'La betulla bianca di Esenin', 'Белая берёза Есенина'],
+    ['oka-haystacks', () => P.sea({ y: 62, fill: 'sea', foam: false }) + path('M4 62V46Q30 40 56 46V62Z', 'grass', 1.1) + [[16, 46, 10], [34, 44, 12], [48, 47, 8]].map(([x, y, w]) => path(`M${x - w / 2} ${y}C${x - w / 2} ${y - w * 1.4} ${x + w / 2} ${y - w * 1.4} ${x + w / 2} ${y}Z`, 'honey', 1.1) + line(`M${x} ${y - w * 1.05}v-3`, 'wood-2', 1)).join(''), 'Haystacks on the Oka meadows', 'Covoni sui prati dell\'Oka', 'Стога на Оке'],
+    ['pra-canoe', () => R.river({ fill: 'sea-2', bank: 'leaf' }) + g(path('M-12 0Q0 5 12 0Q0 2 -12 0Z', 'red', 1.1) + P.person({ x: 0, base: 0, k: .22, robe: 'yellow', hat: 'cap', hatFill: 'red' }), 'translate(29 42) rotate(20)'), 'Canoe on the Pra river', 'Canoa sul fiume Pra', 'Сплав по Пре'],
+    ['cranberry-meshchera', () => R.berries({ kind: 'cranberry' }), 'Meshchera bog cranberries', 'Mirtilli rossi della Meščëra', 'Мещёрская клюква'],
+    ['ryazan-embroidery', () => R.cloth({ kind: 'towel', fill: 'red', fill2: 'wine' }), 'Ryazan red embroidery', 'Ricamo rosso di Rjazan\'', 'Рязанская вышивка'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

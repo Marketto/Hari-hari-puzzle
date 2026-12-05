@@ -2,7 +2,7 @@
  *
  * HH.audio.unlock()            al primo tocco (i browser bloccano l'audio prima di un gesto)
  * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong')
- * HH.music.variant(id, alt)    il brano id suona come alt (null = di nuovo il suo): tessere siciliane di Hari Mahjong
+ * HH.music.variant(id, alt)    il brano id suona come alt (null = di nuovo il suo): tessere siciliane e russe di Hari Mahjong
  * HH.music.setIntensity(p)     0..1 = quanto manca alla soluzione; gli strumenti entrano a strati:
  *                                 0    melodia + pad
  *                                 .12+ basso          .38+ percussioni
@@ -97,6 +97,16 @@
       b.connect(env(d, t, 0.004, v, e));
       osc(b, 'square', f, t, e);
       osc(b, 'triangle', f * 2, t, e, 6);
+    },
+    // balalajka: pizzico brillante ribattuto a tremolo (tremolo sulle note lunghe), come la balalajka russa
+    balalaika(d, f, t, dur, v) {
+      const n = Math.max(1, Math.min(6, Math.round(dur / 0.09)));
+      for (let i = 0; i < n; i++) {
+        const tt = t + i * 0.09, e = tt + 0.16, vv = v * (i ? 0.55 : 1);
+        const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 1.4; b.frequency.value = f * 3;
+        b.connect(env(d, tt, 0.003, vv, e));
+        osc(b, 'sawtooth', f, tt, e); osc(b, 'triangle', f * 2.01, tt, e);
+      }
     },
     koto(d, f, t, dur, v) {
       const e = t + 1.2 + dur * 0.4;
@@ -324,6 +334,14 @@
       chords: [6, 3, 4, 3, 6, 4, 5, 1], bass: 'R . F R . F O .',
       mel: ['6 . 7 8 7 . 6 .', '5 . 6 7 5 - - .', '4 . 6 8 6 . 4 3', '5 - 3 . 5 - - .',
         '6 8 10 . 9 8 7 .', '8 . 6 4 6 . 8 .', '7 . 5 . 2 4 5 .', '8 . 5 . 1 - - .'],
+    },
+    // variante russa (temi russi): danza in minore naturale (sesto grado come tonica minore), balalajka a tremolo e
+    // carillon, basso che cammina come una kalinka lenta che accelera nel ritornello
+    mahjongRussia: {
+      bpm: 104, root: 62, lead: 'balalaika', arp: 'musicbox', swing: 0.08, perc: 'lullaby',
+      chords: [6, 3, 4, 6, 6, 2, 3, 1], bass: 'R . F . R . F .',
+      mel: ['6 . 6 7 8 . 7 6', '5 . 5 6 7 - - .', '4 . 4 5 6 . 5 4', '3 - 6 . 6 - - .',
+        '10 . 9 8 9 . 8 7', '8 . 7 6 4 - - .', '5 . 6 7 8 7 6 5', '8 . 5 . 1 - - .'],
     },
     lantern: {
       bpm: 76, root: 62, lead: 'koto', arp: 'koto', swing: 0, perc: 'night',

@@ -1,0 +1,25 @@
+/* Tema "Oblast' di Kurgan", distretto degli Urali: il monastero fortificato di Dalmatovo, i kurgan che danno il nome alla
+ * città, la cattedrale di Aleksandr Nevskij, la casa-museo dei decabristi, il Tobol, il lago Medvež'e coi suoi fanghi e
+ * l'artemia, le oche di Šadrinsk, i boschetti di betulle della steppa boscosa, l'autobus di Kurgan, il luccio, la pesca sul
+ * ghiaccio, il miele, il cervo dei Sarmati. docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-kurgan', [
+    ['dalmatovo', () => R.kwall({ x1: 4, x2: 56, y: 50, base: 70, fill: 'snow', merlon: 'square' }) + R.ktower({ x: 8, base: 70, w: 9, h: 28, fill: 'snow', roof: 'green', top: 'cone', merlon: '' }) + R.ktower({ x: 52, base: 70, w: 9, h: 28, fill: 'snow', roof: 'green', top: 'cone', merlon: '' }) + R.church({ x: 30, base: 50, w: 20, h: 12, domes: 5, dome: 'green' }), 'Dalmatovo Dormition Monastery', 'Monastero della Dormizione di Dalmatovo', 'Далматовский монастырь'],
+    ['kurgan-mound', () => P.sun(44, 20, 5) + path('M4 66Q30 30 56 66Z', 'grass', 1.2) + R.steppe({ y: 66, fill: 'sand' }) + R.obelisk({ x: 30, base: 46, h: 10, w: 3, fill: 'stone', top: 'stone' }), 'Ancient kurgan that named the city', 'L\'antico kurgan che dà il nome alla città', 'Курган'],
+    ['nevsky-kurgan', () => R.church({ x: 30, base: 70, w: 34, h: 24, wall: 'snow', dome: 'blue', domes: 5, stars: 'gold', trim: 'brick' }), 'Alexander Nevsky Cathedral of Kurgan', 'Cattedrale di Aleksandr Nevskij a Kurgan', 'Александро-Невский собор'],
+    ['decembrists-kurgan', () => R.isba({ x: 30, base: 68, w: 36, h: 18, fill: 'wood-2', roof: 'grey', trim: 'snow', shutter: 'wood' }) + R.flake(10, 16, 3.6) + P.ground(70, 'snow'), 'Decembrists house-museum', 'Casa-museo dei decabristi', 'Дом-музей декабристов'],
+    ['tobol', () => path('M4 20H56V72H4Z', 'olive', 1.2) + path('M8 20C26 30 14 46 30 54S44 66 40 72H50C52 62 40 52 36 44S30 28 20 20Z', 'sea-2', 1.1) + R.birch({ x: 46, base: 40, h: 18 }), 'Tobol river', 'Fiume Tobol', 'Река Тобол'],
+    ['medvezhye', () => P.lake({ x: 30, y: 54, rx: 24, ry: 10, fill: 'pink' }) + line('M12 52q8 -2 16 1M32 56q8 -2 14 0', 'snow', 1.2) + rect(16, 62, 28, 8, 'wood-2', 1, 3) + P.person({ x: 30, base: 62, k: .26, robe: 'black', hat: 'none', mood: 'happy' }), 'Lake Medvezhye healing mud', 'I fanghi del lago Medvež\'e', 'Озеро Медвежье'],
+    ['artemia', () => P.sea({ y: 20, fill: 'pinkstone', bottom: 72 }) + g(path('M-14 0C-10 -4 8 -4 14 0C8 4 -10 4 -14 0Z', 'pink', 1.1) + each(8, (i) => line(`M${-8 + i * 2.4} 2l-1 5`, 'pink', .8)) + circ(-12, -1, 1, 'ink', 0) + line('M14 0l6 -3M14 0l6 3', 'pink', 1), 'translate(30 44) scale(1.3)'), 'Artemia brine shrimp', 'Artemia, il gamberetto delle saline', 'Артемия'],
+    ['shadrinsk-goose', () => R.bird2({ x: 30, y: 44, k: 1.15, kind: 'goose', fill: 'snow' }).replace(/var\(--th-black\)/g, 'var(--th-snow)') + P.ground(66, 'grass'), 'Shadrinsk goose', 'L\'oca di Šadrinsk', 'Шадринский гусь'],
+    ['birch-kolki', () => [[14, 66, 30], [24, 64, 38], [36, 66, 34], [46, 64, 30]].map(([x, b, h]) => R.birch({ x, base: b, h })).join('') + R.steppe({ y: 66, fill: 'grass', grass: 'green-2' }), 'Birch groves of the forest-steppe', 'Boschetti di betulle della steppa boscosa', 'Берёзовые колки'],
+    ['kurgan-bus', () => rect(6, 34, 48, 26, 'yellow', 1.3, 4) + each(5, (i) => rect(9 + i * 8.6, 38, 7, 8, 'sky', .8, 1)) + rect(46, 46, 6, 12, 'sky', .8) + circ(16, 60, 5, 'black', 1.1) + circ(44, 60, 5, 'black', 1.1) + line('M6 50h40', 'red', 1.6) + P.ground(66, 'grey'), 'Kurgan bus', 'Lo scuolabus di Kurgan', 'Курганский автобус'],
+    ['kurgan-pike', () => P.fish({ x: 30, y: 40, len: 46, fill: 'olive' }) + dots([[22, 38], [30, 36], [38, 40], [26, 42]], 1.4, 'cream') + line('M8 42l-4 0', 'olive', 2) + P.waves(62, 8, 52, 'sea', 1.4), 'Tobol pike', 'Il luccio del Tobol', 'Щука'],
+    ['ice-fishing', () => path('M4 50H56V72H4Z', 'ice', 1.2) + ell(30, 60, 6, 2.4, 'sea-2', 1) + P.person({ x: 20, base: 58, k: .5, robe: 'red', hat: 'cap', hatFill: 'grey' }) + line('M26 44L32 58', 'wood', 1.2) + R.flake(46, 22, 4), 'Ice fishing on the lakes', 'Pesca sul ghiaccio', 'Подлёдная рыбалка'],
+    ['kurgan-honey', () => R.honey({ kind: 'comb', x: 30, base: 70 }), 'Forest-steppe honeycomb', 'Favo di miele della steppa boscosa', 'Сотовый мёд'],
+    ['sarmatian-deer', () => circ(30, 42, 20, 'gold', 1.3) + R.beast({ x: 32, y: 46, k: .7, fill: 'gold-2', antlers: 'maral', ears: 'point', legs: 'gold-2' }) + P.sparkle(48, 22, 2.4), 'Sarmatian gold deer plaque', 'Placca d\'oro sarmatica col cervo', 'Сарматский олень'],
+    ['kurgan-sunflower-oil', () => P.bottle({ x: 24, base: 70, h: 50, w: 14, fill: 'honey', label: 'snow', kind: 'wine', cap: 'gold' }) + P.flower({ x: 44, y: 36, r: 9, petals: 12, fill: 'yellow', center: 'wood-2', w: .6 }) + line('M44 46V70', 'green-2', 1.6), 'Sunflower oil', 'Olio di girasole', 'Подсолнечное масло'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

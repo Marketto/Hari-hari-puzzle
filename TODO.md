@@ -7,10 +7,10 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [ ] Temi regionali russi (branch `wip/themes-ru`): 85 soggetti federali per distretto (Crimea e Sebastopoli nel gruppo a parte "territorio conteso"), mazzo russo da 36 carte, primitive russe, sezione Russia nell'elenco delle tessere di Hari Mahjong, variante russa del brano; 97 chiavi i18n da far rivedere (`i18n-translator`). Vedi docs/themes.md
 
 ## Prossimo
 - [ ] Hari Mahjong su telefono vero: leggibilità delle tessere in verticale sulle forme grandi (tartaruga, Etna)
-- [ ] Temi regionali (src/themes): 85 regioni russe con il mazzo russo da 36 carte (piano in docs/themes.md, "Prossimi passi")
 - [ ] Giochi di carte: scopa, rubamazzo, solitario, briscola, tresette, con multigiocatore in rete locale
 - [ ] Hari Metro su telefono vero: precisione dei trascinamenti su stazioni vicine, leggibilità a fine partita in verticale (Londra, Parigi), fluidità
 - [ ] Hari Express su telefono vero (fluidità, comandi di costruzione)

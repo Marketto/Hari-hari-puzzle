@@ -1,0 +1,25 @@
+/* Tema "Oblast' di Penza", distretto del Volga: Tarchany di Lermontov e la sua quercia, il monumento al Primo colono, la
+ * cattedrale del Salvatore, il monastero Trinità-Skanov, il giocattolo di Abaševo, il vetro di Nikol'sk, gli orologi e le
+ * biciclette di Penza, il critico Belinskij, il fiume Sura, i ciliegi, il bacino della Sura, la fontana del Planetario.
+ * docs/themes.md */
+(function (G) {
+  const P = G.HH.themePrims, R = P.ru;
+  const { path, line, circ, ell, rect, g, each, dots, face } = P;
+  R.region('ru-penza', [
+    ['tarkhany', () => rect(10, 44, 40, 22, 'snow', 1.2) + path('M8 44L30 34L52 44Z', 'green', 1.2) + R.ktower({ x: 30, base: 34, w: 6, h: 6, fill: 'snow', roof: 'green', top: 'cone', merlon: '' }) + P.windows(13, 50, 34, 10, 6, 1, { ww: 3, wh: 6 }) + P.ground(68, 'grass'), "Tarkhany, Lermontov's estate", 'Tarchany, la tenuta di Lermontov', 'Тарханы'],
+    ['first-settler', () => R.statue({ x: 30, base: 72, kind: 'rider', fill: 'grey-2', ped: 'stone', k: 1.05 }) + line('M30 24V12', 'grey-2', 1.4) + path('M30 12h8l-2 3 2 3h-8Z', 'grey-2', .8), 'First Settler monument', 'Il monumento al Primo colono', 'Памятник Первопоселенцу'],
+    ['spassky-penza', () => R.church({ x: 30, base: 70, w: 36, h: 24, wall: 'snow', dome: 'gold', domes: 5, drum: 1.4, trim: 'gold' }), 'Saviour Cathedral of Penza', 'Cattedrale del Salvatore a Penza', 'Спасский собор'],
+    ['scanov', () => P.hills({ y: 52, fill: 'grass', fill2: 'leaf' }) + R.kwall({ x1: 8, x2: 52, y: 46, base: 58, fill: 'snow', merlon: '' }) + R.church({ x: 26, base: 46, w: 18, h: 10, wall: 'snow', dome: 'green', domes: 5 }) + R.belfry({ x: 46, base: 46, w: 7, h: 30, tiers: 3, dome: 'green' }), 'Trinity-Scanov Convent', 'Monastero Trinità-Skanov', 'Троице-Сканов монастырь'],
+    ['abashevo-toy', () => R.toy({ kind: 'abashevo' }), 'Abashevo clay whistle', 'Fischietto di argilla di Abaševo', 'Абашевская игрушка'],
+    ['nikolsk-glass', () => path('M18 20C14 30 16 44 22 52H38C44 44 46 30 42 20Z', 'sky', 1.3) + path('M18 20H42', 'none', 1) + line('M22 26q8 6 16 0M20 36q10 6 20 0', 'snow', 1) + rect(26, 52, 8, 10, 'sky', 1) + ell(30, 64, 12, 3, 'sky', 1.1) + P.sparkle(46, 18, 2.6, 'snow'), 'Nikolsk glass', 'Vetro di Nikol\'sk', 'Никольское стекло'],
+    ['penza-watch', () => line('M30 10V20', 'gold-2', 1.4) + circ(30, 8, 3, 'none', 1.2) + circ(30, 42, 22, 'gold', 1.3) + circ(30, 42, 18, 'snow', 1) + each(12, (i) => circ(30 + 15 * Math.cos(i * .524), 42 + 15 * Math.sin(i * .524), .9, 'ink', 0)) + line('M30 42V30M30 42l8 4', 'ink', 1.4) + face(30, 50, .5), 'Penza pocket watch', 'L\'orologio da tasca di Penza', 'Пензенские часы'],
+    ['penza-bicycle', () => circ(16, 54, 11, 'none', 1.6) + circ(44, 54, 11, 'none', 1.6) + line('M16 54L26 38H40L44 54M26 38L30 54L40 38M40 38L38 30h4', 'red', 2) + rect(22, 34, 8, 3, 'black', .8, 1.4) + circ(30, 54, 2, 'grey', .7), 'Penza bicycle', 'La bicicletta di Penza', 'Пензенский велосипед'],
+    ['belinsky', () => P.person({ x: 30, base: 74, k: 1.1, robe: 'black', hat: 'none', hair: 'hair', blouse: 'snow' }) + rect(38, 52, 12, 14, 'red', 1) + line('M40 56h8M40 60h6', 'gold', .8), 'Vissarion Belinsky', 'Vissarion Belinskij', 'Виссарион Белинский'],
+    ['sura-penza', () => path('M4 20H56V72H4Z', 'leaf', 1.2) + path('M30 20C22 32 36 44 24 56S20 66 22 72H32C30 62 36 56 38 48S32 30 38 20Z', 'sea', 1.1) + P.tree({ x: 12, base: 40, h: 14, kind: 'round', fill: 'green' }) + R.bird2({ x: 46, y: 56, k: .3, kind: 'duck' }), 'Sura river at Penza', 'La Sura a Penza', 'Сура в Пензе'],
+    ['penza-cherry', () => [[18, 44], [42, 44]].map(([x, y]) => rect(x - 1.6, y + 6, 3.2, 20, 'wood', 1) + circ(x, y, 12, 'snow', 1.1) + each(5, (i) => circ(x - 6 + i * 3, y - 2 + (i % 2) * 4, 1.4, 'pink', 0))).join('') + P.ground(70, 'grass'), 'Cherry orchards in bloom', 'I ciliegi in fiore', 'Цветущие вишнёвые сады'],
+    ['lermontov-oak', () => rect(26, 40, 8, 32, 'wood-2', 1.2) + [[30, 26, 15], [16, 36, 9], [44, 34, 9]].map(([x, y, r]) => circ(x, y, r, 'green-2', 1.1)).join('') + P.ground(72, 'grass') + rect(36, 64, 12, 6, 'stone', .9), "Lermontov's oak at Tarkhany", 'La quercia di Lermontov a Tarchany', 'Лермонтовский дуб'],
+    ['sura-reservoir', () => P.sea({ y: 40, fill: 'sea-2', bottom: 75 }) + R.taiga({ y: 40, n: 6, h: 14, fill: 'green-2' }) + P.boat({ x: 20, y: 58, w: 14, fill: 'snow', sail: 'yellow' }) + P.boat({ x: 42, y: 52, w: 10, fill: 'red', sail: 'snow' }), 'Sura reservoir', 'Il bacino della Sura', 'Сурское водохранилище'],
+    ['penza-planetarium', () => R.ktower({ x: 30, base: 70, w: 16, h: 34, fill: 'snow', merlon: '', top: 'flat' }) + path('M20 36C20 24 40 24 40 36Z', 'sky', 1.2) + P.sparkle(30, 18, 3) + P.ground(70, 'grass'), 'Penza planetarium (former water tower)', 'Il planetario di Penza (ex torre dell\'acqua)', 'Пензенский планетарий'],
+    ['penza-honey-gingerbread', () => R.pryanik({ shape: 'heart', fill: 'crust', glaze: 'pink' }), 'Penza gingerbread heart', 'Cuore di pan di zenzero di Penza', 'Пензенский пряник-сердце'],
+  ]);
+})(typeof globalThis !== 'undefined' ? globalThis : window);
