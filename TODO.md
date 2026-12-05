@@ -7,9 +7,9 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
-- [x] Giochi di carte, fase 2 (branch `wip/cards2`): **Hari Tresette** (a 4 a coppie o a 2 con la pescata, rispondere al seme, punti in terzi, accusi napoletana e buongioco col pulsante "Accusa", segnali busso/volo/striscio contro il computer), **Hari Rubamazzo** (da 2 a 4, ognuno per sé, prese e furti dei mazzetti, varianti somma e "tutte le uguali") e **Hari Solitario** (Klondike a 40 carte con semi diversi e Piramide dell'11, solo partite risolvibili col solver, suggerimento, annulla, in fondazione, trascinamento); computer a 3 livelli e multigiocatore per tresette e rubamazzo; briscola esperta a 2 col Monte Carlo (63 % contro il normale); 75 chiavi i18n in 43 lingue da far rivedere (`i18n-translator`, termini del tresette in italiano); da provare su telefono vero: ventaglio a 10 carte del tresette in verticale, trascinamento delle scale del Klondike, rete tra due telefoni veri. Vedi docs/cards.md
 
 ## Prossimo
+- [ ] Giochi di carte su telefono vero: ventaglio a 10 carte (scopone, tresette), trascinamento delle scale nel Klondike, rete tra due telefoni
 - [ ] Temi russi: revisione madrelingua dei nomi delle regioni (lv, lt, hu, be e lingue minori), r_mahjong nelle 41 lingue diverse da it/en (cita ancora solo le regioni italiane), icone deboli a 28 px (giocattoli d'argilla, petroglifi, leone di Vladimir), fatti da ricontrollare (elenco in docs/themes.md)
 - [ ] Hari Merenda su telefono vero: comodità di levetta e sguardo, fps reali, leggibilità in verticale, difficoltà per un giocatore umano
 - [ ] Hari Mahjong su telefono vero: leggibilità delle tessere in verticale sulle forme grandi (tartaruga, Etna)
@@ -44,6 +44,9 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.40.0)
+- [x] Giochi di carte, fase 2 (branch `wip/cards2`): **Hari Tresette** (a 4 a coppie o a 2 con la pescata, rispondere al seme, punti in terzi, accusi napoletana e buongioco col pulsante "Accusa", segnali busso/volo/striscio contro il computer), **Hari Rubamazzo** (da 2 a 4, ognuno per sé, prese e furti dei mazzetti, varianti somma e "tutte le uguali") e **Hari Solitario** (Klondike a 40 carte con semi diversi e Piramide dell'11, solo partite risolvibili col solver, suggerimento, annulla, in fondazione, trascinamento); computer a 3 livelli e multigiocatore per tresette e rubamazzo; briscola esperta a 2 col Monte Carlo (63 % contro il normale); 75 chiavi i18n in 43 lingue da far rivedere (`i18n-translator`, termini del tresette in italiano); da provare su telefono vero: ventaglio a 10 carte del tresette in verticale, trascinamento delle scale del Klondike, rete tra due telefoni veri. Vedi docs/cards.md
 
 ## Fatto (v0.39.0)
 - [x] Giochi di carte, fase 1 (branch `wip/cards1`): nucleo comune `src/cards/` (logica, rete a turni su `HH.mp` con ospite autoritativo, tavolo, scelta del mazzo condivisa) e **Hari Scopa** + **Hari Briscola** con computer a 3 livelli e multigiocatore; 96 chiavi i18n in 43 lingue da far rivedere (`i18n-translator`, termini della scopa lasciati in italiano); da provare su telefono vero: comodità del ventaglio con 10 carte (scopone) in verticale, rete tra due telefoni veri. Vedi docs/cards.md
