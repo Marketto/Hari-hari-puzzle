@@ -254,6 +254,14 @@
       mel: ['1 3 5 . 3 5 8 .', '7 . 5 . 2 . 5 .', '6 . 8 6 3 . 1 .', '4 . 6 8 6 - - .',
         '8 . 5 . 3 5 8 .', '9 . 7 5 2 . 5 7', '6 8 6 4 1 . 4 6', '8 . 5 . 1 - - .'],
     },
+    // Hari Merenda: avventura in prima persona, marcetta energica ma allegra in Mi bemolle (pluck + marimba), basso che
+    // spinge sulle ottave; col boss (progress ≥ 0,86) arrivano campanelle e tempo più svelto
+    munch: {
+      bpm: 134, root: 63, lead: 'pluck', arp: 'marimba', swing: 0.06, perc: 'pop',
+      chords: [1, 6, 4, 5, 1, 6, 2, 1], bass: 'R O R F R O F O',
+      mel: ['8 . 5 8 10 . 8 .', '9 . 6 9 8 . 5 .', '6 8 10 . 9 8 6 .', '5 - 7 . 9 - - .',
+        '8 . 10 12 10 . 8 .', '9 . 8 6 8 . 9 10', '9 8 6 . 5 6 7 .', '8 . 5 . 8 - - .'],
+    },
     // Hari Rally: corsa nel bosco, galoppo energico in Re con le sincopi (pluck + marimba), basso che spinge sulle ottave
     rally: {
       bpm: 138, root: 62, lead: 'pluck', arp: 'marimba', swing: 0.06, perc: 'pop',
@@ -532,6 +540,39 @@
     }),
     mjNo: S((t) => { V.wood(sfxBus, t, 0.1, 700); V.wood(sfxBus, t + 0.09, 0.08, 560); }),
     mjShuffle: S((t) => { for (let i = 0; i < 7; i++) V.wood(sfxBus, t + i * 0.045 + Math.random() * 0.02, 0.07, 1700 + Math.random() * 1200); }),
+    // Hari Merenda: lancio (fruscio intonato per lanciatore), "gnam" (doppio col cibo preferito), sbadiglio, chiave,
+    // porta che sale, segreto, ruggito tenero del boss, merenda rubata, schizzo appiccicoso, livello completato
+    muThrow: S((t, w = 0) => {
+      noiseHit(sfxBus, t, 0.09 + w * 0.02, 0.035, 'bandpass', [2400, 3000, 3600, 1600, 900][w] || 2400, 1.4);
+      osc(env(sfxBus, t, 0.003, 0.04, t + 0.08), 'triangle', [660, 880, 990, 520, 330][w] || 660, t, t + 0.08, 0, ([660, 880, 990, 520, 330][w] || 660) * 1.5, 0.07);
+    }),
+    muGnam: S((t, fav = 0) => {
+      [0, 0.11].slice(0, fav ? 2 : 1).forEach((dt) => {
+        osc(lowpass(env(sfxBus, t + dt, 0.005, 0.07, t + dt + 0.1), 1400), 'square', 220, t + dt, t + dt + 0.1, 0, 330, 0.08);
+        osc(env(sfxBus, t + dt + 0.03, 0.004, 0.05, t + dt + 0.1), 'sine', sc(fav ? 8 : 5), t + dt + 0.03, t + dt + 0.1);
+      });
+    }),
+    muYawn: S((t, big = 0) => {
+      const f = big ? 300 : 520;
+      osc(lowpass(env(sfxBus, t, 0.12, 0.06, t + 0.7), 1200), 'sawtooth', f, t, t + 0.7, 0, f * 0.55, 0.65);
+      osc(env(sfxBus, t, 0.12, 0.05, t + 0.7), 'sine', f * 1.5, t, t + 0.7, 0, f * 0.8, 0.65);
+      [0.75, 0.95, 1.15].forEach((dt, i) => V.bell(sfxBus, sc(12 - i * 2), t + dt, 0.3, 0.04));
+    }),
+    muKey: S((t) => [5, 8, 10, 12].forEach((d, i) => V.bell(sfxBus, sc(d), t + i * 0.08, 0.3, 0.08))),
+    muDoor: S((t) => { noiseHit(sfxBus, t, 0.6, 0.04, 'lowpass', 500, 0.8); osc(lowpass(env(sfxBus, t, 0.05, 0.05, t + 0.55), 600), 'triangle', 110, t, t + 0.55, 0, 165, 0.5); }),
+    muSecret: S((t) => [1, 3, 5, 8, 10, 12, 15].forEach((d, i) => V.bell(sfxBus, sc(Math.min(14, d)), t + i * 0.06, 0.25, 0.06))),
+    muBoss: S((t, small = 0) => {
+      const d = small ? 0.35 : 0.7;
+      osc(lowpass(env(sfxBus, t, 0.05, small ? 0.06 : 0.09, t + d), 700), 'sawtooth', 98, t, t + d, 0, 82, d);
+      osc(lowpass(env(sfxBus, t, 0.05, 0.05, t + d), 900), 'sawtooth', 147, t, t + d, 12, 123, d);
+      if (!small) V.marimba(sfxBus, sc(1), t + d, 0.2, 0.12);
+    }),
+    muSteal: S((t) => { osc(env(sfxBus, t, 0.004, 0.08, t + 0.22), 'triangle', 700, t, t + 0.22, 0, 260, 0.2); noiseHit(sfxBus, t, 0.08, 0.03, 'highpass', 2500); }),
+    muSplat: S((t) => { noiseHit(sfxBus, t, 0.14, 0.06, 'lowpass', 900, 1.2); osc(env(sfxBus, t, 0.004, 0.05, t + 0.12), 'sine', 260, t, t + 0.12, 0, 120, 0.1); }),
+    muClear: S((t) => {
+      [1, 3, 5, 8, 10, 12].forEach((d, i) => V.marimba(sfxBus, sc(d), t + i * 0.09, 0.15, 0.14));
+      [1, 3, 5, 8].forEach((d) => V.bell(sfxBus, sc(d + 7 > 14 ? d : d + 7), t + 0.6, 0.6, 0.045));
+    }),
     // "bonk" morbido: rimbalzo di gomma
     boing: S((t) => {
       osc(env(sfxBus, t, 0.004, 0.13, t + 0.28), 'sine', 380, t, t + 0.28, 0, 120, 0.25);

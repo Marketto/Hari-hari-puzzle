@@ -7,7 +7,7 @@ const HH = load('src/core/audio.js');
 const { TRACKS, deg } = HH.music;
 
 test('brani: menu + uno per gioco', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongSicily', 'memory', 'menu', 'metro', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
 });
 
 for (const [name, tr] of Object.entries(TRACKS)) {
@@ -78,6 +78,13 @@ test('effetti di Hari Mahjong e variante siciliana del brano', () => {
   M.variant('mahjong', 'nope');
   M.play('menu'); M.play('mahjong');
   assert.equal(M.current(), 'mahjong', 'variante inesistente ignorata');
+});
+test('effetti di Hari Merenda: lancio, gnam, sbadiglio, chiave, porta, segreto, boss, furto, schizzo, livello (senza audio non fanno niente e non si rompono)', () => {
+  const { sfx } = HH.audio;
+  for (const k of ['muThrow', 'muGnam', 'muYawn', 'muKey', 'muDoor', 'muSecret', 'muBoss', 'muSteal', 'muSplat', 'muClear']) {
+    assert.equal(typeof sfx[k], 'function', k);
+    assert.doesNotThrow(() => sfx[k](1));
+  }
 });
 test('gradi della scala maggiore', () => {
   const tr = { root: 60 };

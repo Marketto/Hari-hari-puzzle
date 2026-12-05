@@ -89,6 +89,12 @@
       slots: ['metro@roma', 'metro@ostia', 'metro@milano', 'metro@parigi', 'metro@firenze', 'metro@londra', 'metro@bologna', 'metro@berlino', 'metro@torino',
         'metro@madrid', 'metro@napoli', 'metro@barcellona', 'metro@genova', 'metro@amsterdam', 'metro@palermo', 'metro@vienna', 'metro@praga', 'metro@lisbona',
         'metro@atene', 'metro@venezia'] },
+    // sparatutto in prima persona SENZA violenza (raycasting su canvas 2D): logica in munch-logic, disegni in munch-art,
+    // motore in munch-render, interfaccia in munch-ui (per ultima); i livelli sono dati scaricati aprendo il gioco (extra)
+    { id: 'munch', name: 'Hari Merenda', since: '0.36.0', rules: 'r_munch',
+      rulesEn: 'A first-person adventure without violence: hungry animals are coming and Hari feeds them with snack launchers! Each animal has a favourite food; when full it yawns and falls asleep. Find the key cookies, press switches, look for secrets and feed the giant at the end to open the exit.',
+      files: f('munch.css', 'munch-logic.js', 'munch-art.js', 'munch-render.js', 'munch-ui.js'),
+      extra: f('munch-levels-a.js', 'munch-levels-b.js') },
     { id: 'memory', name: 'Hari Memory', since: '0.15.0', rules: 'r15',
       rulesEn: 'Turn over two cards at a time and find the pairs: forest animals, nuts, berries, trees and leaves. Remember where each picture hides: fewer moves, more strawberries!',
       files: f('memory.css', 'memory-logic.js', 'memory-art.js', 'memory-ui.js') },

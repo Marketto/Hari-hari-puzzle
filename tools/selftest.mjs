@@ -545,6 +545,35 @@ for (const level of [1, 4, 8, 16]) {
   }
 }
 
+// Hari Merenda: per ogni livello (8 mappe disegnate a mano) e difficoltà: partita nuova (< 10 ms), oracolo indipendente
+// (BFS su casella + chiavi + interruttori + boss: stati esplorati, cibo raggiungibile / fame), partita intera del bot dei
+// test a difficoltà normale (tempo di gioco, animali addormentati, segreti, pisolini) e costo di un passo della simulazione
+{
+  for (const f of ['munch-logic.js', 'munch-levels-a.js', 'munch-levels-b.js']) vm.runInThisContext(fs.readFileSync(path.join(root, 'src/games', f), 'utf8'), { filename: f });
+  const MU = globalThis.HH.munch;
+  const { verify } = await import('../tests/_munch-oracle.mjs');
+  const { munchBot } = await import('../tests/_munch-bot.mjs');
+  const bot = munchBot(globalThis.HH);
+  for (let lv = 1; lv <= 8; lv++) {
+    const L0 = globalThis.HH.munchLevels[lv];
+    const parts = [];
+    let okAll = true;
+    for (const d of ['easy', 'normal', 'hard']) {
+      const t0 = performance.now();
+      for (let k = 0; k < 10; k++) MU.newLevel(lv, d, k);
+      const gen = (performance.now() - t0) / 10;
+      const r = verify(L0, d);
+      okAll = okAll && !r.problems.length && gen < 10;
+      parts.push(`${d} ${MU.newLevel(lv, d, 1).mobs.length} animali, cibo ${r.info.food}/${r.info.need}, ${gen.toFixed(2)} ms`);
+    }
+    const s = MU.newLevel(lv, 'normal', lv * 101), t1 = performance.now();
+    const c = bot.play(s, 1500, lv);
+    const ms = performance.now() - t1, ticks = s.t / MU.DT;
+    okAll = okAll && MU.isWon(s);
+    ok(okAll, `Hari Merenda livello ${lv} (${L0.theme}, ${L0.map[0].length}×${L0.map.length}, boss ${L0.boss}): ${parts.join(' · ')}; bot ${MU.isWon(s) ? 'vince' : 'NON vince'} in ${s.t.toFixed(0)} s (par ${L0.par}), addormentati ${s.slept}/${s.total}, segreti ${s.secrets.filter(Boolean).length}/${s.nsec}, pisolini ${s.tired}, lanci ${s.moves}; passo ${(ms / ticks * 1000).toFixed(1)} µs (${c.stuck} sblocchi)`);
+  }
+}
+
 const L = vm.runInThisContext(fs.readFileSync(path.join(root, 'src/i18n/locales.js'), 'utf8'));
 ok(Object.keys(globalThis.HH.LOCALES).length >= 43, `Lingue: ${Object.keys(globalThis.HH.LOCALES).length}`);
 process.exit(fail ? 1 : 0);
