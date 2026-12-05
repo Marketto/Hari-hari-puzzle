@@ -7,6 +7,7 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [ ] Hari Merenda 2 (branch `wip/munch2`): animali e boss in 3D cel shaded (`toon3d.js` condiviso, stessa tecnica di Rally in software, z-buffer per pixel, LOD), animazioni (camminata/salto/volo/scivolata/palla, mangia, sbadiglia, dorme col respiro, attacchi dei boss con anticipazioni), niente compenetrazioni (Hari, animali, boss, lanci; test di stress), 8 livelli ridisegnati larghi (corridoi ≥ 3, controllo dell'oracolo), salvataggi delle mappe vecchie ripartono dall'inizio del livello. Da provare su telefono vero: fps con molti animali vicini (caso peggiore 13–25 ms a CPU 4×)
 
 ## Prossimo
 - [ ] Hari Merenda su telefono vero: comodità di levetta e sguardo, fps reali, leggibilità in verticale, difficoltà per un giocatore umano

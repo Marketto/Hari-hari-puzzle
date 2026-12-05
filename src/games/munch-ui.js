@@ -35,7 +35,7 @@
     let s = null, M = null, R = null, raf = 0, last = 0, paused = false, intro = false, done = 0, timers = [];
     let wrap, view, cv, g, msgEl, topEl, enEl, keysEl, sleepEl, bossEl, bossFill, wBtn, pauseEl, introEl, doneEl, rotEl, padEl, joyEl, loadEl;
     let C = {}, themeKey = '', S = null, TEX = [], SKYB = null, NIGHT = 0, built = '';
-    let cw = 300, ch = 200, dpr = 1, q = 0.62, frameMs = 8, port = false, mapOn = false, fireUntil = 0, lastHud = '';
+    let cw = 300, ch = 200, dpr = 1, q = 0.62, frameMs = 8, modelMs = 0, port = false, mapOn = false, fireUntil = 0, lastHud = '';
     let joy = null, look = null, fireId = null, fireHeld = false, useT = 0, turnAcc = 0, keys = {}, wantW = -1, mouse = false, locked = false;
     let calm = storeGet('munch:calm', reduceMotion()), lastChanged = 0, gnamAt = 0, msgT = 0, lastFed = 0;
     let diff = storeGet('munch:diff', 'normal');
@@ -46,6 +46,12 @@
     const SP = [];   // sprite riusati a ogni fotogramma (niente allocazioni)
     for (let i = 0; i < 220; i++) SP.push({ x: 0, y: 0, z: 0, wh: 0, ww: 0, bm: null, mode: 0, kind: 0, ref: null, d: 0, vis: false, sx: 0, sy: 0, sh: 0 });
     const ORD = new Int16Array(220);
+    // animali e boss in 3D (munch-models.js): disegni riusati, animazione per animale (strada fatta, velocità)
+    const MD = [];
+    for (let i = 0; i < 96; i++) MD.push({ x: 0, y: 0, z: 0, a: 0, s: 1, sy: 1, id: 1, dit: false, ref: null, d: 0, vis: false, sx: 0, sy0: 0, sh: 0, bx0: 0, by0: 0, bx1: 0, by1: 0, mi: 0 });
+    const MORD = new Int16Array(96), PJ = { x: 0, y: 0, d: 0, ok: false };
+    let anim = new WeakMap(), PAL = new Map(), lastT = 0;
+    const MI = { st: '', t: 0, k: 0, mt: 0, walk: 0, spd: 0, eat: 0, fly: 0, roll: 0, spit: 0, cast: 0, seed: 0 };
 
     /* ---------- costruzione ---------- */
     function build() {
@@ -99,6 +105,7 @@
       A.TOK.forEach((t) => { C[t] = cs.getPropertyValue('--mu-' + t).trim() || cs.getPropertyValue('--ink').trim(); });
       NIGHT = +C.night || 0;
       S = A.sprites(C);
+      PAL = new Map(); RGBC = new Map();
       built = '';
       if (M) world();
     }
@@ -239,19 +246,6 @@
         const bob = big ? 0 : 0.05 + Math.sin(t * 3 + i) * 0.04;
         put(it.x, it.y, fz + bob, big ? 0.7 : 0.42, big ? 0.7 : 0.42, S.item[it.k], 0, 1, it);
       }
-      for (let i = 0; i < s.mobs.length; i++) {
-        const m = s.mobs[i];
-        if (Math.abs(m.x - c.x) > 26 || Math.abs(m.y - c.y) > 26) continue;
-        const K = m.boss ? P.BOSSES[m.k] : P.KINDS[m.k];
-        let f = m.st === 'sleep' ? 4 : m.st === 'yawn' ? 3 : m.eat > 0 ? 2 : (Math.floor(t * 6 + i) % 2);
-        let bm;
-        if (m.boss) { if (m.st === 'dig') bm = S.boss.whale[5]; else bm = S.boss[m.k][f]; }
-        else if (m.st === 'under') bm = S.mob.mole[5];
-        else bm = S.mob[m.k][f];
-        const wh = (m.boss ? K.h * 1.25 : K.h * 1.3) * (m.st === 'dig' || m.st === 'under' ? 0.5 : 1);
-        const mode = m.k === 'fox' && m.hide ? 1 : 0;
-        put(m.x, m.y, m.z - 0.02, wh, wh, bm, mode, 2, m);
-      }
       for (let i = 0; i < s.shots.length; i++) {
         const b = s.shots[i], k = P.WEAPONS[b.w].ammo, sz = k === 'cake' ? 0.3 : 0.18;
         put(b.x, b.y, b.z - sz / 2, sz, sz, S.food[k], 0, 3, null);
@@ -267,15 +261,103 @@
       for (let i = 0; i < n; i++) R.sprite(SP[ORD[i]]);
       return n;
     }
+    // palette di un modello: per ogni token 3 fasce (ombra tinta verso --mu-shade, mezzatinta, luce) sfumate verso la nebbia
+    // come le texture (k = livello di nebbia 0..NS-1); in fondo l'inchiostro del contorno
+    function palette(model, k) {
+      const key = (model.boss ? 'B' : 'A') + model.kind + '|' + k;
+      let p = PAL.get(key);
+      if (p) return p;
+      const fog = RGB(P.levelData(s.level).theme === 'cave' ? 'fog-dark' : 'fog'), sh = RGB(C.shade ? 'shade' : 'ink'), t = (k / (A.NS - 1)) * 0.92;
+      const mix = (v) => { const r = v[0] + (fog[0] - v[0]) * t, g0 = v[1] + (fog[1] - v[1]) * t, b = v[2] + (fog[2] - v[2]) * t; return (0xff000000 | (Math.round(b) << 16) | (Math.round(g0) << 8) | Math.round(r)) >>> 0; };
+      const cols = model.cols;
+      p = new Uint32Array(cols.length * 3 + 1);
+      cols.forEach((name, i) => {
+        const v = RGB(C[name] ? name : 'ink');
+        TONE.forEach(([m0, w], j) => { p[i * 3 + j] = mix(v.map((x, q) => (x * (1 - w) + sh[q] * w) * m0)); });
+      });
+      p[cols.length * 3] = mix(RGB('ink'));
+      PAL.set(key, p);
+      return p;
+    }
+    const TONE = [[0.66, 0.3], [0.86, 0.12], [1, 0]];
+    // token → [r, g, b] una volta sola per tema (A.rgb legge un pixel da un canvas: lento da rifare a ogni fotogramma)
+    let RGBC = new Map();
+    function RGB(name) { let v = RGBC.get(name); if (!v) { v = A.rgb(C[name]); RGBC.set(name, v); } return v; }
+    // animali e boss: modelli 3D in posa secondo lo stato (z-buffer: l'ordine non cambia il risultato)
+    function models(c) {
+      const MM = HH.munchModels, T3 = HH.toon3d;
+      if (!MM || !R.T3) return 0;
+      const t = s.t, dt = Math.min(0.1, Math.max(0, t - lastT));
+      lastT = t;
+      let n = 0;
+      const ca = Math.cos(c.a), sa = Math.sin(c.a);
+      for (let i = 0; i < s.mobs.length && n < MD.length; i++) {
+        const m = s.mobs[i];
+        const dx = m.x - c.x, dy = m.y - c.y, d = dx * ca + dy * sa;
+        // animazione: strada fatta (passi) e velocità, anche per chi è dietro (resta coerente quando si gira)
+        let an = anim.get(m);
+        if (!an) { an = { x: m.x, y: m.y, walk: (i * 1.7) % 6, spd: 0, roll: 0 }; anim.set(m, an); }
+        const mv = Math.hypot(m.x - an.x, m.y - an.y);
+        an.x = m.x; an.y = m.y;
+        const K = m.boss ? P.BOSSES[m.k] : P.KINDS[m.k];
+        if (mv < 1) {
+          an.walk += mv * (m.boss ? 4.5 : 11);
+          an.roll += mv / Math.max(0.1, K.r);
+          if (dt > 0) an.spd += (Math.min(1, (mv / dt) / Math.max(0.8, K.v || 1)) - an.spd) * Math.min(1, dt * 10);
+        }
+        if (d < 0.2 || d > 26 || Math.abs(dx * sa - dy * ca) > d * 1.6 + 2) continue;
+        const o = MD[n++];
+        o.ref = m; o.d = d; o.an = an; o.mi = i;
+      }
+      for (let i = 0; i < n; i++) MORD[i] = i;
+      // dal più vicino al più lontano: i pixel coperti si scartano subito con lo z-buffer
+      for (let i = 1; i < n; i++) { const v = MORD[i], dv = MD[v].d; let j = i - 1; while (j >= 0 && MD[MORD[j]].d > dv) { MORD[j + 1] = MORD[j]; j--; } MORD[j + 1] = v; }
+      const proj = R.R.proj;
+      R.modelsBegin();
+      for (let q = 0; q < n; q++) {
+        const o = MD[MORD[q]], m = o.ref, an = o.an;
+        const model = MM.get(m.k, !!m.boss);
+        const sh0 = (model.hgt * proj) / o.d;
+        // dettaglio secondo la misura a schermo (pixel interni); con tanti animali in vista il pieno dettaglio solo da vicinissimo
+        const lod = sh0 > 110 && (n <= 6 || q < 2) ? 0 : sh0 > 36 ? 1 : 2, mesh = model.mesh[lod];   // q = posto in ordine di distanza
+        MI.st = m.st; MI.t = t + o.mi * 1.37; MI.seed = o.mi * 0.77;
+        MI.k = m.st === 'yawn' ? 1 - Math.max(0, m.t) / 1.1 : m.st === 'up' ? m.t : 0;
+        MI.mt = m.t; MI.walk = an.walk; MI.spd = an.spd; MI.eat = m.eat > 0 ? m.eat / 0.35 : 0;
+        MI.fly = P.isFly(m) && m.z > P.floorUnder(s, M, m.x, m.y, 0.1) + 0.15 ? 1 : 0;
+        MI.roll = an.roll; MI.spit = m.k === 'octopus' && m.st !== 'sleep' ? Math.max(0, Math.min(1, (m.t - 1.85) / 0.45)) : 0;
+        MI.cast = 0;
+        const pose = MM.pose(model, MI);
+        HH.toon3d.poseMats(mesh, pose, model.mats);
+        // soffitto basso sopra l'animale: si schiaccia un po' invece di spuntare (porte, gradini, architravi)
+        const ci = P.cellAt(M, m.x, m.y), ceil = ci >= 0 ? P.C(s, M, ci) - (M.sky[ci] ? -9 : 0) : 9;
+        const room = ceil - m.z - 0.02;
+        o.x = m.x; o.y = m.y; o.z = m.z + 0.005; o.a = m.a; o.s = model.scale;
+        o.sy = room < model.hgt ? Math.max(0.55, room / model.hgt) : 1;
+        o.id = (q % 250) + 1; o.dit = m.k === 'fox' && !!m.hide;
+        const ci2 = P.cellAt(M, m.x, m.y), light = ci2 >= 0 ? M.light[ci2] : 1;
+        const vis = light * (1 - NIGHT * 0.4) / (1 + o.d * 0.05 + o.d * o.d * 0.004);
+        const k = Math.max(0, Math.min(A.NS - 1, ((1 - vis) * A.NS) | 0));
+        const pal = palette(model, k);
+        R.model(mesh, model.mats, o, pal, pal[pal.length - 1], 0.035 * model.scale);
+        // cima della testa per le Zzz e la barra della fame
+        R.T3.project(o, 0, model.ytop * (o.sy || 1), 0, PJ);
+        o.sx = PJ.x; o.sy0 = PJ.y; o.sh = sh0;
+      }
+      R.modelsEnd();
+      return n;
+    }
     function frame(now, still) {
       if (!s || !R || !g) return;
       const t0 = performance.now();
       const c = cam();
       R.render(s, c);
       const n = sprites(c);
+      const t1 = performance.now();
+      const nm = models(c);
+      modelMs += (performance.now() - t1 - modelMs) * 0.1;
       g.setTransform(1, 0, 0, 1, 0, 0);
       R.present(g, cv.width, cv.height);
-      overlay(now, n);
+      overlay(now, n, nm);
       const ms = performance.now() - t0;
       if (!still) {
         frameMs += (ms - frameMs) * 0.05;
@@ -284,15 +366,15 @@
       }
     }
     // sopra il mondo, a piena risoluzione: Zzz, barre della fame, zampe, mirino, appiccicoso, mappa
-    function overlay(now, n) {
+    function overlay(now, n, nm) {
       const k = cv.width / R.W, t = now / 1000, p = s.p;
       g.save();
       g.textAlign = 'center'; g.textBaseline = 'middle';
       const fs = Math.max(10, Math.round(cv.height / 26));
-      for (let i = 0; i < n; i++) {
-        const o = SP[ORD[i]];
-        if (o.kind !== 2 || !o.vis || o.d > 14) continue;
-        const m = o.ref, x = o.sx * k, y = (m.st === 'sleep' ? o.sy + o.sh * 0.5 : o.sy) * k;   // chi dorme è sdraiato: le Zzz sopra il corpo
+      for (let i = 0; i < nm; i++) {
+        const o = MD[MORD[i]];
+        if (!o.vis || o.d > 14) continue;
+        const m = o.ref, x = o.sx * k, y = o.sy0 * k;
         if (m.st === 'sleep' || m.st === 'yawn') {
           if (m.st === 'sleep') {
             g.font = `${Math.round(fs * (m.boss ? 1.6 : 1) * Math.min(1.6, 3 / o.d + 0.5))}px ${getFont()}`;
@@ -309,7 +391,7 @@
         }
         if (m.st === 'under' || m.st === 'dig' || (m.st === 'idle' && m.fed <= 0) || (m.boss && !s.bossAwake)) continue;
         // barra della fame (si riempie mangiando) con l'icona del cibo preferito
-        const bw = Math.max(26, Math.min(90, o.sh * k * (m.boss ? 0.6 : 0.8))), bh = Math.max(4, bw / 9);
+        const bw = Math.max(26, Math.min(90, o.sh * k * (m.boss ? 0.5 : 0.8))), bh = Math.max(4, bw / 9);
         const bx = x - bw / 2, by = y - bh * 2.2;
         g.fillStyle = C['hunger-bg']; g.strokeStyle = C.ink; g.lineWidth = Math.max(1, bh / 4);
         rrect(bx, by, bw, bh, bh / 2); g.fill(); g.stroke();
@@ -641,11 +723,13 @@
         if (!el.isConnected) return;
         loadEl.hidden = true;
         if (saved && P.okSaved(saved) && !saved.won) begin(saved, 'paused');
+        // mappe cambiate da un aggiornamento: lo stesso livello riparte dall'inizio, senza errori
+        else if (saved && !saved.won && saved.level) { begin(P.restore(saved, ctx.level, diff, (Math.random() * 4294967296) >>> 0), 'intro'); ctx.changed({ reset: true }); }
         else { begin(fresh0(ctx.level), 'intro'); ctx.changed({ reset: true }); }
       }).catch(() => { if (loadEl) loadEl.textContent = '!'; });
     }
     // per i controlli di qualità (Playwright): stato, mappa, comandi
-    el._munch = { state: () => s, map: () => M, go, pause, resume, frame: () => frame(performance.now(), true), quality: () => ({ q, w: R && R.W, h: R && R.H, ms: frameMs }),
+    el._munch = { state: () => s, map: () => M, go, pause, resume, frame: () => frame(performance.now(), true), quality: () => ({ q, w: R && R.W, h: R && R.H, ms: frameMs, models: modelMs }),
       setState: (st) => begin(st, 'run'), toggleMap: () => { mapOn = !mapOn; } };
     boot();
 

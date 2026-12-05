@@ -3,18 +3,20 @@
  * Per ogni colonna il raggio attraversa le caselle (DDA): pavimento e soffitto texturizzati della casella attuale,
  * gradini (muro basso) e architravi/porte (muro alto) al bordo con la successiva, finestra di ritaglio che si stringe
  * (come i portali): le finestre si vedono attraverso, le porte salgono come in Doom. Cielo panoramico sopra le
- * caselle all'aperto. Gli sprite (billboard) usano le finestre di ritaglio salvate a ogni bordo, così stanno dietro ai
- * gradini e alle porte giusti. Nessuna allocazione nel disegno di un fotogramma.
+ * caselle all'aperto. Ogni pixel del mondo scrive anche la sua profondità (z-buffer in 1/distanza: pavimenti e soffitti
+ * per pixel, muri, gradini e porte per colonna, cielo 0): gli oggetti (billboard) e i modelli 3D cel shaded degli animali
+ * (toon3d.js) si disegnano solo dove sono più vicini, così muri, gradini, architravi e porte li coprono pixel per pixel e
+ * niente spunta dai bordi. Nessuna allocazione nel disegno di un fotogramma.
  */
 (function (G) {
   const HH = (G.HH = G.HH || {});
-  const MB = 28;          // bordi salvati per colonna (ritaglio degli sprite)
   const TS = 64, TS2 = TS * TS;
   const SKYZ = 7, WALLH = 2.2;   // quota del cielo, altezza dei muri all'aperto
 
   HH.munchRender = function () {
     let W = 0, H = 0, buf = null, img = null, cv = null, cg = null;
-    let bd, bt, bb, bn, zs, skyU;
+    let zb, idb, skyU;
+    const T3 = HH.toon3d ? HH.toon3d.renderer() : null;
     let TX = [], NS = 16, SKY = null, M = null, night = 0, skyRow = 0;
     const R = { proj: 1, hor: 0 };
 
@@ -26,8 +28,9 @@
       cg = cv.getContext('2d');
       img = cg.createImageData(W, H);
       buf = new Uint32Array(img.data.buffer);
-      bd = new Float32Array(W * MB); bt = new Int16Array(W * MB); bb = new Int16Array(W * MB); bn = new Uint8Array(W); zs = new Float32Array(W);
+      zb = new Float32Array(W * H); idb = new Uint16Array(W * H);
       skyU = new Int32Array(W);
+      if (T3) T3.target(buf, zb, idb, W, H);
     }
     // mondo del livello: texture per id (Uint32 sfumate, NS livelli), cielo, notte (0..1)
     function world(map, tex, sky, ns, nightK) { M = map; TX = tex; SKY = sky; NS = ns; night = nightK || 0; }
@@ -47,6 +50,8 @@
       const camZ = cam.z, hor = cam.hor;
       R.proj = proj; R.hor = hor; R.dX = dX; R.dY = dY; R.plX = plX; R.plY = plY; R.px = px; R.py = py; R.camZ = camZ;
       const MW = M.W, MH = M.H;
+      zb.fill(0); idb.fill(0);
+      if (T3) T3.camera(px, py, cam.a, camZ, proj, hor);
       // colonne del cielo
       if (SKY) {
         for (let x = 0; x < W; x++) {
@@ -65,9 +70,7 @@
         let stx, sty, sdx, sdy;
         if (rdx < 0) { stx = -1; sdx = (px - mx) * ddx; } else { stx = 1; sdx = (mx + 1 - px) * ddx; }
         if (rdy < 0) { sty = -1; sdy = (py - my) * ddy; } else { sty = 1; sdy = (my + 1 - py) * ddy; }
-        let cur = my * MW + mx, d0 = 0.0001, yT = 0, yB = H, nb = 0;
-        const bo = x * MB;
-        zs[x] = 1e9;
+        let cur = my * MW + mx, d0 = 0.0001, yT = 0, yB = H;
         for (let it = 0; it < 96; it++) {
           let d1, side;
           if (sdx < sdy) { d1 = sdx; sdx += ddx; mx += stx; side = 0; } else { d1 = sdy; sdy += ddy; my += sty; side = 1; }
@@ -83,11 +86,12 @@
             if (ya < yT) ya = yT;
             if (yb > yB) yb = yB;
             if (ya < yb) {
-              const T = TX[M.ftex[cur]];
+              const T = TX[M.ftex[cur]], ih = 1 / hgt;
               for (let y = ya; y < yb; y++) {
                 const d = hgt / (y + 0.5 - hor);
-                const u = ((px + rdx * d) * TS) & 63, v = ((py + rdy * d) * TS) & 63;
-                buf[y * W + x] = T[shade(d, light) * TS2 + u * TS + v];
+                const u = ((px + rdx * d) * TS) & 63, v = ((py + rdy * d) * TS) & 63, i = y * W + x;
+                buf[i] = T[shade(d, light) * TS2 + u * TS + v];
+                zb[i] = (y + 0.5 - hor) * ih;
               }
               if (ya < yB) yB = ya;
             }
@@ -103,16 +107,17 @@
             if (ya < yT) ya = yT;
             if (yb > yB) yb = yB;
             if (ya < yb) {
-              const T = TX[M.ctex[cur]];
+              const T = TX[M.ctex[cur]], ih = 1 / hgt;
               for (let y = ya; y < yb; y++) {
                 const d = hgt / (hor - y - 0.5);
-                const u = ((px + rdx * d) * TS) & 63, v = ((py + rdy * d) * TS) & 63;
-                buf[y * W + x] = T[shade(d, light) * TS2 + u * TS + v];
+                const u = ((px + rdx * d) * TS) & 63, v = ((py + rdy * d) * TS) & 63, i = y * W + x;
+                buf[i] = T[shade(d, light) * TS2 + u * TS + v];
+                zb[i] = (hor - y - 0.5) * ih;
               }
               if (yb > yT) yT = yb;
             }
           }
-          if (yT >= yB) { zs[x] = d1; break; }
+          if (yT >= yB) break;
           // coordinata orizzontale sulla faccia
           let wx = side === 0 ? py + d1 * rdy : px + d1 * rdx;
           wx -= Math.floor(wx);
@@ -126,7 +131,6 @@
             if (sky) { let yw = Math.ceil(hor - (top - camZ) * proj / d1 - 0.5); if (yw > yB) yw = yB; if (yw > yT) skyFill(x, yT, yw); }
             const T = TX[out ? 0 : M.tex[nx]];
             span(x, T, k, tu, fz, top, d1, yT, yB, hor, proj, camZ, 0, false);
-            zs[x] = d1;
             break;
           }
           const nf = F(s, M, nx);
@@ -154,11 +158,9 @@
             } else yBot = span(x, T, k, tu, nc, top, d1, yT, yB, hor, proj, camZ, isDoor ? nc : 0, isDoor, true);
             if (yBot > yT) yT = yBot;
           }
-          if (nb < MB) { bd[bo + nb] = d1; bt[bo + nb] = yT; bb[bo + nb] = yB; nb++; }
-          if (yT >= yB) { zs[x] = d1; break; }
+          if (yT >= yB) break;
           cur = nx; d0 = d1;
         }
-        bn[x] = nb;
       }
     }
     function skyFill(x, ya, yb) {
@@ -174,61 +176,65 @@
       if (ys < yT) ys = yT;
       if (ye > yB) ye = yB;
       if (ys < ye) {
-        const col = k * TS2 + tu * TS, dv = (d / proj) * TS;
+        const col = k * TS2 + tu * TS, dv = (d / proj) * TS, iz = 1 / d;
         let v = isDoor ? (doorZ - (camZ - (ys + 0.5 - hor) * d / proj)) * TS + TS - 0.01 : -(camZ - (ys + 0.5 - hor) * d / proj) * TS;
-        for (let y = ys; y < ye; y++) { buf[y * W + x] = T[col + ((v | 0) & 63)]; v += dv; }
+        for (let y = ys, i = ys * W + x; y < ye; y++, i += W) { buf[i] = T[col + ((v | 0) & 63)]; zb[i] = iz; v += dv; }
       }
       return edge;
     }
 
     /* sprite: o = { x, y, z (quota dei piedi), wh (altezza), ww (larghezza), bm: { w, h, px }, mode (0 pieno, 1 traforato) }
-     * calcola anche o.sx, o.sy (cima), o.sh (altezza a schermo) e o.vis per gli indicatori disegnati sopra */
+     * calcola anche o.sx, o.sy (cima), o.sh (altezza a schermo) e o.vis per gli indicatori disegnati sopra.
+     * Ogni pixel si confronta con lo z-buffer (muri, gradini, porte, modelli) e lo aggiorna. */
     function sprite(o) {
       o.vis = false;
       const dx = o.x - R.px, dy = o.y - R.py;
-      const inv = 1 / (R.plX * R.dY - R.dX * R.plY);
-      const tx = inv * (R.dY * dx - R.dX * dy), ty = inv * (-R.plY * dx + R.plX * dy);
+      const ty = R.dX * dx + R.dY * dy, tx = (R.dX * dy - R.dY * dx);
       if (ty < 0.12) return;
       const proj = R.proj, hor = R.hor;
-      const scx = (W / 2) * (1 + tx / ty);
+      const scx = W / 2 + tx * proj / ty;
       const sh = (o.wh * proj) / ty, sw = (o.ww * proj) / ty;
       const top = hor - (o.z + o.wh - R.camZ) * proj / ty;
       o.sx = scx; o.sy = top; o.sh = sh; o.d = ty;
       const x0 = Math.max(0, Math.ceil(scx - sw / 2 - 0.5)), x1 = Math.min(W, Math.ceil(scx + sw / 2 - 0.5));
       if (x0 >= x1 || sh < 1) return;
       const bm = o.bm, bw = bm.w, bh = bm.h, px = bm.px;
-      const du = bw / sw, dv = bh / sh;
-      const yS = Math.ceil(top - 0.5), yE = Math.ceil(top + sh - 0.5);
+      const du = bw / sw, dv = bh / sh, iz = 1 / ty;
+      const ys = Math.max(0, Math.ceil(top - 0.5)), ye = Math.min(H, Math.ceil(top + sh - 0.5));
+      if (ys >= ye) return;
+      const dith = o.mode === 1;
       for (let x = x0; x < x1; x++) {
-        if (ty >= zs[x]) continue;
-        // finestra di ritaglio alla distanza dello sprite
-        let wt = 0, wb = H;
-        const bo = x * MB, n = bn[x];
-        for (let i = 0; i < n; i++) { if (bd[bo + i] >= ty) break; wt = bt[bo + i]; wb = bb[bo + i]; }
-        let ys = yS < wt ? wt : yS, ye = yE > wb ? wb : yE;
-        if (ys >= ye) continue;
         const u = ((x + 0.5 - (scx - sw / 2)) * du) | 0;
         if (u < 0 || u >= bw) continue;
         const col = u * bh;
         let v = (ys + 0.5 - top) * dv;
-        const dith = o.mode === 1;
-        for (let y = ys; y < ye; y++) {
+        for (let y = ys, i = ys * W + x; y < ye; y++, i += W, v += dv) {
+          if (iz <= zb[i]) continue;
           const vi = v | 0;
-          v += dv;
           if (vi < 0 || vi >= bh) continue;
           const c = px[col + vi];
           if (!c) continue;
           if (dith && ((x + y) & 1)) continue;
-          buf[y * W + x] = c;
+          buf[i] = c; zb[i] = iz; idb[i] = 0;
+          o.vis = true;
         }
-        o.vis = true;
       }
     }
+    // modello 3D (toon3d): mesh in posa (mats), o = { x, y, z, a, s, sy, id, dit }, pal = colori × fasce; ink = contorno
+    // (il contorno di tutti si fa alla fine, in un passaggio solo: modelsEnd)
+    function model(mesh, mats, o, pal, ink, crease) {
+      if (!T3) return o;
+      T3.draw(mesh, mats, o, pal);
+      if (o.vis) T3.outlineAdd(o, ink, crease, (o.by1 - o.by0) > H * 0.42 ? 2 : 1);
+      return o;
+    }
+    function modelsBegin() { if (T3) T3.outlineBegin(); }
+    function modelsEnd() { if (T3) T3.outlineEnd(); }
     function present(g, dw, dh) {
       cg.putImageData(img, 0, 0);
       g.imageSmoothingEnabled = true;
       g.drawImage(cv, 0, 0, W, H, 0, 0, dw, dh);
     }
-    return { resize, world, render, sprite, present, R, get W() { return W; }, get H() { return H; } };
+    return { resize, world, render, sprite, model, modelsBegin, modelsEnd, present, R, T3, get W() { return W; }, get H() { return H; } };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
