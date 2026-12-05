@@ -427,7 +427,8 @@
   /* ---------- stelle, progressi ---------- */
   const goals = (s) => meta(s).goals;
   const rate = (s) => goals(s).filter((g) => s.score >= g).length;
-  const isWon = (s) => !!s && s.over && s.score >= goals(s)[0];
+  // vittoria solo chiudendo la giornata con la bandierina: la folla finisce sempre la partita (le fragoline prese restano)
+  const isWon = (s) => !!s && s.over && s.end === 'done' && s.score >= goals(s)[0];
   // musica e frasi: crescono con i passeggeri e con la pressione (la stazione più affollata)
   function progress(s) {
     if (!s) return 0;

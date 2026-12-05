@@ -273,7 +273,7 @@
         ov = 'over';
         const best = (recs()[s.city] || {}).best || s.score;
         ovEl.innerHTML = `<div class="mt-panel mt-over" role="dialog" aria-label="${esc(L('mt_over'))}"><span class="mt-pic big">${HH.mascot ? HH.mascot.mini() : ''}<span class="mt-cap">${CAP}</span></span>
-          <h2>${esc(L('mt_over'))}</h2><p class="mt-big">${IC.pax}<b>${s.score}</b></p><p>${esc(L('best'))}: ${best} · ${esc(L('mt_next', { n: M.goals(s)[0] }))}</p>
+          <h2>${esc(L('mt_over'))}</h2><p class="mt-big">${IC.pax}<b>${s.score}</b></p><p class="mt-goals mt-ovg" role="img" aria-label="${M.rate(s)}/3">${M.goals(s).map((x, i) => `<i class="${i < M.rate(s) ? 'on' : ''}">${IC.berry}</i>`).join('')}</p><p>${esc(L('best'))}: ${best} · ${esc(M.goals(s).find((x) => s.score < x) ? L('mt_next', { n: M.goals(s).find((x) => s.score < x) }) : L('mt_endless'))}</p>
           <div class="mt-acts"><button type="button" class="mt-btn mt-pill" data-act="cities">${IC.map}<span>${esc(L('mt_change'))}</span></button>
           <button type="button" class="mt-btn mt-pill main" data-act="retry">${esc(L('retry'))}</button></div></div>`;
         ovEl.hidden = false;
@@ -503,7 +503,7 @@
         ov = ''; ovEl.hidden = true;
         let st = null;
         try { st = sv && M.restore(sv); } catch (e) { st = null; }
-        // partita finita senza fragoline (o rovinata): si riparte; finita con le fragoline: l'app assegna la vittoria
+        // partita finita per la folla (o rovinata): si riparte; chiusa con la bandierina: l'app assegna la vittoria
         if (st && st.over && !M.isWon(st)) st = null;
         begin(st || M.newGame(id, Math.floor(Math.random() * 1e9) + 1), !!st && !st.over);
         if (!st) changed(true);

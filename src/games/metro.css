@@ -65,6 +65,8 @@
 .mt-goals i, .mt-cb i { display: inline-flex; opacity: .28; filter: grayscale(1); }
 .mt-goals i.on, .mt-cb i.on { opacity: 1; filter: none; }
 .mt-goals svg { width: 15px; height: 15px; }
+.mt-goals.mt-ovg { gap: 6px; margin: 2px 0 4px; }
+.mt-ovg svg { width: 26px; height: 26px; }
 .mt-spd { display: inline-flex; gap: 3px; margin-inline-start: auto; }
 .mt-spd .mt-btn { min-width: 38px; padding: 0 6px; }
 
@@ -162,3 +164,4 @@
   .mt-spd .mt-btn { min-width: 34px; padding: 0 4px; }
   .mt-clock { padding-inline-end: 6px; }
 }
+.mt-over .mt-goals.mt-ovg { display: inline-flex; }

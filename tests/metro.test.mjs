@@ -260,6 +260,9 @@ test('fine partita: una stazione affollata troppo a lungo; vinta solo con la pri
   const w = M.newGame('roma', 9);
   assert.equal(M.finish(w), false);
   bot.play(w, 3000, M.goals(w)[0]);
+  // la folla con le fragoline già prese finisce la partita ma non è una vittoria (le fragoline restano nel punteggio)
+  const c = JSON.parse(JSON.stringify(w)); c.over = true; c.end = 'crowd';
+  assert.ok(M.rate(c) >= 1 && !M.isWon(c), 'troppa folla non è mai una vittoria');
   assert.ok(M.finish(w) && w.over && M.isWon(w) && M.rate(w) >= 1);
   assert.equal(M.progress(w), 1);
 });
