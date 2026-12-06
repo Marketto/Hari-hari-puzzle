@@ -51,7 +51,7 @@ di `app.js` (in `index.html`, in `SHELL` di `sw.js` e nel file unico di `build-i
 | `src/core/ui.js` | `ui` | pezzi condivisi senza stato: `ICON`, fragoline (`STAR`, `stars`), `fmt`/`fmtLong`/`nf`, `lab` (testo con riserva), `cardArt` |
 | `src/core/fullscreen.js` | `fullscreen` | schermo intero, uscita del browser (indietro o cambio app), velo, barra e menu del logo, adattamento `fitFs` |
 | `src/core/updates.js` | `updates` | installazione su Android, service worker (`updateReady`, `applyUpdate`, `controllerchange`), `heal`, giochi nuovi |
-| `src/core/home.js` | `home` | home (card, «Riprendi», viste e carosello), guida e domanda sulle statistiche, Progressi, lingue, Condividi |
+| `src/core/home.js` | `home` | home (card, «Riprendi», viste lista e icone, ordinamento per nome o tempo di gioco), guida e domanda sulle statistiche, Progressi, lingue, Condividi |
 | `src/app.js` | `app` | stato `S`, apertura e chiusura del gioco, hud, Hari che parla, tutorial, vittoria e sconfitta, audio, avvio |
 
 Lo stato condiviso è `HH.app` (`S`, `persist`, `endInst`, `say`, `react`, `goHome`, `openGame`, `audioState`,

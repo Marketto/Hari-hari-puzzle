@@ -34,7 +34,7 @@
         </span>
         <span class="candy">${ICON.play}<span>${t('resume')}</span></span>
       </button>` : '';
-    const cards = HH.catalog.map((g, idx) => {
+    const cards = sortedGames().map((g, idx) => {
       const p = P.get(g.id), s = lastSave(g);
       return `<button class="card" data-game="${g.id}" style="--tint:var(--tint-${g.id});--i:${idx}">
         <span class="card-art">
@@ -70,14 +70,15 @@
         </div>
       </section>
       ${resume}
-      <div class="view-bar" role="radiogroup" aria-label="${lab('viewLabel', 'View')}">${VIEWS.map((v) => `<button class="view-btn${v.id === homeView() ? ' on' : ''}" role="radio" aria-checked="${v.id === homeView()}" data-view="${v.id}" aria-label="${lab(v.key, v.en)}" title="${lab(v.key, v.en)}">${ICON[v.icon]}</button>`).join('')}</div>
+      <div class="view-bar">
+        <div class="view-grp sort-grp" role="radiogroup" aria-label="${lab('sortLabel', 'Sort')}">${SORTS.map((v) => `<button class="view-btn${v.id === homeSort() ? ' on' : ''}" role="radio" aria-checked="${v.id === homeSort()}" data-sort="${v.id}" aria-label="${lab(v.key, v.en)}" title="${lab(v.key, v.en)}">${ICON[v.icon]}</button>`).join('')}</div>
+        <div class="view-grp" role="radiogroup" aria-label="${lab('viewLabel', 'View')}">${VIEWS.map((v) => `<button class="view-btn${v.id === homeView() ? ' on' : ''}" role="radio" aria-checked="${v.id === homeView()}" data-view="${v.id}" aria-label="${lab(v.key, v.en)}" title="${lab(v.key, v.en)}">${ICON[v.icon]}</button>`).join('')}</div>
+      </div>
       <section class="grid-cards view-${homeView()}" id="gameCards" aria-label="${lab('goHome', 'All games')}">${cards}</section>
-      ${homeView() === 'carousel' ? `<div class="cf-dots" aria-hidden="true">${HH.catalog.map((g, i) => `<i data-i="${i}"></i>`).join('')}</div>` : ''}
       ${soon ? `<h2 class="soon-title">${ICON.sparkle}<span>${t('soon')}</span>${ICON.sparkle}</h2>
       <section class="grid-cards small">${soon}</section>` : ''}
       <footer class="home-foot"><button class="lg-foot-link" id="legalLink" type="button">${t('lg_link')}</button></footer>`;
     markRemote();
-    if (homeView() === 'carousel') coverFlow();
     homeIntro();
   }
 
@@ -107,47 +108,32 @@
     }, delay);
   }
 
-  /* ---------- modalità di visualizzazione dei giochi: lista · icone 2 per riga · carosello (Cover Flow) ---------- */
+  /* ---------- visualizzazione dei giochi: lista · icone 2 per riga; ordinamento: predefinito · nome · tempo di gioco ---------- */
+  // (il carosello "Cover Flow" è stato tolto nella v0.40.3: chi l'aveva scelto torna alle icone)
   const VIEWS = [
     { id: 'list', icon: 'vList', key: 'viewList', en: 'List' },
     { id: 'grid', icon: 'vGrid', key: 'viewGrid', en: 'Icons' },
-    { id: 'carousel', icon: 'vCarousel', key: 'viewCarousel', en: 'Carousel' },
   ];
   const homeView = () => { const v = HH.store.get('homeView', 'grid'); return VIEWS.some((x) => x.id === v) ? v : 'grid'; };
-  // carosello: la card al centro è grande e dritta, le altre ruotano in prospettiva come il Cover Flow del Mac
-  function coverFlow() {
-    const row = $('#gameCards');
-    if (!row) return;
-    const cards = [...row.querySelectorAll('.card')];
-    const dots = [...document.querySelectorAll('.cf-dots i')];
-    let raf = 0;
-    const paint = () => {
-      raf = 0;
-      const mid = row.scrollLeft + row.clientWidth / 2;
-      let best = 0, bd = Infinity;
-      cards.forEach((c, i) => {
-        const cx = c.offsetLeft + c.offsetWidth / 2;
-        const d = Math.max(-1.6, Math.min(1.6, (cx - mid) / c.offsetWidth));
-        const a = Math.abs(d);
-        if (a < bd) { bd = a; best = i; }
-        c.style.transform = `perspective(900px) translateZ(${(-a * 140).toFixed(0)}px) rotateY(${(-d * 42).toFixed(1)}deg) scale(${(1 - Math.min(a, 1) * 0.12).toFixed(3)})`;
-        c.style.zIndex = String(100 - Math.round(a * 10));
-        c.style.opacity = (1 - Math.min(a, 1.6) * 0.28).toFixed(2);
-        c.classList.toggle('cf-on', a < 0.5);
-      });
-      dots.forEach((dot, i) => dot.classList.toggle('on', i === best));
-    };
-    row.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
-    G.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(paint); });
-    // tocco su una card laterale: prima la porta al centro, poi si gioca
-    row.addEventListener('click', (e) => {
-      const c = e.target.closest('.card');
-      if (c && !c.classList.contains('cf-on')) { e.stopPropagation(); e.preventDefault(); c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
-    }, true);
-    // riparte dall'ultimo gioco aperto
-    const last = cards.findIndex((c) => c.dataset.game === HH.store.get('cfLast'));
-    if (last > 0) row.scrollLeft = cards[last].offsetLeft + cards[last].offsetWidth / 2 - row.clientWidth / 2;
-    paint();
+  const SORTS = [
+    { id: 'def', icon: 'sparkle', key: 'sortDefault', en: 'Default order' },
+    { id: 'name', icon: 'sortAZ', key: 'sortName', en: 'By name' },
+    { id: 'time', icon: 'clock', key: 'sortTime', en: 'By playing time' },
+  ];
+  const homeSort = () => { const v = HH.store.get('homeSort', 'def'); return SORTS.some((x) => x.id === v) ? v : 'def'; };
+  // nome: ordine alfabetico della lingua dell'app (senza "Hari " davanti, che hanno quasi tutti); tempo: più giocati prima
+  const bare = (g) => String(g.name).replace(/^Hari\s+/i, '');
+  function sortedGames() {
+    const list = HH.catalog.slice(), how = homeSort();
+    let coll = null;
+    try { coll = new Intl.Collator(HH.i18n.code, { sensitivity: 'base', numeric: true }); } catch (e) { coll = null; }
+    const byName = (a, b) => (coll ? coll.compare(bare(a), bare(b)) : bare(a).localeCompare(bare(b)));
+    if (how === 'name') list.sort(byName);
+    else if (how === 'time') {
+      const sec = (g) => { try { return (HH.usage.get(g.id) || {}).sec || 0; } catch (e) { return 0; } };
+      list.sort((a, b) => sec(b) - sec(a) || byName(a, b));
+    }
+    return list;
   }
 
   // card dei giochi non ancora scaricati: nuvoletta (servono internet la prima volta)

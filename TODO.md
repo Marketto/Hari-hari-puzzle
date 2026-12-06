@@ -46,6 +46,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.40.3)
+- [x] Home: tolta la vista a carosello (Cover Flow); nuovo ordinamento dei giochi: predefinito, per nome (alfabetico nella lingua dell'app, senza "Hari"), per tempo di gioco; scelta ricordata; guida della home aggiornata in 43 lingue
+
 ## Fatto (v0.40.2)
 - [x] Multigiocatore: offerta e risposta preparate con microfono o fotocamera accesi (prima nascevano senza cattura: IP nascosti dietro nomi .local che molti Android non risolvono, e il collegamento falliva anche col QR); l'ospite ricanta solo quando risente l'offerta e tutti aspettano che l'altro finisca prima di cantare (niente più canzoni sovrapposte)
 - [x] Giochi di carte: con una carta scelta si tocca direttamente la carta del tavolo (o il mazzetto) da prendere quando ci sono più prese

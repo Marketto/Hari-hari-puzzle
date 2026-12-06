@@ -564,8 +564,10 @@
       if (e.target.closest('#legalLink')) { sfx.tap(); HH.legal.openPage('terms'); return; }
       const vb = e.target.closest('[data-view]');
       if (vb) { sfx.tap(); HH.store.set('homeView', vb.dataset.view); renderHome(); return; }
+      const sb = e.target.closest('[data-sort]');
+      if (sb) { sfx.tap(); HH.store.set('homeSort', sb.dataset.sort); renderHome(); return; }
       const c = e.target.closest('[data-game]');
-      if (c) { sfx.tap(); HH.store.set('cfLast', c.dataset.game); openGame(c.dataset.game); }
+      if (c) { sfx.tap(); openGame(c.dataset.game); }
     });
     $('#langBtn').onclick = () => { renderLangSheet(); $('#langDlg').hidden = false; const cur = $('.lang.cur'); if (cur) cur.focus(); };
     $('#scoreChip').onclick = openStats;
