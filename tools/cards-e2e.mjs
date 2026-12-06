@@ -218,6 +218,17 @@ if (!ONLY || ONLY === 'views') {
     await tapEl(page, '[data-act="deck"]');
     await page.waitForSelector('.cd-pick');
     await shot(page, 'cards-deck-picker-ar');
+    // l'elenco sta dentro lo schermo e scorre col dito (16 mazzi non entrano in verticale)
+    {
+      const g = await page.evaluate(() => { const b = document.querySelector('.cd-pk-box').getBoundingClientRect(), p = document.querySelector('.cd-pick').getBoundingClientRect(), l = document.querySelector('.cd-pk-list'); const r = l.getBoundingClientRect(); return { inside: b.top >= p.top - 1 && b.bottom <= p.bottom + 1, over: l.scrollHeight > l.clientHeight + 4, x: r.left + r.width / 2, y0: r.top + Math.min(r.height * 0.8, 240), y1: r.top + 30, top: l.scrollTop }; });
+      // (gesto nella metà alta: in Chromium headless a schermo intero i tocchi in basso non scorrono, sul telefono sì)
+      // verso il fondo se l'elenco è in cima, altrimenti verso la cima (la riga scelta può essere già in fondo)
+      const atEnd = await page.evaluate(() => { const l = document.querySelector('.cd-pk-list'); return l.scrollTop + l.clientHeight >= l.scrollHeight - 4; });
+      await touchDrag(page, atEnd ? [g.x, g.y1] : [g.x, g.y0], atEnd ? [g.x, g.y0] : [g.x, g.y1]);
+      await sleep(400);
+      const top = await page.evaluate(() => document.querySelector('.cd-pk-list').scrollTop);
+      ok(g.inside && (!g.over || Math.abs(top - g.top) > 20), `elenco dei mazzi dentro lo schermo e scorrevole col dito (scorre: ${g.over}, ${g.top} → ${top})`);
+    }
     await page.fill('.cd-pk-q', 'zzzz');
     ok(!(await page.$('.cd-pk-none[hidden]')), 'ricerca senza risultati: avviso');
     await tapEl(page, '[data-pk="close"]');

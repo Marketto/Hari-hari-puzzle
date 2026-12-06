@@ -135,9 +135,9 @@
 .cd-tb:focus-visible, .cd-opt:focus-visible, .cd-ch:focus-visible, .cd-pk-o:focus-visible { outline: 3px solid var(--focus, var(--cd-sel)); outline-offset: 2px; }
 
 /* ---------- foglio (opzioni, scelta della presa, riepilogo, attesa) ---------- */
-.cd-sheet { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 10px; background: var(--cd-veil); }
+.cd-sheet { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; background: var(--cd-veil); }
 .cd-sheet[hidden] { display: none; }
-.cd-box { position: relative; width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 14px; border-radius: 24px; background: var(--cd-panel); box-shadow: 0 0 0 2px var(--cd-panel-line), 0 14px 32px -12px var(--cd-shadow); animation: cd-pop .3s ease both; }
+.cd-box { position: relative; box-sizing: border-box; width: min(440px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 14px; border-radius: 24px; background: var(--cd-panel); box-shadow: 0 0 0 2px var(--cd-panel-line), 0 14px 32px -12px var(--cd-shadow); animation: cd-pop .3s ease both; }
 .cd-box h3 { margin: 0 0 8px; font: 18px/1.2 var(--font-display); text-align: center; }
 .cd-box .cd-big { font-size: 22px; }
 .cd-box .cd-big.win { color: var(--cd-win); }
@@ -177,15 +177,16 @@
 .cd-dots i:nth-child(2) { animation-delay: .15s; } .cd-dots i:nth-child(3) { animation-delay: .3s; }
 
 /* ---------- scelta del mazzo (stile dell'elenco dei temi del Mahjong) ---------- */
-.cd-pick { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 10px; background: var(--cd-veil); }
-.cd-pk-box { display: flex; flex-direction: column; gap: 8px; width: min(420px, 100%); max-height: 100%; padding: 12px; border-radius: 24px; background: var(--cd-panel); box-shadow: 0 0 0 2px var(--cd-panel-line); }
+.cd-pick { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; background: var(--cd-veil); }
+.cd-pk-box { display: flex; flex-direction: column; gap: 8px; width: min(420px, 100%); max-height: 100%; min-height: 0; box-sizing: border-box; padding: 12px; border-radius: 24px; background: var(--cd-panel); box-shadow: 0 0 0 2px var(--cd-panel-line); }
 .cd-pk-head { display: flex; align-items: center; justify-content: space-between; font: 17px/1 var(--font-display); }
 .cd-pk-x { width: 40px; justify-content: center; padding: 0; }
 .cd-pk-prev { display: flex; align-items: flex-end; gap: 4px; padding: 6px; border-radius: 16px; background: var(--cd-felt); }
 .cd-pk-prev .cd-pk-t { width: 15%; }
 .cd-pk-prev span { margin-inline-start: auto; font-weight: 800; font-size: 13px; }
 .cd-pk-q { min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--cd-btn); box-shadow: inset 0 0 0 2px var(--cd-btn-line); color: var(--cd-text); font: 600 14px var(--font-body); }
-.cd-pk-list { display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; }
+.cd-pk-list { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; flex: 1 1 auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.cd-pk-o, .cd-pk-q { flex: none; }
 .cd-pk-o { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 8px; border: 0; border-radius: 14px; background: var(--cd-btn); box-shadow: inset 0 0 0 2px var(--cd-btn-line); color: var(--cd-text); font: 600 14px var(--font-body); text-align: start; cursor: pointer; }
 .cd-pk-o[aria-selected="true"] { background: var(--cd-btn-on); box-shadow: inset 0 0 0 3px var(--cd-btn-on-line); }
 .cd-pk-o[hidden] { display: none; }

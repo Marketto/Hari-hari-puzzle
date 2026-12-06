@@ -45,6 +45,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.40.1)
+- [x] Giochi di carte: l'elenco dei mazzi (e le finestre di opzioni e riepilogo) usciva dallo schermo e non scorreva su telefono: ora sta dentro lo schermo e scorre col dito; controllo nel test nel browser
+
 ## Fatto (v0.40.0)
 - [x] Giochi di carte, fase 2 (branch `wip/cards2`): **Hari Tresette** (a 4 a coppie o a 2 con la pescata, rispondere al seme, punti in terzi, accusi napoletana e buongioco col pulsante "Accusa", segnali busso/volo/striscio contro il computer), **Hari Rubamazzo** (da 2 a 4, ognuno per sé, prese e furti dei mazzetti, varianti somma e "tutte le uguali") e **Hari Solitario** (Klondike a 40 carte con semi diversi e Piramide dell'11, solo partite risolvibili col solver, suggerimento, annulla, in fondazione, trascinamento); computer a 3 livelli e multigiocatore per tresette e rubamazzo; briscola esperta a 2 col Monte Carlo (63 % contro il normale); 75 chiavi i18n in 43 lingue da far rivedere (`i18n-translator`, termini del tresette in italiano); da provare su telefono vero: ventaglio a 10 carte del tresette in verticale, trascinamento delle scale del Klondike, rete tra due telefoni veri. Vedi docs/cards.md
 
