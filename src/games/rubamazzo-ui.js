@@ -48,6 +48,7 @@
     if (m.take.length) return `<span class="cd-why">${T.mini(c)}<i>=</i>${m.take.map(T.mini).join('<i>+</i>')}<b>${m.take.length > 1 && !d.h.on.all ? L('rb_sum') : L('rb_take')}</b></span>${tap}`;
     return `<span class="cd-why">${T.mini(c)}<b>${L('rb_lay')}</b></span>${tap}`;
   }
+  const takes = (m) => ({ cards: m.take || [], pile: m.steal });
   function chooser(d, c, moves, T) {
     const lab = (m) => (m.steal !== undefined
       ? `${T.mini(d.h.piles[m.steal].top)}<b>${T.fmt('rb_steal_btn', { n: T.nameOf(d, m.steal), k: d.h.piles[m.steal].n })}</b>`
@@ -117,7 +118,7 @@
     id: 'rubamazzo', name: 'Hari Rubamazzo', rules: null, EN, targetKey: 'br_target', players: [2, 3, 4],
     defaults: { players: 2, level: 1, target: 2, variants: { sum: false, all: false } },
     variants: [{ k: 'sum', key: 'rb_v_sum', info: 'rb_v_sum_i' }, { k: 'all', key: 'rb_v_all', info: 'rb_v_all_i' }],
-    center, seatExtra, choices, hot, hint, chooser, summary, sfxFor, anim,
+    center, seatExtra, choices, takes, hot, hint, chooser, summary, sfxFor, anim,
   };
   // fragoline: vittoria e carte di distacco medie per mano dal secondo
   function rate(m) {

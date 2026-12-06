@@ -54,6 +54,7 @@
     const g = cs[0];
     return `<span class="cd-why">${T.mini(c)}<i>=</i>${g.map(T.mini).join('<i>+</i>')}<b>${eq ? L('sc_must') : L('sc_sum')}</b>${all(g) ? `<b class="cd-hot">${L('sc_scopa')}</b>` : ''}</span>${tap}`;
   }
+  const takes = (m) => ({ cards: m.t || [] });
   function chooser(d, c, moves, T) {
     const sum = (g) => (g.length > 1 ? g.map(rankOf).join(' + ') + ' = ' + rankOf(c) : '=' + rankOf(c));
     return `<div class="cd-choose"><h3>${L('sc_choose')}</h3>${moves.map((m) => `<button type="button" class="cd-ch" data-act="pick" data-mv='${JSON.stringify(m)}'>${T.mini(c)}<i>→</i>${m.t.map(T.mini).join('')}<small>${sum(m.t)}${m.t.length === d.h.table.length ? ` · ${L('sc_scopa')}` : ''}</small></button>`).join('')}
@@ -118,7 +119,7 @@
       { k: 'rebello', key: 'sc_v_rebello', info: 'sc_v_rebello_i' },
       { k: 'napola', key: 'sc_v_napola', info: 'sc_v_napola_i' },
     ],
-    center, seatExtra, choices, hot, hint, chooser, summary, sfxFor, burst,
+    center, seatExtra, choices, takes, hot, hint, chooser, summary, sfxFor, burst,
   };
   // fragoline: vittoria e margine sul secondo (a 3 giocatori), o sull'altra coppia
   function rate(m) {

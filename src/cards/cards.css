@@ -76,6 +76,7 @@
 .cd-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: calc(var(--tw) * .7); }
 .cd-briscola .cd-side { min-width: calc(var(--tw) * 1.25); align-items: flex-start; }
 .cd-table { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px; min-height: calc(var(--tw) * 4 / 3); }
+.cd-t.pk { translate: 0 -6px; outline: 3px solid var(--cd-sel); outline-offset: 2px; }
 .cd-t.can { filter: drop-shadow(0 0 0 var(--cd-can)) drop-shadow(0 0 7px var(--cd-can-glow)); outline: 3px solid var(--cd-can); outline-offset: 1px; }
 .cd-t.must { outline: 3px solid var(--cd-must); outline-offset: 1px; filter: drop-shadow(0 0 8px var(--cd-must-glow)); animation: cd-pulse 1s ease-in-out infinite; }
 .cd-c.tk { outline: 3px solid var(--cd-sel); outline-offset: 1px; animation: cd-pop .5s ease both; }

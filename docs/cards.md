@@ -183,3 +183,11 @@ napoletana, buongioco, busso, volo, striscio) restano in italiano in tutte le li
 `th_close`, `th_none`, `th_offline`, `lf_cancel`, `ry_who_*`. Nelle lingue straniere i termini della scopa (scopa,
 settebello, primiera, napola, re bello, scopone scientifico) restano in italiano con una breve spiegazione, come nell'uso
 corrente; la briscola è tradotta con la parola locale per "briscola/atout" seguita da "(briscola)".
+
+## Presa toccando il tavolo (v0.40.2)
+
+Con una carta scelta in mano si può toccare la carta del tavolo da prendere (o il mazzetto da rubare) invece di aprire la finestra
+delle prese. Il gioco espone `takes(mossa) → { cards: [carte del tavolo prese], pile: posto derubato | undefined }` nello spec della UI
+(scopa e rubamazzo). Se una sola presa contiene la carta toccata si gioca subito; altrimenti la carta resta segnata (classe `pk`)
+e si tocca la successiva finché la presa è una sola. Ritoccare la carta in mano apre sempre la finestra di scelta.
+Controllo in `tools/cards-e2e.mjs --only pick`.

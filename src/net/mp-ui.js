@@ -22,6 +22,8 @@
   const T = {
     LISTEN_REPLY: 11500,   // l'host ascolta la risposta (preparazione dell'ospite + 6,6 s di canzone)
     GUEST_DEAF: 24000,     // l'ospite non sente niente: si passa al QR
+    GUEST_WAIT: 30000,     // l'ospite ha cantato e non risente l'offerta per tanto tempo: QR della risposta
+    QUIET_MAX: 9000,       // prima di cantare si aspetta che l'altro abbia finito (al massimo una canzone)
     CONNECT: 16000,        // dalla risposta al canale aperto
     HOST_TRIES: 5, GUEST_TRIES: 4,
   };
@@ -39,7 +41,7 @@
       const me = { name: opts.name || (HH.store && HH.store.get ? HH.store.get('mp:name', '') : '') || '', avatar: opts.avatar || 'hedgehog' };
       let role = null, p = null, offerP = null, offerBytes = null, answerBytes = null, lastOffer = null;
       let modem = null, scanner = null, done = false, tok = 0, gotAnswer = false, opened = false;
-      let singing = false, heardSelf = false, resing = false, connectT = 0, deafT = 0;
+      let singing = false, heardSelf = false, resing = false, connectT = 0, deafT = 0, held = null;
       const musicWas = HH.music && HH.music.isOn ? HH.music.isOn() : false;
       if (musicWas && HH.music.setOn) HH.music.setOn(false); // la musica coprirebbe la canzone
 
@@ -64,6 +66,7 @@
         clearTimeout(connectT); clearTimeout(deafT);
         if (modem) { try { modem.close(); } catch (e) { /* già chiuso */ } modem = null; }
         if (scanner) { scanner.stop(); scanner = null; }
+        release();
         D.removeEventListener('fullscreenchange', onFs);
         D.removeEventListener('webkitfullscreenchange', onFs);
         D.removeEventListener('keydown', onKey);
@@ -135,9 +138,35 @@
       function start(r) {
         role = r; gotAnswer = false; opened = false; lastOffer = null; answerBytes = null; offerBytes = null;
         if (!newPeer()) return;
-        if (role === 'host') { offerP = p.offer().then((b) => (offerBytes = b)); offerP.catch(() => error('nortc')); }
+        offerP = null;
         if (role === 'host' && audioOff()) return qrHost('muted');
         askMic();
+      }
+      /* Chromium nasconde gli IP locali dietro nomi mDNS (.local) se nessuna cattura è attiva, e molti Android non risolvono
+       * .local: con due nomi .local i telefoni non si trovano. Offerta e risposta si preparano quindi con un microfono
+       * (o una fotocamera) acceso, che resta acceso fino alla fine dell'abbinamento. */
+      async function holdCapture(first) {
+        if (held || (modem && modem.running) || scanner) return;
+        const md = G.navigator && G.navigator.mediaDevices;
+        if (!md || !md.getUserMedia) return;
+        for (const kind of first === 'video' ? ['video', 'audio'] : ['audio', 'video']) {
+          try { held = await md.getUserMedia(kind === 'video' ? { video: true, audio: false } : { audio: true, video: false }); break; } catch (e) { held = null; }
+        }
+        if (done) release();
+      }
+      function release() { if (held) { held.getTracks().forEach((t) => t.stop()); held = null; } }
+      function getOffer(kind) {
+        if (!offerP) {
+          const mine = p;
+          offerP = (async () => { await holdCapture(kind); if (mine !== p) throw new Error('old'); return p.offer(); })().then((b) => (offerBytes = b));
+          offerP.catch((e) => { if (!done && !(e && e.message === 'old')) error('nortc'); });
+        }
+        return offerP;
+      }
+      // prima di cantare si ascolta: se l'altro sta cantando si aspetta che finisca (niente canzoni una sopra l'altra)
+      async function waitQuiet(my) {
+        const t0 = now();
+        while (my === tok && modem && modem.rx && modem.rx.busy && now() - t0 < T.QUIET_MAX) await sleep(100);
       }
       async function askMic() {
         let state = 'prompt';
@@ -190,7 +219,7 @@
       }
       async function soundHost(my) {
         let offer;
-        try { offer = await offerP; } catch (e) { return; }
+        try { offer = await getOffer('audio'); } catch (e) { return; }
         let miss = 0;
         for (let i = 0; i < T.HOST_TRIES && my === tok && !gotAnswer; i++) {
           screen('sing', stage('singing') +
@@ -198,6 +227,8 @@
             `<p class="mp-say">${esc(label('mp_singing', 'Hold the phones close together. Your friend taps "Join".'))}</p>` + bar() +
             `<p class="mp-hint mp-vol" ${miss ? '' : 'hidden'}>🔊 ${esc(label('mp_volume', 'Turn the volume up!'))}</p>` +
             trouble(btn('qr', esc(label('mp_use_qr', 'Use a QR code instead')), 'ghost small')) + cancelBtn());
+          await waitQuiet(my);
+          if (my !== tok || gotAnswer) return;
           heardSelf = false; singing = true;
           await modem.send(offer, setBar);
           singing = false;
@@ -229,7 +260,9 @@
         if (lastOffer && !newPeer()) return;
         lastOffer = bytes;
         clearTimeout(deafT);
+        if (via !== 'code') await holdCapture(via === 'qr' ? 'video' : 'audio');
         if (scanner) { scanner.stop(); scanner = null; }
+        if (done) return;
         try { answerBytes = await p.accept(bytes); } catch (e) { return error(e && e.code === 'othergame' ? 'othergame' : 'code'); }
         if (done) return;
         armConnect();
@@ -241,6 +274,7 @@
             `<h2 class="mp-title">${esc(label('mp_answering_title', 'Got it! Singing back…'))}</h2>` +
             `<p class="mp-say">${esc(label('mp_answering', 'Keep the phones close: Hari is answering.'))}</p>` + bar() + cancelBtn());
           await sleep(350);
+          await waitQuiet(my);
           if (my !== tok || opened) return;
           heardSelf = false; singing = true; resing = false;
           await modem.send(answerBytes, setBar);
@@ -248,7 +282,10 @@
           if (my !== tok || opened) return;
           connecting();
           const t0 = now();
-          while (my === tok && !opened && !resing && now() - t0 < 7500) await sleep(100);
+          // si ricanta solo quando si risente l'offerta (l'host non ha capito la risposta e ricanta): mai a tempo, così le
+          // due canzoni non si sovrappongono
+          while (my === tok && !opened && !resing && now() - t0 < T.GUEST_WAIT) await sleep(100);
+          if (!resing) break;
         }
         if (my === tok && !opened) showAnswer('qr', 'nosound');
       }
@@ -275,7 +312,7 @@
         const my = ++tok;
         if (modem) { modem.close(); modem = null; }
         let offer;
-        try { offer = await offerP; } catch (e) { return; }
+        try { offer = await getOffer('video'); } catch (e) { return; }
         if (my !== tok) return;
         const why = { muted: label('mp_qr_muted', 'The sound is off, so let\'s use a QR code.'), quiet: label('mp_qr_quiet', 'Hari can\'t hear the song. Let\'s use a QR code.'),
           nosound: label('mp_qr_nosound', 'The song didn\'t get through. Let\'s use a QR code.'), denied: label('mp_err_denied', 'No microphone, no problem: let\'s use the QR code.'),
@@ -298,12 +335,15 @@
         screen('scan', (why ? `<p class="mp-hint">${esc(why)}</p>` : '') + `<p class="mp-say">${esc(text)}</p>` +
           '<div class="mp-cam"><video muted playsinline></video><span class="mp-cam-frame"></span></div>' + trouble() + cancelBtn(), async (b) => {
           if (scanner) { scanner.stop(); scanner = null; }
+          release(); // l'offerta è già pronta: niente due fotocamere aperte insieme (alcuni Android non lo permettono)
           try {
             const s = await HH.qr.scan({
               video: b.querySelector('video'),
               onResult: (txt) => {
                 let bytes;
                 try { bytes = HH.mp.fromQr(txt); HH.mp.unpack(bytes); } catch (e) { say(label('mp_qr_wrong', 'That\'s a different QR code. Try your friend\'s!')); return false; }
+                // l'ospite tiene accesa la fotocamera finché non ha preparato la risposta (vedi holdCapture): la spegne handleOffer
+                if (role === 'guest') { onBytes(bytes); return false; }
                 if (scanner) { scanner.stop(); scanner = null; }
                 onBytes(bytes);
                 return true;
@@ -327,7 +367,7 @@
         if (modem) { modem.close(); modem = null; }
         if (scanner) { scanner.stop(); scanner = null; }
         let mine = null;
-        if (role === 'host') { try { mine = HH.mp.toCode(await offerP); } catch (e) { return; } }
+        if (role === 'host') { try { mine = HH.mp.toCode(await getOffer('audio')); } catch (e) { return; } }
         else if (answerBytes) mine = HH.mp.toCode(answerBytes);
         const canShare = !!(G.navigator && G.navigator.share);
         const myPart = mine ? `<p class="mp-say">${esc(role === 'host' ? label('mp_code_send', 'Send this code to your friend:') : label('mp_code_back', 'Send this code back to your friend:'))}</p>` +

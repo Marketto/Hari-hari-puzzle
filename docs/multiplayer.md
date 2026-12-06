@@ -61,8 +61,12 @@ Da un SDP di Chromium (~600 byte) restano solo i campi che servono a ricostruirl
 
 Senza permessi di cattura Chromium nasconde gli IP locali dietro nomi `uuid.local` (mDNS). Offline la risoluzione mDNS
 funziona solo se la rete inoltra il multicast (spesso no sugli hotspot e sulle reti ospiti). **Con un `getUserMedia` concesso**
-(microfono o fotocamera) Chromium espone invece gli IP host reali (`192.168.x.y`). Dato che l'abbinamento chiede comunque il
-microfono (suono) o la fotocamera (QR), il payload contiene di norma l'IP vero. Solo nel percorso "codice testuale" senza alcun
+(microfono o fotocamera) Chromium espone invece gli IP host reali (`192.168.x.y`). Per questo offerta e risposta si preparano
+**solo con una cattura accesa** (`holdCapture` in `mp-ui.js`, dalla v0.40.2): l'host crea l'offerta dopo aver aperto il
+microfono (suono) o, nel percorso QR, con il microfono o la fotocamera accesi per un attimo; l'ospite che inquadra il QR tiene
+accesa la fotocamera finché la risposta non è pronta. Prima l'offerta nasceva subito, senza cattura, e con due nomi `.local`
+due Android sulla stessa Wi-Fi non si trovavano ("Hari non riesce a raggiungere il tuo amico"). La cattura resta accesa fino
+alla fine dell'abbinamento; prima di aprire la fotocamera per inquadrare si spegne (alcuni Android non aprono due catture). Solo nel percorso "codice testuale" senza alcun
 permesso restano i nomi `.local` (fixture `tests/fixtures/sdp/chromium-offer-mdns.sdp`).
 
 ## Modem acustico (`sonic.js`)
@@ -93,8 +97,10 @@ permesso restano i nomi `.local` (fixture `tests/fixtures/sdp/chromium-offer-mdn
   nota precedente (β = 0,5 e 0,8). Reed-Solomon GF(256) con errori e **cancellazioni** (le note meno sicure), poi CRC-16.
   Costo: ~45 ms di CPU per 7 s di audio.
 - **Ripetizione**: l'host canta, ascolta 11,5 s, ricanta (fino a 5 volte). L'ospite risponde 0,35 s dopo aver capito
-  l'offerta; se risente la stessa offerta (l'host non l'ha sentito) ricanta subito, altrimenti dopo 7,5 s (fino a 4 volte).
-  La conferma è il DataChannel che si apre.
+  l'offerta e **ricanta solo quando risente l'offerta** (cioè l'host non ha capito la risposta), mai a tempo: prima della v0.40.2
+  ricantava anche dopo 7,5 s e su telefoni veri le due canzoni finivano una sopra l'altra. Prima di cantare entrambi aspettano
+  che l'altro abbia finito (`waitQuiet`: ricevitore occupato → attesa, al massimo 9 s). Dopo 30 s senza risentire l'offerta
+  l'ospite mostra il QR della risposta. La conferma è il DataChannel che si apre.
 - **Volume**: l'host ascolta anche sé stesso mentre canta. Se non sente il proprio preambolo compare "Alza il volume!";
   alla seconda volta si passa al QR.
 

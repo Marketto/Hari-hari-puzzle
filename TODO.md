@@ -9,6 +9,7 @@
 ## In revisione (prossima versione)
 
 ## Prossimo
+- [ ] Multigiocatore: riprovare l'abbinamento tra due Android veri dopo la v0.40.2 (suono e QR); se fallisce ancora, provare con l'hotspot di uno dei due (isolamento dei client sul router)
 - [ ] Giochi di carte su telefono vero: ventaglio a 10 carte (scopone, tresette), trascinamento delle scale nel Klondike, rete tra due telefoni
 - [ ] Temi russi: revisione madrelingua dei nomi delle regioni (lv, lt, hu, be e lingue minori), r_mahjong nelle 41 lingue diverse da it/en (cita ancora solo le regioni italiane), icone deboli a 28 px (giocattoli d'argilla, petroglifi, leone di Vladimir), fatti da ricontrollare (elenco in docs/themes.md)
 - [ ] Hari Merenda su telefono vero: comodità di levetta e sguardo, fps reali, leggibilità in verticale, difficoltà per un giocatore umano
@@ -44,6 +45,10 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.40.2)
+- [x] Multigiocatore: offerta e risposta preparate con microfono o fotocamera accesi (prima nascevano senza cattura: IP nascosti dietro nomi .local che molti Android non risolvono, e il collegamento falliva anche col QR); l'ospite ricanta solo quando risente l'offerta e tutti aspettano che l'altro finisca prima di cantare (niente più canzoni sovrapposte)
+- [x] Giochi di carte: con una carta scelta si tocca direttamente la carta del tavolo (o il mazzetto) da prendere quando ci sono più prese
 
 ## Fatto (v0.40.1)
 - [x] Giochi di carte: l'elenco dei mazzi (e le finestre di opzioni e riepilogo) usciva dallo schermo e non scorreva su telefono: ora sta dentro lo schermo e scorre col dito; controllo nel test nel browser

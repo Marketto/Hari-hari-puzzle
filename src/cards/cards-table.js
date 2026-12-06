@@ -243,6 +243,7 @@
       Z.mine.innerHTML = `<div class="cd-seat cd-self${on ? ' on' : ''}" data-seat="${me}"><i class="cd-face">${A().who('hari', o.mark && o.mark.win === me)}</i>
         <b class="cd-nm">${L('cd_you')}</b>${spec.seatExtra ? spec.seatExtra(d, me, T) : ''}${sig}</div>`;
       if (o.marks) o.marks.forEach((c) => { const e = wrap.querySelector(`.cd-felt [data-k="c${c}"]`); if (e) e.classList.add('tk'); });
+      picked.forEach((c) => { const e = wrap.querySelector(`.cd-felt [data-k="c${c}"]`); if (e) e.classList.add('pk'); });
       info(d);
       tools(d);
       shown = d;
@@ -467,10 +468,12 @@
     }
 
     /* ---------- mosse del giocatore ---------- */
+    // carte del tavolo già toccate per scegliere tra più prese (si azzera cambiando carta o giocando)
+    let picked = [];
     function tapCard(c) {
       const d = shown;
       if (!d || !myTurn(d) || !d.h.hand.includes(c)) { sfx('mark'); return; }
-      if (sel !== c) { sel = c; sfx('tap'); render(d); return; }
+      if (sel !== c) { sel = c; picked = []; sfx('tap'); render(d); return; }
       playCard(c);
     }
     function playCard(c) {
@@ -482,9 +485,34 @@
       // più prese possibili: si sceglie quale
       sheet(spec.chooser(d, c, moves, T), 'choose');
     }
+    /* Con una carta scelta si può toccare direttamente la carta del tavolo (o il mazzetto) da prendere: se una sola presa la
+     * contiene si gioca subito, altrimenti la carta resta segnata e si tocca la successiva finché la presa è una sola.
+     * spec.takes(mossa) → { cards: [carte del tavolo prese], pile: posto derubato o undefined }. */
+    function tapTarget(card, pile) {
+      const d = shown;
+      if (!d || !myTurn(d) || sel < 0 || !spec.takes) return false;
+      const moves = spec.choices(d, sel);
+      if (!moves.length) return false;
+      const tk = (mv) => spec.takes(mv) || { cards: [] };
+      if (pile !== undefined) {
+        if (!moves.some((x) => tk(x).pile !== undefined)) return false;
+        const mv = moves.find((x) => tk(x).pile === pile);
+        if (!mv) { sfx('bad'); return true; }
+        picked = []; send(mv); return true;
+      }
+      const has = (mv, set) => set.every((x) => tk(mv).cards.includes(x));
+      if (!moves.some((x) => tk(x).cards.includes(card))) { sfx('bad'); return true; }
+      let want = picked.includes(card) ? picked.filter((x) => x !== card) : [...picked, card];
+      if (!moves.some((x) => has(x, want))) want = [card];           // combinazione impossibile: si riparte da questa carta
+      const cand = moves.filter((x) => has(x, want));
+      const exact = cand.filter((x) => tk(x).cards.length === want.length);
+      if (cand.length === 1 || (exact.length === 1 && cand.length === exact.length)) { picked = []; send(cand.length === 1 ? cand[0] : exact[0]); return true; }
+      picked = want; sfx('tap'); render(d);
+      return true;
+    }
     function send(mv) {
       if (Array.isArray(mv)) { mv.forEach((x) => send(x)); return; }     // più mosse di fila (es. accuso e carta)
-      hideSheet();
+      hideSheet(); picked = [];
       if (mode === 'guest') {
         if (!net) return;
         sel = -1;
@@ -526,10 +554,15 @@
     wrap.addEventListener('click', (e) => {
       const h = e.target.closest('.cd-h');
       if (h) { if (h.dataset.drag) { delete h.dataset.drag; return; } tapCard(+h.dataset.c); return; }
+      if (sel >= 0 && !e.target.closest('[data-act]')) {
+        const tc = e.target.closest('.cd-felt .cd-t'), pl = e.target.closest('[data-pile]');
+        if (tc && tapTarget(+tc.dataset.c)) return;
+        if (pl && +pl.dataset.pile !== (shown && shown.seat) && tapTarget(-1, +pl.dataset.pile)) return;
+      }
       const b = e.target.closest('[data-act]');
       if (!b || !wrap.contains(b)) {
         // tocco sul feltro: si deseleziona
-        if (sel >= 0 && e.target.closest('.cd-felt') && shown) { sel = -1; render(shown); }
+        if (sel >= 0 && e.target.closest('.cd-felt') && shown) { sel = -1; picked = []; render(shown); }
         return;
       }
       const act = b.dataset.act;
@@ -680,7 +713,7 @@
     measure();
     // aggancio per le prove nel browser (Playwright): stato, vista, mossa forzata, posizione di una carta
     el._cards = {
-      match: () => m, view: () => shown, mode: () => mode, busy: () => busy || queue.length > 0, deck: () => decks.id(), lastDrop: '',
+      match: () => m, view: () => shown, refresh: () => { if (m && mode === 'local') { sel = -1; picked = []; render(C().view(m, mySeat())); } }, mode: () => mode, busy: () => busy || queue.length > 0, deck: () => decks.id(), lastDrop: '',
       state: () => ({ busy, queue: queue.length, paused, pump: !!pumpT, sheet: sheetKind }),
       pickDeck: (id) => decks.pick(id),
       // punto dove un dito toccherebbe davvero quella carta (nel ventaglio le carte si coprono: il centro della striscia

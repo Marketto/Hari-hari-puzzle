@@ -169,6 +169,35 @@ if (!ONLY || ONLY === 'solo') {
 }
 
 /* ---------- viste: orientamento, tema, lingua, giocatori, mazzi, ripresa ---------- */
+/* ---------- presa scelta toccando le carte del tavolo (più prese possibili) ---------- */
+if (!ONLY || ONLY === 'pick') {
+  const { ctx, page } = await open({ game: 'scopa', reduced: true });
+  await setup(page, { players: 2, level: 0, target: 11 });
+  await tapEl(page, '[data-act="start"]');
+  await page.waitForFunction(() => { const c = document.querySelector('#board')._cards; const v = c.view(); return c.match() && !c.busy() && v && v.phase === 'play' && v.turn === v.seat; }, null, { timeout: 20000 });
+  // mano: un 7; tavolo: 1, 6, 3, 4 (prese possibili 1+6 e 3+4)
+  const setTable = () => page.evaluate(() => {
+    const c = document.querySelector('#board')._cards, h = c.match().h, me = c.view().seat;
+    const want = [6, 10, 15, 12, 13], all = [...h.deck, ...h.table, ...h.hands.flat()].filter((x) => !want.includes(x));
+    const lens = h.hands.map((x) => x.length);
+    h.table = [10, 15, 12, 13];
+    h.hands = lens.map((n, s) => (s === me ? [6, ...all.splice(0, n - 1)] : all.splice(0, n)).sort((a, b) => a - b));
+    h.deck = all;
+    c.refresh();
+  });
+  const tapCard = async (sel) => { const r = await (await page.$(sel)).boundingBox(); await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await sleep(300); };
+  const caps = () => page.evaluate(() => { const h = document.querySelector('#board')._cards.match().h; return { table: h.table.slice(), caps: h.caps.map((x) => x.length) }; });
+  await setTable();
+  await tapCard('.cd-h[data-c="6"]');
+  await tapCard('.cd-felt .cd-t[data-c="12"]');
+  const chooser = !!(await page.$('.cd-ch'));
+  await sleep(400);
+  let st = await caps();
+  ok(!chooser && !st.table.includes(12) && !st.table.includes(13) && st.table.includes(10), `carta scelta, poi tocco sul 3 del tavolo: presa 3+4 senza finestra (tavolo ${st.table})`);
+  await shot(page, 'cards-scopa-pick-table');
+  await ctx.close();
+}
+
 if (!ONLY || ONLY === 'views') {
   // scopa a 4 (scopone scientifico) in orizzontale, carte siciliane
   {
