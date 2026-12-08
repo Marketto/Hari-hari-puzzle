@@ -867,6 +867,9 @@ button.card:hover .card-art > svg { animation: wiggle .6s ease; }
 .view-grid .pause-tag { transform: scale(.85); transform-origin: top right; }
 .view-grid .card-body { padding: 6px 10px 10px; gap: 4px; }
 .view-grid .card-title { font-size: 16.5px; text-align: center; }
+.card-play { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+.card-play svg { width: 14px; height: 14px; }
+.view-grid .card-play { align-self: center; margin-top: -2px; }
 .view-grid .card-rule, .view-grid .card-stats, .view-grid .wins { display: none; }
 .view-grid .card-foot { justify-content: center; margin-top: 2px; }
 .view-grid .card-foot .candy { height: 32px; padding: 0 14px; font-size: 13px; }

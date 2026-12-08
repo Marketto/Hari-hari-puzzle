@@ -109,9 +109,17 @@
     if (el) el.textContent = nf(P.totalScore());
   }
 
-  // timer di gioco: avanza solo se la partita è visibile e non ancora vinta
+  // timer di gioco: avanza solo se la partita è visibile, non ancora vinta e non in pausa. Il tempo di gioco per gioco
+  // (HH.usage, mostrato sulle card e usato per l'ordinamento) è quindi al netto di pause, altre app e schermo spento;
+  // in più non conta dopo IDLE_MAX di inattività (telefono lasciato acceso sul tavolo) e nelle pause interne dei giochi
+  // in tempo reale (istanza.paused()).
+  const IDLE_MAX = 3 * 60 * 1000;
+  let lastInput = Date.now();
+  ['pointerdown', 'keydown', 'wheel'].forEach((ev) => G.addEventListener(ev, () => { lastInput = Date.now(); }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) lastInput = Date.now(); });
   setInterval(() => {
     if (!S.inst || S.won || document.hidden || veilOn() || !$('#winDlg').hidden || !$('#loseDlg').hidden || !$('#tutDlg').hidden) return;
+    if ((S.inst.paused && S.inst.paused()) || Date.now() - lastInput > IDLE_MAX) return;
     S.elapsed++;
     HH.usage.tick(S.game.id);
     const tm = $('#hTime');

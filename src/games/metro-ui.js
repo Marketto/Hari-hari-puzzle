@@ -538,6 +538,7 @@
       fresh, restart,
       undo() { setSpd(spd ? 0 : 1); },        // in tempo reale non si torna indietro: "Annulla" = pausa / riprendi
       pause() { setSpd(0); },
+      paused: () => spd === 0 || !!(s && s.over),   // il tempo di gioco non conta a orologio fermo
       resume() { if (s && !s.over && !ov) setSpd(1); },
       destroy,
       snapshot: () => (s ? Object.assign({}, s, { _rate: undefined }) : null),

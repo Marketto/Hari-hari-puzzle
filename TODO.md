@@ -46,6 +46,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.40.6)
+- [x] Home: ogni card mostra il tempo di gioco di quel gioco; l'ordinamento di base è dal più giocato al meno giocato. Il tempo di gioco non conta in pausa (velo e pause interne dei giochi in tempo reale: Metro, Merenda), con l'app in sottofondo o lo schermo spento, e dopo 3 minuti senza tocchi
+
 ## Fatto (v0.40.3)
 - [x] Home: tolta la vista a carosello (Cover Flow); nuovo ordinamento dei giochi: predefinito, per nome (alfabetico nella lingua dell'app, senza "Hari"), per tempo di gioco; scelta ricordata; guida della home aggiornata in 43 lingue
 

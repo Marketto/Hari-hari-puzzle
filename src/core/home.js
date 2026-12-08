@@ -45,6 +45,7 @@
         </span>
         <span class="card-body">
           <span class="card-title">${g.name}</span>
+          ${playSec(g) ? `<span class="card-play" title="${lab('st_play', 'Playing time')}">${ICON.clock}<span>${fmtLong(playSec(g))}</span></span>` : ''}
           <span class="card-rule">${lab(g.rules, g.rulesEn || g.rules)}</span>
           ${g.endless ? `<span class="card-stats resume-meta">${s ? metaHTML(s.meta) : ''}</span>` : `<span class="card-stats"><span class="stars" aria-hidden="true">${stars(p.last)}</span><span class="best" title="${t('best')}">${ICON.trophy}<b>${nf(p.best)}</b></span></span>`}
           <span class="card-foot">${g.endless ? '<span></span>' : `<span class="wins">${t('wins')} <b>${nf(p.wins)}</b></span>`}<span class="candy">${ICON.play}<span>${t(s ? 'resume' : 'play')}</span></span></span>
@@ -120,9 +121,10 @@
     { id: 'name', icon: 'sortAZ', key: 'sortName', en: 'By name' },
     { id: 'time', icon: 'clock', key: 'sortTime', en: 'By playing time' },
   ];
-  const homeSort = () => { const v = HH.store.get('homeSort', 'def'); return SORTS.some((x) => x.id === v) ? v : 'def'; };
+  const homeSort = () => { const v = HH.store.get('homeSort', 'time'); return SORTS.some((x) => x.id === v) ? v : 'time'; };   // di base: dal più giocato
   // nome: ordine alfabetico della lingua dell'app (senza "Hari " davanti, che hanno quasi tutti); tempo: più giocati prima
   const bare = (g) => String(g.name).replace(/^Hari\s+/i, '');
+  const playSec = (g) => { try { return (HH.usage.get(g.id) || {}).sec || 0; } catch (e) { return 0; } };
   function sortedGames() {
     const list = HH.catalog.slice(), how = homeSort();
     let coll = null;
@@ -130,8 +132,7 @@
     const byName = (a, b) => (coll ? coll.compare(bare(a), bare(b)) : bare(a).localeCompare(bare(b)));
     if (how === 'name') list.sort(byName);
     else if (how === 'time') {
-      const sec = (g) => { try { return (HH.usage.get(g.id) || {}).sec || 0; } catch (e) { return 0; } };
-      list.sort((a, b) => sec(b) - sec(a) || byName(a, b));
+      list.sort((a, b) => playSec(b) - playSec(a) || byName(a, b));
     }
     return list;
   }

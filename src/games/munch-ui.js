@@ -740,6 +740,7 @@
       undo() { toggle(); },
       pause() { pause(); },
       resume() { resume(); },
+      paused: () => paused || !!intro,                // il tempo di gioco non conta in pausa o nelle schede di presentazione
       destroy() { stop(); detach(); },
       snapshot: () => s,
     };
