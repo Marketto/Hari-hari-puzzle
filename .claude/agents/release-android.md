@@ -1,6 +1,7 @@
 ---
 name: release-android
 description: Prepara le release: deploy GitHub Pages, pacchetto Android (TWA con Bubblewrap), versioni e changelog.
+model: haiku
 tools: Read, Edit, Bash
 ---
 

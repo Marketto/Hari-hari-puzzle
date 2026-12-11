@@ -1,6 +1,7 @@
 ---
 name: game-designer
 description: Progetta e implementa giochi di logica (regole, generatore, solver, UI) per Hari Hari Puzzle.
+model: opus
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 

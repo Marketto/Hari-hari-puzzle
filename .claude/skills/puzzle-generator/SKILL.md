@@ -1,6 +1,6 @@
 ---
 name: puzzle-generator
-description: Tecniche per generare livelli risolvibili e a soluzione unica (backtracking, riparazione, generazione inversa) e misurarne la difficoltà.
+description: Tecniche per generare livelli risolvibili e a soluzione unica (backtracking, riparazione, generazione inversa) e misurarne la difficoltà. Usala per livelli nuovi, difficoltà, generatori e solver.
 ---
 
 # Generatori di puzzle

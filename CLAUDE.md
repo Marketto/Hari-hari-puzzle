@@ -56,7 +56,7 @@ src/games/*-ui.js          interfaccia dei giochi, si registra in HH.games
 src/games/catalog.js       elenco dei giochi e dei loro file + HH.loadGame (lazy load)
 src/themes/                temi grafici condivisi (mazzi di carte, icone regionali): HH.themes / HH.loadTheme, lazy load — vedi docs/themes.md
 src/games/cards.js · tokens.css   GENERATI (npm run cards): illustrazioni e colori delle card
-src/i18n/locales.js        43 lingue
+src/i18n/locales.js        43 lingue (≈2,8 MB: mai per intero, grep -n sulla chiave)
 tools/                     script di sviluppo (vedi docs/tools.md)
 docs/                      documentazione strutturata
 ```

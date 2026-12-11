@@ -1,6 +1,6 @@
 ---
 name: android-release
-description: Rendere l'app installabile su Android e pubblicarla (PWA su GitHub Pages, APK/AAB con Bubblewrap TWA, Play Store).
+description: Rendere l'app installabile su Android e pubblicarla (PWA su GitHub Pages, APK/AAB con Bubblewrap TWA, Play Store). Usala per «mettila sul Play Store», APK, icone, offline.
 ---
 
 # Release Android

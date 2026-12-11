@@ -1,6 +1,7 @@
 ---
 name: router
 description: Smista le richieste su Hari Hari Puzzle. Usalo quando una richiesta tocca più aree (gioco + traduzioni + release) o non è chiaro quale skill serve.
+model: haiku
 tools: Read, Glob, Grep, Task
 ---
 

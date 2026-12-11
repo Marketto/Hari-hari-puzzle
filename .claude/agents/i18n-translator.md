@@ -1,6 +1,7 @@
 ---
 name: i18n-translator
 description: Traduce e verifica le stringhe UI in tutte le 43 lingue supportate (europee + russo, cinese, arabo, giapponese, coreano).
+model: sonnet
 tools: Read, Edit, Bash
 ---
 

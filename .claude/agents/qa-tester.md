@@ -1,6 +1,7 @@
 ---
 name: qa-tester
 description: Verifica finale prima di ogni commit o release. Non corregge: segnala con file e riga.
+model: haiku
 tools: Read, Bash, Glob, Grep
 ---
 
