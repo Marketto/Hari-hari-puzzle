@@ -46,6 +46,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.41.1)
+- [x] Home: i giochi «Nuovo!» stanno in cima all'elenco (tranne in ordine alfabetico) finché non li apri, così si vedono subito dopo l'aggiornamento
+
 ## Fatto (v0.41.0)
 - [x] **Hari Calcio Manager** (`fm`): gestionale di calcio con calciatori-animali, 2 divisioni + coppa, formazione e tattica, allenamenti, mercato e bilancio; partite col risultato immediato, guardate dall'alto o giocate (levetta + passaggio/tiro con after-touch). Docs `docs/games/fm.md`, test `tests/fm.test.mjs`, prova `tools/fm-e2e.mjs`. Da verificare su telefono vero: fps reali in Guarda e Gioca, comodità della levetta e del tiro caricato, leggibilità degli sprite in verticale; revisione madrelingua delle 41 traduzioni diverse da it/en
 

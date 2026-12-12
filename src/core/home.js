@@ -134,6 +134,12 @@
     else if (how === 'time') {
       list.sort((a, b) => playSec(b) - playSec(a) || byName(a, b));
     }
+    // i giochi «Nuovo!» stanno in cima (tranne in ordine alfabetico), così si vedono subito dopo l'aggiornamento
+    if (how !== 'name') {
+      const nw = (g) => { try { return isNew(g.id) ? 1 : 0; } catch (e) { return 0; } };
+      const pos = new Map(list.map((g, i) => [g, i]));
+      list.sort((a, b) => nw(b) - nw(a) || pos.get(a) - pos.get(b));
+    }
     return list;
   }
 
