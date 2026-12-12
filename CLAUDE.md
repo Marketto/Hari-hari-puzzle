@@ -16,7 +16,7 @@ Vanilla JS senza build obbligatoria: ogni file in `src/` è uno script classico 
    non ricevono l'aggiornamento automatico), autore commit `Marketto <Marketto@users.noreply.github.com>` (repo pubblico: mai email o dati personali),
    poi attendi l'esito del deploy e verifica che `sw.js` online riporti la nuova versione.
 9. **Eccezioni alle regole comuni R01–R20** (scelte del proprietario): la musica di sottofondo parte accesa (R16), con il pulsante sempre visibile per spegnerla e la scelta ricordata.
-10. **Pulizia**: file temporanei, report, schermate e copie di prova li cancella a fine attività chi li ha creati (agente, skill, strumento, test), quando non servono più; restano solo gli archivi voluti (es. `docs/proposte/`).
+10. **Pulizia**: file temporanei, report, schermate e copie di prova li cancella a fine attività chi li ha creati (agente, skill, strumento, test), quando non servono più; restano solo gli archivi voluti.
 
 ## Router — da richiesta a skill/agente
 
