@@ -28,7 +28,7 @@
 
     /* ---------- misura e trasformazioni ---------- */
     function resize(w, h, d) {
-      W = Math.max(50, w); H = Math.max(50, h); dpr = Math.min(2.5, d || 1);
+      W = Math.max(50, w); H = Math.max(50, h); dpr = Math.min(2, d || 1);
       port = H > W * 1.05;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       S = Math.max(8, Math.min(18, Math.min(W, H) / 31));

@@ -100,7 +100,7 @@
 .fm-vs .fm-team span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
 .fm-vs b { font-family: var(--font-display); font-weight: 400; font-size: 22px; }
 .fm-hari { display: flex; gap: 8px; align-items: flex-start; }
-.fm-hari .hari-mini, .fm-hari svg.hari { width: 42px; height: 42px; flex: none; }
+.fm-hari .mini-hari { width: 44px; height: 44px; flex: none; }
 .fm-bubble { background: var(--card-solid); border: 2px solid var(--line-2); border-radius: 16px 16px 16px 4px; padding: 7px 10px; font-size: 14px; }
 .fm-res { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px 8px; font-size: 13.5px; align-items: center; }
 .fm-res .r { text-align: end; } .fm-res .c { font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
@@ -181,7 +181,10 @@
 .fm-sheet { background: var(--card-solid); border: 2px solid var(--fm-ink); border-radius: 22px; padding: 12px; width: min(520px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
 .fm-sheet h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; text-align: center; }
 .fm-sheet .fm-big { flex-direction: row; justify-content: center; flex-wrap: wrap; }
-.fm-subs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fm-subs { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .fm-subs { grid-template-columns: 1fr 1fr; } }
+.fm-subs > div + div { border-top: 2px dashed var(--line-2); padding-top: 6px; }
+@media (min-width: 560px) { .fm-subs > div + div { border-top: 0; padding-top: 0; } }
 .fm-subs > div { min-width: 0; }
 .fm-score-big { display: flex; align-items: center; justify-content: center; gap: 12px; font-family: var(--font-display); font-size: 34px; }
 .fm-stats { display: grid; grid-template-columns: 1fr auto 1fr; gap: 3px 10px; font-size: 13.5px; text-align: center; }

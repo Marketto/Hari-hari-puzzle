@@ -7,6 +7,7 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
+- [ ] **Hari Calcio Manager** (`fm`, branch `wip/football`, since 0.41.0): gestionale di calcio con calciatori-animali, 2 divisioni + coppa, formazione e tattica, allenamenti, mercato e bilancio; partite col risultato immediato, guardate dall'alto o giocate (levetta + passaggio/tiro con after-touch). Docs `docs/games/fm.md`, test `tests/fm.test.mjs`, prova `tools/fm-e2e.mjs`. Da verificare su telefono vero: fps reali in Guarda e Gioca, comodità della levetta e del tiro caricato, leggibilità degli sprite in verticale; revisione madrelingua delle 41 traduzioni diverse da it/en
 
 ## Prossimo
 - [ ] Multigiocatore: riprovare l'abbinamento tra due Android veri dopo la v0.40.2 (suono e QR); se fallisce ancora, provare con l'hotspot di uno dei due (isolamento dei client sul router)

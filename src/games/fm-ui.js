@@ -256,8 +256,10 @@
         return inp;
       }
       const joyR = () => Math.max(40, Math.min(64, Math.min(box.clientWidth, box.clientHeight) * 0.13));
+      let frameMs = 0;   // tempo di JavaScript per fotogramma (motore + disegno), media mobile, per i controlli di qualità
       function loop(now) {
         if (!el.isConnected) { destroy(); return; }
+        const tf = performance.now();
         const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
         last = now;
         if (Math.floor(now / 1000) !== Math.floor((now - dt * 1000) / 1000)) theme(false);
@@ -278,6 +280,7 @@
           if (play && helpT === 0) helpT = now; else if (play && now - helpT > 9000) { const h = $('.fm-help'); if (h) h.hidden = true; }
         }
         frame(now, dt);
+        frameMs = frameMs * 0.9 + (performance.now() - tf) * 0.1;
         raf = (!paused && (!over || now - last < 2000)) ? requestAnimationFrame(loop) : 0;
       }
       function start() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
@@ -309,8 +312,8 @@
         pov.innerHTML = `<div class="fm-sheet" dir="${DIR()}" role="dialog" aria-modal="true"><h3>${esc(L('pa_paused'))} · ${m.sc[0]}–${m.sc[1]} · ${Mt.minute(m)}'</h3>
           <button class="fm-btn main" data-act="resume">${IC.play}<span>${esc(L('pa_tap'))}</span></button>
           <h4 style="margin:0">${esc(L('fm_subs'))} · ${left}</h4><p class="fm-sub" style="margin:0">${esc(left ? L('fm_sub_pick') : L('fm_nosubs'))}</p>
-          <div class="fm-subs"><div>${mine.map(([p]) => prow(p, 'out', p.id, selOut === p.id, p.inj ? IC.ankle : stam(p.st))).join('')}</div>
-          <div>${m.bench[side].map((p) => prow(p, 'in', p.id, false, `<span class="fm-ovr">${HH.fmGen.ovr(p)}</span>`)).join('') || '<p class="fm-sub">—</p>'}</div></div>
+          <div class="fm-subs"><div><p class="fm-sub" style="margin:0 0 2px">${esc(L('fm_xi'))}</p>${mine.map(([p]) => prow(p, 'out', p.id, selOut === p.id, p.inj ? IC.ankle : stam(p.st))).join('')}</div>
+          <div><p class="fm-sub" style="margin:0 0 2px">${esc(L('fm_bench'))}</p>${m.bench[side].map((p) => prow(p, 'in', p.id, false, `<span class="fm-ovr">${HH.fmGen.ovr(p)}</span>`)).join('') || '<p class="fm-sub">—</p>'}</div></div>
           <h4 style="margin:0">${esc(L('fm_tactic'))}</h4>${chips('mform', Mt.FORMS, T.form, (v) => v)}
           ${chips('mment', [-1, 0, 1], T.ment, (v) => L({ '-1': 'fm_m_def', 0: 'fm_m_bal', 1: 'fm_m_att' }[v]))}
           ${chips('mpress', [0, 1, 2], T.press, (v) => L('fm_press') + ': ' + L('fm_p_' + v))}</div>`;
@@ -433,7 +436,7 @@
       else if (resumed) { paused = false; pause(); }
       else { say(L('fm_h_start')); sfx('fmWhistle', 2); start(); }
       // per i controlli di qualità (Playwright): stato e comandi
-      el._fm = Object.assign(el._fm || {}, { m: () => m, pause, resume, pitch: () => pitch, speed: (v) => { speed = v; } });
+      el._fm = Object.assign(el._fm || {}, { m: () => m, pause, resume, pitch: () => pitch, speed: (v) => { speed = v; }, frameMs: () => frameMs });
       return { destroy, pause, resume, get paused() { return paused || over; } };
     }
 
