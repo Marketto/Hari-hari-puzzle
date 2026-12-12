@@ -7,7 +7,6 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
-- [ ] **Hari Calcio Manager** (`fm`, branch `wip/football`, since 0.41.0): gestionale di calcio con calciatori-animali, 2 divisioni + coppa, formazione e tattica, allenamenti, mercato e bilancio; partite col risultato immediato, guardate dall'alto o giocate (levetta + passaggio/tiro con after-touch). Docs `docs/games/fm.md`, test `tests/fm.test.mjs`, prova `tools/fm-e2e.mjs`. Da verificare su telefono vero: fps reali in Guarda e Gioca, comodità della levetta e del tiro caricato, leggibilità degli sprite in verticale; revisione madrelingua delle 41 traduzioni diverse da it/en
 
 ## Prossimo
 - [ ] Multigiocatore: riprovare l'abbinamento tra due Android veri dopo la v0.40.2 (suono e QR); se fallisce ancora, provare con l'hotspot di uno dei due (isolamento dei client sul router)
@@ -46,6 +45,9 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.41.0)
+- [x] **Hari Calcio Manager** (`fm`): gestionale di calcio con calciatori-animali, 2 divisioni + coppa, formazione e tattica, allenamenti, mercato e bilancio; partite col risultato immediato, guardate dall'alto o giocate (levetta + passaggio/tiro con after-touch). Docs `docs/games/fm.md`, test `tests/fm.test.mjs`, prova `tools/fm-e2e.mjs`. Da verificare su telefono vero: fps reali in Guarda e Gioca, comodità della levetta e del tiro caricato, leggibilità degli sprite in verticale; revisione madrelingua delle 41 traduzioni diverse da it/en
 
 ## Fatto (v0.40.6)
 - [x] Home: ogni card mostra il tempo di gioco di quel gioco; l'ordinamento di base è dal più giocato al meno giocato. Il tempo di gioco non conta in pausa (velo e pause interne dei giochi in tempo reale: Metro, Merenda), con l'app in sottofondo o lo schermo spento, e dopo 3 minuti senza tocchi
