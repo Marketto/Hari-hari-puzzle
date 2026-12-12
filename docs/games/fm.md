@@ -44,7 +44,7 @@ Test: `tests/fm.test.mjs`; benchmark in `tools/selftest.mjs`; prova nel browser 
 
 ## Campionato, coppa, promozioni
 - 16 club: 8 in prima divisione, 8 in seconda. Girone all'italiana con il metodo del cerchio (`roundRobin`): andata in
-  7 giornate, ritorno con le stesse coppie a campi invertiti.
+  7 giornate, ritorno con le stesse coppie a campi invertiti; casa e fuori alternati (al più 3 di fila).
 - Classifica: punti 3/1/0, poi differenza reti, gol fatti, scontri diretti (punti), nome.
 - Coppa: sorteggio di tutte le 16 squadre (ottavi), poi quarti, semifinali e finale in gara secca; pareggio = rigori
   (5 a testa e poi a oltranza, deterministici, la probabilità di segnare dipende di poco dalla forza).
@@ -111,10 +111,10 @@ Test: `tests/fm.test.mjs`; benchmark in `tools/selftest.mjs`; prova nel browser 
 - **Livello alla pari**: all'inizio della partita le abilità di tutti e 22 si spostano insieme verso una media di 66
   (`m.adj`): la differenza tra le due squadre resta, ma una partita di seconda divisione ha tanti gol quanto una di prima.
 - **Statistiche** (`npm run bench`, 2000 partite alla pari con moduli misti): 2,55 gol a partita (40% / 26% / 34%);
-  70 contro 58: la più forte vince il 56% e perde il 22%; 80 contro 50: 75% / 8%; stagioni intere 2,5–2,9 gol a
+  70 contro 58: la più forte vince il 56% e perde il 22%; 80 contro 50: 75% / 8%; stagioni intere 2,5–2,7 gol a
   partita. Mentalità offensiva: più tiri e più gol da entrambe le parti; difensiva: meno gol fatti e subiti. Modulo
   contro 4-4-2 (girone tra moduli, punti a partita): tutti tra 1,27 e 1,38.
-- Prestazioni (Node): 12–14 ms a partita intera, ~2 µs a passo; una giornata (8 partite) 90–130 ms.
+- Prestazioni (Node): 12–14 ms a partita intera, ~2 µs a passo; una giornata (8 partite) 80–130 ms.
 
 ### Modo Gioca (`fm-rules.js`)
 - Giocatore attivo: chi ha la palla, altrimenti il più vicino (cambia se un compagno è più vicino di 2,5 m), il

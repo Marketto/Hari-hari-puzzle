@@ -37,7 +37,8 @@
       const day = [];
       for (let i = 0; i < n / 2; i++) {
         const x = a[i], y = a[n - 1 - i];
-        day.push((r + i) % 2 ? [x, y] : [y, x]);
+        // casa e fuori alternati (al più 3 di fila): la coppia col fisso cambia a ogni giornata, le altre per posizione
+        day.push(i === 0 ? (r % 2 ? [x, y] : [y, x]) : (i % 2 ? [y, x] : [x, y]));
       }
       days.push(day);
       a.splice(1, 0, a.pop());   // il primo resta fermo, gli altri ruotano

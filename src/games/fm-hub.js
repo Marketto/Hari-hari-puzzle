@@ -118,7 +118,7 @@
     const cols = ['pac', 'sho', 'pas', 'tck'];
     const head = `<tr><th></th><th></th>${cols.map((k) => `<th>${esc(L('fm_s_' + k))}</th>`).join('')}<th>${esc(L('fm_pot'))}</th></tr>`;
     const rows = FL().squadOf(s, s.me).sort((a, b) => a.r - b.r || Gn.ovr(b) - Gn.ovr(a)).map((p) => `<tr><td><span class="fm-role r${p.r}">${esc(L('fm_r_' + p.r))}</span></td>
-      <td class="nm"><span>${p.num} · ${esc(p.n)}</span></td>${(p.r === 0 ? ['pac', 'kee', 'pas', 'tck'] : cols).map((k) => `<td${k === 'kee' ? ` class="fm-kee" title="${esc(L('fm_s_kee'))}"` : ''}>${p[k]}</td>`).join('')}<td><b>${p.pot}</b></td></tr>`).join('');
+      <td class="nm"><span class="nmw"><span>${p.num} · ${esc(p.n)}</span></span></td>${(p.r === 0 ? ['pac', 'kee', 'pas', 'tck'] : cols).map((k) => `<td${k === 'kee' ? ` class="fm-kee" title="${esc(L('fm_s_kee'))}"` : ''}>${p[k]}</td>`).join('')}<td><b>${p.pot}</b></td></tr>`).join('');
     return `<div class="fm-card"><table class="fm-tbl fm-sk">${head}${rows}</table><p class="fm-sub"><span class="fm-kee">${esc(L('fm_r_0'))}</span>: ${esc(L('fm_s_kee'))}</p></div>`;
   }
 
@@ -173,7 +173,7 @@
     const rows = fm.table(s, ui.tb).map((r, i, all) => {
       const t = s.teams[r.id], up = ui.tb === 1 && i < 2, down = ui.tb === 0 && i >= all.length - 2;
       return `<tr class="${up ? 'up' : ''}${down ? 'down' : ''}${r.id === s.me ? ' me' : ''}"><td>${i + 1}${up ? IC.up.replace('<svg', '<svg class="z"') : down ? IC.down.replace('<svg', '<svg class="z"') : ''}</td>
-        <td class="nm">${kitSvg(t.kit)}<span>${esc(t.name)}</span></td><td>${r.pl}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.pts}</b></td></tr>`;
+        <td class="nm"><span class="nmw">${kitSvg(t.kit)}<span>${esc(t.name)}</span></span></td><td>${r.pl}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.pts}</b></td></tr>`;
     }).join('');
     return `${seg}<div class="fm-card"><table class="fm-tbl"><thead><tr><th>#</th><th></th><th>${esc(L('fm_pl'))}</th><th>${esc(L('fm_gd'))}</th><th>${esc(L('fm_pts'))}</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="fm-sub" style="margin:6px 0 0">${ui.tb === 0 ? `${IC.down.replace('<svg', '<svg class="z" style="width:14px;height:14px"')} ${esc(L('fm_down'))}` : `${IC.up.replace('<svg', '<svg class="z" style="width:14px;height:14px"')} ${esc(L('fm_up'))}`}</p></div>`;
