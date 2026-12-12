@@ -5,11 +5,14 @@
 //   partita, poi più veloce fino al fischio finale) e una con "Gioca" con tocchi veri (CDP: levetta + Tiro) fino a un gol;
 // - il resto della stagione col risultato immediato: promozioni e retrocessioni, vittoria dell'app, stagione 2;
 // - viste in orizzontale e verticale, chiaro e scuro, arabo; fotogrammi al secondo e tempo di disegno anche con la CPU
-//   rallentata 4× (telefono di fascia media); nessun errore in console.
+//   rallentata 4× (telefono di fascia media); nessun errore in console;
+// - regole: fuorigioco in Guarda (bandierina del guardalinee), rigore in Guarda, lotteria dei rigori in Guarda, rigore da
+//   tirare (levetta + Tiro con tocchi veri) e da parare (pulsante del tuffo) in Gioca, in verticale e orizzontale,
+//   chiaro e scuro.
 import fs from 'node:fs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const PORT = +arg('port', 5286), SHOTS = arg('shots', '');
+const PORT = +arg('port', 5286), SHOTS = arg('shots', ''), ONLY = arg('only', '');   // --only rules: solo fuorigioco e rigori
 const URL = `http://localhost:${PORT}/`;
 let pw;
 for (const m of ['playwright', process.env.PLAYWRIGHT_MODULE, '/opt/npm-tools/node_modules/playwright/index.mjs']) {
@@ -23,6 +26,7 @@ const W = 390, H = 844;
 let bad = 0;
 const ok = (c, msg) => { console.log(`${c ? '✔' : '✘'} ${msg}`); if (!c) bad++; };
 const b = await chromium.launch();
+if (ONLY !== 'rules') {
 const ctx = await b.newContext({ viewport:{width:W,height:H}, deviceScaleFactor:2, hasTouch:true, isMobile:true });
 const page = await ctx.newPage();
 const errs=[]; page.on('console', m=>{ if(m.type()==='error') errs.push(m.text()); }); page.on('pageerror', e=>errs.push(String(e)));
@@ -173,6 +177,90 @@ for (const [tag, w, h, scheme, lang] of [['land-light-it', 844, 390, 'light', 'i
   ok(r4.js < 16, `${tag}: sotto i 16 ms per fotogramma anche col telefono medio simulato`);
   ok(!e2.length, `${tag}: console senza errori`);
   await c2.close();
+}
+}
+
+// regole: fuorigioco e rigori
+async function openMatch(w, h, scheme, mode) {
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, colorScheme: scheme });
+  const p = await c.newPage();
+  const e = []; p.on('pageerror', (x) => e.push(String(x))); p.on('console', (x) => { if (x.type() === 'error') e.push(x.text()); });
+  await p.goto(URL);
+  await p.evaluate(() => { for (const [k, v] of Object.entries({ 'tut:fm': 1, lang: 'it', anConsent: false, legal: { v: 999, at: 1 }, wizard: { v: '999' } })) localStorage.setItem('harihari:' + k, JSON.stringify(v)); });
+  await p.goto(URL); await p.waitForTimeout(600);
+  await p.tap('.card[data-game="fm"]'); await p.waitForTimeout(2500);
+  await p.tap('[data-act="pick"][data-id="3"]'); await p.waitForTimeout(400);
+  await p.tap(`[data-act="go"][data-id="${mode}"]`); await p.waitForTimeout(1500);
+  return { c, p, e };
+}
+const snap = (p, n) => (SHOTS ? p.screenshot({ path: `${SHOTS}/fm-${n}.png` }) : null);
+{
+  // Guarda: un fuorigioco vero (si aspetta la bandierina), poi un rigore e la lotteria
+  const { c, p, e } = await openMatch(W, H, 'light', 'watch');
+  await p.evaluate(() => document.querySelector('#board')._fm.speed(3));
+  const got = await p.waitForFunction(() => { const m = document.querySelector('#board')._fm.m(); return m.offs[0] + m.offs[1] > 0; }, null, { timeout: 150000, polling: 50 }).then(() => true, () => false);
+  await p.evaluate(() => document.querySelector('#board')._fm.speed(1));
+  await p.waitForTimeout(500);
+  ok(got, 'Guarda: fuorigioco fischiato in una partita vera');
+  await snap(p, 'r1-watch-offside');
+  const sayOff = await p.evaluate(() => document.querySelector('.fm-say span').textContent);
+  ok(/fuorigioco/i.test(sayOff), `Hari dice: ${sayOff}`);
+  await p.evaluate(() => { const m = document.querySelector('#board')._fm.m(); HH.fmRules.penalty(m, 0); });
+  await p.waitForTimeout(1800);
+  await snap(p, 'r2-watch-penalty');
+  await p.waitForFunction(() => { const m = document.querySelector('#board')._fm.m(); return m.set.k === 'pen' && m.set.go; }, null, { timeout: 30000, polling: 30 });
+  await p.waitForTimeout(450);
+  await snap(p, 'r3-watch-penalty-kick');
+  await p.evaluate(() => { const m = document.querySelector('#board')._fm.m(); m.ko = 1; HH.fmRules.shootout(m); document.querySelector('#board')._fm.speed(3); });
+  await p.waitForFunction(() => document.querySelector('#board')._fm.m().so.seq.length >= 5, null, { timeout: 120000, polling: 100 });
+  await p.evaluate(() => document.querySelector('#board')._fm.speed(1));
+  await p.waitForTimeout(300);
+  await snap(p, 'r4-watch-shootout');
+  await p.evaluate(() => document.querySelector('#board')._fm.speed(8));
+  await p.waitForFunction(() => document.querySelector('#board')._fm.m().ph === 'end', null, { timeout: 120000 });
+  await p.waitForTimeout(1600);
+  await snap(p, 'r5-watch-shootout-end');
+  const so = await p.evaluate(() => { const m = document.querySelector('#board')._fm.m(); return { g: m.so.g, n: m.so.n, txt: document.querySelector('.fm-pens') && document.querySelector('.fm-pens').textContent }; });
+  ok(so.g[0] !== so.g[1] && so.txt, `lotteria finita ${so.g.join('–')} dopo ${so.n.join('+')} tiri (${so.txt})`);
+  ok(!e.length, `Guarda con regole: console senza errori ${e.join(' | ')}`);
+  await c.close();
+}
+for (const [tag, w, h, scheme] of [['port-light', 390, 844, 'light'], ['land-dark', 844, 390, 'dark'], ['port-dark', 390, 844, 'dark'], ['land-light', 844, 390, 'light']]) {
+  // Gioca: rigore da tirare (levetta + Tiro tenuto, tocchi veri) e da parare (pulsante del tuffo)
+  const { c, p, e } = await openMatch(w, h, scheme, 'play');
+  const cdp = await c.newCDPSession(p);
+  const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id, radiusX: 5, radiusY: 5, force: 1 })) });
+  await p.evaluate(() => { const m = document.querySelector('#board')._fm.m(); HH.fmRules.penalty(m, m.hum); });
+  await p.waitForFunction(() => { const m = document.querySelector('#board')._fm.m(); return m.set.k === 'pen' && m.set.tt > 0.2; }, null, { timeout: 30000, polling: 30 });
+  // mira: levetta di lato (verso destra sullo schermo in verticale, verso il basso in orizzontale)
+  const J = [w * 0.18, h * 0.7], bb = await p.locator('.fm-bb').boundingBox(), B = [bb.x + bb.width / 2, bb.y + bb.height / 2];
+  const side = w < h ? [40, 0] : [0, 40];
+  await touch('touchStart', [[J[0], J[1], 1]]); await p.waitForTimeout(60);
+  await touch('touchMove', [[J[0] + side[0], J[1] + side[1], 1]]); await p.waitForTimeout(250);
+  await snap(p, `r6-play-pen-shoot-${tag}`);
+  const help = await p.evaluate(() => document.querySelector('.fm-help').textContent);
+  ok(/levetta/i.test(help), `${tag}: aiuto sul rigore (${help})`);
+  await touch('touchStart', [[J[0] + side[0], J[1] + side[1], 1], [B[0], B[1], 2]]); await p.waitForTimeout(380);
+  await touch('touchEnd', [[B[0], B[1], 2]]); await p.waitForTimeout(80);
+  await touch('touchEnd', []);
+  const kick = await p.waitForFunction(() => { const m = document.querySelector('#board')._fm.m(); return m.set.k === 'pen' && m.set.go ? { aim: m.set.aim, pw: m.set.pw } : false; }, null, { timeout: 8000, polling: 20 }).then((h2) => h2.jsonValue(), () => null);
+  ok(kick && kick.aim > 0.5 && kick.pw > 0.3, `${tag}: rigore tirato con levetta e Tiro (mira ${kick && kick.aim.toFixed(2)}, forza ${kick && kick.pw.toFixed(2)})`);
+  await p.waitForTimeout(900);
+  await snap(p, `r7-play-pen-after-${tag}`);
+  // rigore contro: si sceglie il tuffo
+  await p.waitForTimeout(600);
+  await p.evaluate(() => { const m = document.querySelector('#board')._fm.m(); HH.fmRules.penalty(m, 1 - m.hum); });
+  await p.waitForSelector('.fm-dive:not([hidden])', { timeout: 30000 });
+  await p.waitForTimeout(200);
+  await snap(p, `r8-play-pen-dive-${tag}`);
+  await p.tap('.fm-dv[data-dv="-1"]');
+  const dv = await p.waitForFunction(() => { const m = document.querySelector('#board')._fm.m(); return m.set.k === 'pen' && m.set.dv != null ? m.set.dv : false; }, null, { timeout: 5000, polling: 20 }).then((h2) => h2.jsonValue(), () => null);
+  ok(dv === -1, `${tag}: tuffo scelto col pulsante (${dv})`);
+  await p.waitForFunction(() => { const m = document.querySelector('#board')._fm.m(); return m.ph === 'play'; }, null, { timeout: 15000, polling: 20 });
+  await p.waitForTimeout(350);
+  await snap(p, `r9-play-pen-save-${tag}`);
+  ok(!e.length, `${tag}: console senza errori ${e.join(' | ')}`);
+  await c.close();
 }
 await b.close();
 process.exit(bad ? 1 : 0);

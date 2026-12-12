@@ -642,7 +642,8 @@ for (const level of [1, 4, 8, 16]) {
 }
 
 // Hari Calcio Manager: mondo nuovo (16 squadre, 330 giocatori; < 10 ms), partita col motore senza disegno per 4 coppie di
-// forze (media dei gol, vittorie della più forte, ms a partita), statistica su 2000 partite e stagione intera (127 partite)
+// forze (media dei gol, vittorie della più forte, ms a partita), statistica su 2000 partite (con fuorigioco e rigori),
+// 300 lotterie dei rigori e stagione intera (127 partite)
 {
   for (const f of ['fm-gen.js', 'fm-match.js', 'fm-rules.js', 'fm-logic.js']) vm.runInThisContext(fs.readFileSync(path.join(root, 'src/games', f), 'utf8'), { filename: f });
   const { fm: FM, fmMatch: MT, fmGen: GN } = globalThis.HH;
@@ -657,22 +658,37 @@ for (const level of [1, 4, 8, 16]) {
       bench: [0, 1, 2, 3].map((r, i) => Object.assign(GN.player(rnd, base + 50 + i, r, lvl, 25), { num: 12 + i })) };
   };
   const duel = (la, lb, N, seed) => {
-    let g = 0, w = 0, l = 0, ms = 0;
+    let g = 0, w = 0, l = 0, ms = 0, off = 0, pk = 0, pkg = 0;
     for (let k = 0; k < N; k++) {
       const r = GN.rng(seed + k), A = team(r, la, MT.FORMS[k % 7], 1), B = team(r, lb, MT.FORMS[(k * 3 + 1) % 7], 100), home = k % 2 === 0;
       const t0 = performance.now(), res = MT.run(MT.create(home ? A : B, home ? B : A, { seed: seed * 7 + k }));
       ms += performance.now() - t0;
       const a = home ? res.hg : res.ag, b = home ? res.ag : res.hg;
       g += a + b; if (a > b) w++; else if (a < b) l++;
+      off += res.offs[0] + res.offs[1]; pk += res.pk[0] + res.pk[1]; pkg += res.pkg[0] + res.pkg[1];
     }
-    return { g: g / N, w: w / N, l: l / N, ms: ms / N };
+    return { g: g / N, w: w / N, l: l / N, ms: ms / N, off: off / N / 2, pk: pk / N, pkr: pk ? pkg / pk : 0 };
   };
   for (const [la, lb] of [[55, 55], [75, 75], [70, 58], [80, 50]]) {
     const r = duel(la, lb, 150, la * 1000 + lb);
-    ok(r.g > 2 && r.g < 3.5 && (la === lb || r.w > r.l * 2), `Hari Calcio Manager partita ${la} contro ${lb}: ${r.g.toFixed(2)} gol a partita, vince la prima ${(r.w * 100).toFixed(0)}% (perde ${(r.l * 100).toFixed(0)}%), ${r.ms.toFixed(1)} ms a partita`);
+    ok(r.g > 2 && r.g < 3.5 && (la === lb || r.w > r.l * 2), `Hari Calcio Manager partita ${la} contro ${lb}: ${r.g.toFixed(2)} gol a partita, vince la prima ${(r.w * 100).toFixed(0)}% (perde ${(r.l * 100).toFixed(0)}%), ${r.off.toFixed(1)} fuorigioco a squadra, ${r.ms.toFixed(1)} ms a partita`);
   }
   const big = duel(64, 64, 2000, 777);
-  ok(big.g >= 2.3 && big.g <= 3.3, `Hari Calcio Manager 2000 partite alla pari: ${big.g.toFixed(2)} gol a partita, ${(big.w * 100).toFixed(0)}% / ${((1 - big.w - big.l) * 100).toFixed(0)}% / ${(big.l * 100).toFixed(0)}%`);
+  ok(big.g >= 2.3 && big.g <= 3.3, `Hari Calcio Manager 2000 partite alla pari: ${big.g.toFixed(2)} gol a partita, ${(big.w * 100).toFixed(0)}% / ${((1 - big.w - big.l) * 100).toFixed(0)}% / ${(big.l * 100).toFixed(0)}%, ${big.ms.toFixed(1)} ms a partita`);
+  ok(big.off >= 1.5 && big.off <= 4.5 && big.pk >= 0.15 && big.pk <= 0.33 && big.pkr >= 0.62 && big.pkr <= 0.88,
+    `Hari Calcio Manager fuorigioco e rigori: ${big.off.toFixed(2)} fuorigioco a squadra, un rigore ogni ${(1 / big.pk).toFixed(1)} partite, ${(big.pkr * 100).toFixed(0)}% segnati`);
+  {
+    // lotteria dei rigori (Guarda e Gioca): realizzazione, tiri per lotteria, tempo del motore
+    let kicks = 0, goals = 0, ms = 0, sudden = 0;
+    for (let k = 0; k < 300; k++) {
+      const r = GN.rng(4000 + k), m = MT.create(team(r, 64, MT.FORMS[k % 7], 1), team(r, 64, MT.FORMS[(k + 2) % 7], 100), { seed: 4000 + k, ko: true });
+      const t0 = performance.now();
+      globalThis.HH.fmRules.shootout(m); MT.run(m);
+      ms += performance.now() - t0;
+      kicks += m.so.seq.length; goals += m.so.seq.filter((x) => x[2]).length; if (m.so.seq.length > 10) sudden++;
+    }
+    ok(goals / kicks >= 0.68 && goals / kicks <= 0.82, `Hari Calcio Manager 300 lotterie dei rigori: ${(100 * goals / kicks).toFixed(1)}% segnati, ${(kicks / 300).toFixed(1)} tiri a lotteria, ${(100 * sudden / 300).toFixed(0)}% a oltranza, ${(ms / 300).toFixed(1)} ms`);
+  }
   for (const seed of [1, 2, 3]) {
     const s = FM.newCareer(seed, seed * 5 % 16);
     t = performance.now();

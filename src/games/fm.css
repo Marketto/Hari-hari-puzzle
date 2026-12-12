@@ -203,3 +203,22 @@
 .fm-toast[hidden] { display: none; }
 .fm-sk td, .fm-sk th { padding: 3px 3px; } .fm-sk th { font-size: 10.5px; line-height: 1.1; }
 .fm-kee { text-decoration: underline dotted; text-underline-offset: 3px; font-weight: 700; }
+/* rigori: pallini della lotteria, tuffo del portiere (modo Gioca), risultato ai rigori */
+.fm-pkt { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; gap: 2px; background: var(--fm-hud);
+  border: 2px solid var(--fm-ink); border-radius: 12px; padding: 3px 8px; pointer-events: none; font-size: 14px; line-height: 1; }
+.fm-pkt[hidden] { display: none; }
+.fm-pkt div { display: flex; align-items: center; gap: 3px; }
+.fm-pkt .fm-kit { width: 18px; height: 18px; margin-inline-end: 3px; }
+.fm-pkt i { font-style: normal; width: 1.1em; text-align: center; color: var(--ink-2); }
+.fm-pkt i.ok { color: var(--fm-good); } .fm-pkt i.ko { color: var(--fm-bad); font-weight: 800; }
+.fm-match .fm-pkt:not([hidden]) ~ .fm-say { top: 100px; }
+.fm-dive { position: absolute; right: 12px; bottom: 60px; z-index: 4; display: flex; gap: 10px; }
+.fm-dive.col { flex-direction: column; bottom: 16px; }
+.fm-dive[hidden] { display: none; }
+.fm-dv { width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--fm-ink); background: var(--fm-btn-b); color: var(--fm-ink); box-shadow: 0 4px 0 var(--fm-ink);
+  display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; touch-action: none; }
+.fm-dv[data-dv="0"] { background: var(--fm-btn-a); font-size: 20px; }
+.fm-dv i { font-style: normal; line-height: 1; }
+.fm-dv:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fm-ink); }
+.fm-pens { margin: -6px 0 0; text-align: center; font-weight: 800; }
+.fm-ba[hidden], .fm-bb[hidden] { display: none; }

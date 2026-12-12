@@ -4,7 +4,10 @@
  * fotogramma, ×1 o ×2; pausa con cambi e tattica, mentalità al volo coi bottoni in basso) e "Gioca" (il giocatore
  * attivo è tuo: levetta a sinistra dove appoggi il pollice, pulsanti Passaggio e Tiro a destra, tiro più forte tenendo
  * premuto, after-touch con la levetta subito dopo il calcio, oppure trascina per tirare; tastiera: frecce/WASD,
- * Z passaggio, X o spazio tiro, P/Esc pausa). La partita in corso sta in s.live e si salva con la carriera: riaprendo
+ * Z passaggio, X o spazio tiro, P/Esc pausa). Sul rigore: se tiri, levetta per mirare e Tiro tenuto per la forza (o
+ * trascina); se pari, tre pulsanti per il tuffo (o frecce + Tiro). Fuorigioco: bandierina del guardalinee e Hari.
+ * In coppa, dopo il pareggio, la lotteria dei rigori si guarda o si gioca (col risultato immediato resta simulata).
+ * La partita in corso sta in s.live e si salva con la carriera: riaprendo
  * l'app riparte in pausa dallo stesso punto. Pausa automatica se la pagina si nasconde; ridisegno dopo
  * visibilitychange, pageshow e contesto perso.
  *
@@ -148,7 +151,7 @@
     function startMatch(mode, resume) {
       const T = resume ? null : FM.matchTeams(s, mode === 'play');
       if (!resume && !T) return;
-      const m = resume ? resume.m : Mt.create(T.home, T.away, { seed: T.seed, human: mode === 'play' ? T.side : null });
+      const m = resume ? resume.m : Mt.create(T.home, T.away, { seed: T.seed, human: mode === 'play' ? T.side : null, ko: T.kind === 'C' });
       const side = resume ? resume.side : T.side;
       s.live = { mode, side, m };
       undoJ = null;
@@ -172,9 +175,11 @@
       box.innerHTML = `<canvas class="fm-cv" role="img" aria-label="${esc(L('fm_board'))}"></canvas>
         <div class="fm-hud"><button class="fm-hb fm-pz" aria-label="${esc(L('pa_pause'))}">${IC.pause}</button>
           <div class="fm-score" aria-live="polite"></div>${play ? '' : `<button class="fm-hb fm-spd" aria-label="${esc(L('fm_speed'))}">×1</button>`}</div>
+        <div class="fm-pkt" hidden></div>
         <div class="fm-name"></div><div class="fm-say" hidden>${HH.mascot && HH.mascot.mini ? HH.mascot.mini() : ''}<span></span></div>
         ${play ? `<div class="fm-joyhint" aria-hidden="true"></div><div class="fm-joy" hidden><i></i></div>
           <div class="fm-btns"><button class="fm-ba" aria-label="${esc(L('fm_pass'))}">${esc(L('fm_pass'))}</button><button class="fm-bb" aria-label="${esc(L('fm_shoot'))}"><span class="fm-pow"></span>${esc(L('fm_shoot'))}</button></div>
+          <div class="fm-dive" hidden>${[-1, 0, 1].map((v) => `<button class="fm-dv" data-dv="${v}" aria-label="${esc(v ? L('fm_dive') : L('fm_pk_stay'))}"><i></i></button>`).join('')}</div>
           <div class="fm-help" dir="${DIR()}">${esc(L('fm_ctrl'))}</div>`
         : `<div class="fm-quick" dir="${DIR()}">${[-1, 0, 1].map((v) => `<button class="fm-chip" data-ment="${v}">${esc(L({ '-1': 'fm_m_def', 0: 'fm_m_bal', 1: 'fm_m_att' }[v]))}</button>`).join('')}</div>`}
         <div class="fm-ov fm-pov" hidden></div>`;
@@ -183,8 +188,8 @@
       const cv = $('.fm-cv'), scoreEl = $('.fm-score'), sayEl = $('.fm-say'), nameEl = $('.fm-name'), pov = $('.fm-pov');
       const pitch = PT.create(cv);
       let C = {}, themeKey = '', raf = 0, last = 0, acc = 0, speed = 1, paused = false, over = false, hudKey = '', sayT = 0, crowdT = 0, kickT = 0, helpT = 0;
-      let joy = null, held = { a: false, b: false }, keys = {}, kA = false, kB = false, swipe = null, pendSw = null, selOut = null, holdB = 0;
-      const inp = { mx: 0, my: 0, a: false, b: false, sw: null };
+      let joy = null, held = { a: false, b: false }, keys = {}, kA = false, kB = false, swipe = null, pendSw = null, selOut = null, holdB = 0, pendDv = null, penKey = '';
+      const inp = { mx: 0, my: 0, a: false, b: false, sw: null, dive: null };
       const calm = reduceMotion();
 
       function theme(force) {
@@ -196,17 +201,51 @@
         pitch.theme(C);
       }
       function measure() { const r = box.getBoundingClientRect(); pitch.resize(r.width || 300, r.height || 300, G.devicePixelRatio || 1); }
-      function frame(now, dt) { pitch.draw(m, paused || over ? 1 : Math.min(1, acc / Mt.DT), now, dt, { act: play ? m.act : -1, mine: side, calm, radarTop: play }); }
+      // rigore da tirare nel modo Gioca: mirino sulla porta
+      const aimOpt = () => (play && m.ph === 'set' && m.set && m.set.k === 'pen' && m.set.t === side && !m.set.go ? { aim: m.set.aim, gx: m.set.gx } : null);
+      function frame(now, dt) { pitch.draw(m, paused || over ? 1 : Math.min(1, acc / Mt.DT), now, dt, { act: play ? m.act : -1, mine: side, calm, radarTop: play, pen: aimOpt() }); }
       function redraw() { theme(true); measure(); frame(performance.now(), 0); }
 
       /* HUD, Hari, eventi */
       function hud() {
-        const key = `${m.sc[0]}|${m.sc[1]}|${Mt.minute(m)}|${m.ph}`;
+        const so = m.so;
+        const key = `${m.sc[0]}|${m.sc[1]}|${Mt.minute(m)}|${m.ph}|${so ? so.seq.length : -1}`;
         if (key === hudKey) return;
         hudKey = key;
         const T0 = m.tm[0], T1 = m.tm[1];
-        scoreEl.innerHTML = `${kitSvg(T0.kit)}<span>${esc(T0.short)}</span><b>${m.sc[0]}–${m.sc[1]}</b><span>${esc(T1.short)}</span>${kitSvg(T1.kit)}<em>${m.ph === 'end' ? esc(L('fm_fulltime')) : m.ph === 'half' ? esc(L('fm_half')) : Mt.minute(m) + "'"}</em>`;
+        const tag = so ? `${esc(L('fm_pens'))} ${so.g[0]}–${so.g[1]}` : m.ph === 'end' ? esc(L('fm_fulltime')) : m.ph === 'half' ? esc(L('fm_half')) : Mt.minute(m) + "'";
+        scoreEl.innerHTML = `${kitSvg(T0.kit)}<span>${esc(T0.short)}</span><b>${m.sc[0]}–${m.sc[1]}</b><span>${esc(T1.short)}</span>${kitSvg(T1.kit)}<em>${tag}</em>`;
         box.querySelectorAll('[data-ment]').forEach((b) => b.classList.toggle('on', +b.dataset.ment === m.tm[side].ment));
+        // lotteria dei rigori: una fila di pallini per squadra (segnato, sbagliato, da tirare), almeno 5
+        const pkt = $('.fm-pkt');
+        if (!so) { pkt.hidden = true; return; }
+        const row = (t) => {
+          const mine = so.seq.filter((x) => x[0] === t), n = Math.max(5, so.n[0], so.n[1]);
+          return `<div>${kitSvg(m.tm[t].kit)}${Array.from({ length: n }, (_, i) => (i < mine.length ? (mine[i][2] ? '<i class="ok">●</i>' : '<i class="ko">✕</i>') : '<i>○</i>')).join('')}</div>`;
+        };
+        pkt.innerHTML = row(0) + row(1);
+        pkt.setAttribute('aria-label', `${L('fm_pens')} ${so.g[0]}–${so.g[1]}`);
+        pkt.hidden = false;
+      }
+      // controlli del rigore nel modo Gioca: pulsanti del tuffo (pari) o mirino e Tiro (tiri), aiuto in basso
+      function penUi() {
+        if (!play) return;
+        const S = m.set, on = m.ph === 'set' && S && S.k === 'pen' && !S.go;
+        const k = !on ? '' : S.t === side ? (S.w <= 0 ? 'shoot' : 'wait') : S.dv == null ? 'dive' : 'wait';
+        if (k === penKey) return;
+        penKey = k;
+        const dv = $('.fm-dive'), help = $('.fm-help'), ba = $('.fm-ba'), bb = $('.fm-bb');
+        dv.hidden = k !== 'dive';
+        if (k === 'dive') {
+          // frecce nel verso del campo sullo schermo: la porta di sopra/sotto (verticale) o a lato (orizzontale)
+          const port = pitch.port;
+          dv.classList.toggle('col', !port);
+          dv.querySelectorAll('[data-dv]').forEach((b) => { const v = +b.dataset.dv; b.firstChild.textContent = v ? (port ? (v < 0 ? '←' : '→') : (v < 0 ? '↑' : '↓')) : '●'; });
+        }
+        if (ba) ba.hidden = !!k;
+        if (bb) bb.hidden = k === 'dive';
+        if (k === 'shoot' || k === 'dive') { help.textContent = L(k === 'shoot' ? 'fm_pk_aim' : 'fm_pk_dive'); help.hidden = false; helpT = performance.now(); }
+        else if (!k) { help.textContent = L('fm_ctrl'); help.hidden = true; }
       }
       function say(txt, ms) {
         sayEl.querySelector('span').textContent = txt;
@@ -222,6 +261,16 @@
         else if (e.k === 'half') { sfx('fmWhistle', 2); say(L('fm_h_halft'), 2600); }
         else if (e.k === 'end') { sfx('fmWhistle', 3); }
         else if (e.k === 'foul') sfx('fmWhistle', 1);
+        else if (e.k === 'offside') { sfx('fmWhistle', 1); say(L('fm_h_offside')); }
+        else if (e.k === 'pen') { sfx('fmWhistle', 2); say(L('fm_h_pen'), 2600); crowd(0.9); }
+        else if (e.k === 'whistle') sfx('fmWhistle', 3);
+        else if (e.k === 'so') { say(L('fm_h_so'), 3000); }
+        else if (e.k === 'pk') {
+          if (e.r === 'goal') { sfx('fmGoal'); if (e.side === side) say(L('fm_h_goal'), 1500); }
+          else if (e.r === 'save') { sfx('fmSave'); say(L('fm_h_save'), 1500); }
+          else say(L('fm_h_pkmiss'), 1500);
+          crowd(e.r === 'goal' ? 1 : 0.6);
+        }
         else if (e.k === 'card') { if (m.pl[e.p] && m.pl[e.p].t === side) say(L('fm_h_card')); }
         else if (e.k === 'inj') { const p = m.pl[e.p]; if (p && p.t === side) say(F('fm_h_inj', { name: p.n }), 3000); }
         else if (e.k === 'sub') { if (e.side === side) say(L('fm_h_sub')); }
@@ -253,6 +302,7 @@
         if (d > 1) { mx /= d; my /= d; }
         const w = pitch.toWorld(mx, my);
         inp.mx = w[0]; inp.my = w[1]; inp.a = held.a || kA; inp.b = held.b || kB; inp.sw = pendSw; pendSw = null;
+        inp.dive = pendDv; pendDv = null;
         return inp;
       }
       const joyR = () => Math.max(40, Math.min(64, Math.min(box.clientWidth, box.clientHeight) * 0.13));
@@ -275,9 +325,9 @@
             if (m.ph === 'end') { over = true; acc = 0; later(endSheet, 1200); break; }
           }
           if (play) { holdB = held.b || kB ? holdB + dt : 0; const pw = $('.fm-pow'); if (pw) pw.style.setProperty('--p', Math.min(1, holdB / 0.7).toFixed(2)); }
-          hud(); nameTag();
+          hud(); nameTag(); penUi();
           if (now - crowdT > 250) { crowdT = now; crowd(); tired(); }
-          if (play && helpT === 0) helpT = now; else if (play && now - helpT > 9000) { const h = $('.fm-help'); if (h) h.hidden = true; }
+          if (play && helpT === 0) helpT = now; else if (play && !penKey && now - helpT > 9000) { const h = $('.fm-help'); if (h) h.hidden = true; }
         }
         frame(now, dt);
         frameMs = frameMs * 0.9 + (performance.now() - tf) * 0.1;
@@ -323,17 +373,20 @@
         if (!box.isConnected) return;
         over = true;
         const r = Mt.result(m), T = (k) => m.tm[k];
-        const gf = side ? r.ag : r.hg, ga = side ? r.hg : r.ag;
+        // con i rigori di coppa conta la lotteria
+        const gf = side ? r.ag : r.hg, ga = side ? r.hg : r.ag, pf = r.pen ? r.pen[side] : 0, pa = r.pen ? r.pen[1 - side] : 0;
         const evs = r.log.filter((e) => e.k === 'goal' || e.k === 'red').map((e) => {
           const p = e.id != null ? s.pl[e.id] : null;
           const n = p ? p.n : '—';
-          return `<div class="fm-ev">${e.k === 'goal' ? IC.ball : IC.red}<b>${e.min}'</b> ${esc(n)} <small>(${esc(T(e.side).short)})</small></div>`;
+          return `<div class="fm-ev">${e.k === 'goal' ? IC.ball : IC.red}<b>${e.min}'</b> ${esc(n)} <small>(${esc(T(e.side).short)}${e.pen ? ' · ' + esc(L('fm_pen')) : ''})</small></div>`;
         }).join('');
-        const sayK = gf > ga ? 'fm_h_win1' : gf === ga ? 'fm_h_draw' : 'fm_h_loss1';
+        const sayK = gf > ga || pf > pa ? 'fm_h_win1' : gf === ga && pf === pa ? 'fm_h_draw' : 'fm_h_loss1';
+        const stat = (k, a, b) => `<span>${a}</span><span>${esc(L(k))}</span><span>${b}</span>`;
         pov.innerHTML = `<div class="fm-sheet" dir="${DIR()}" role="dialog" aria-modal="true"><h3>${esc(L('fm_fulltime'))}</h3>
           <div class="fm-score-big">${kitSvg(T(0).kit, null, 'fm-kit big')}<span>${r.hg}–${r.ag}</span>${kitSvg(T(1).kit, null, 'fm-kit big')}</div>
-          <div class="fm-stats"><b>${esc(T(0).short)}</b><span></span><b>${esc(T(1).short)}</b><span>${r.shots[0]}</span><span>${esc(L('fm_shots'))}</span><span>${r.shots[1]}</span>
-          <span>${r.poss[0]}%</span><span>${esc(L('fm_poss'))}</span><span>${r.poss[1]}%</span></div>${evs}${Hb.hari(L(sayK))}
+          ${r.pen ? `<p class="fm-pens">${esc(L('fm_pens'))} ${r.pen[0]}–${r.pen[1]}</p>` : ''}
+          <div class="fm-stats"><b>${esc(T(0).short)}</b><span></span><b>${esc(T(1).short)}</b>${stat('fm_shots', r.shots[0], r.shots[1])}
+          ${stat('fm_poss', r.poss[0] + '%', r.poss[1] + '%')}${r.offs[0] + r.offs[1] ? stat('fm_offside', r.offs[0], r.offs[1]) : ''}</div>${evs}${Hb.hari(L(sayK))}
           <button class="fm-btn main" data-act="fin">${esc(L('fm_continue'))}</button></div>`;
         pov.hidden = false;
         if (HH.music && HH.music.crowd) HH.music.crowd(gf > ga ? 0.8 : 0.2);
@@ -351,6 +404,14 @@
         if (mb) { e.preventDefault(); Mt.tactic(m, side, { ment: +mb.dataset.ment }); FM.setTactic(s, { ment: +mb.dataset.ment }); hudKey = ''; sfx('tap'); return; }
         if (paused) { if (!t.closest('.fm-sheet')) resume(); return; }
         if (!play || over) return;
+        const dvb = t.closest('[data-dv]');
+        if (dvb) {
+          // tuffo scelto sullo schermo → verso nel mondo (y del campo)
+          e.preventDefault();
+          const v = +dvb.dataset.dv, w = pitch.port ? pitch.toWorld(v, 0) : pitch.toWorld(0, v);
+          pendDv = v ? Math.sign(w[1]) : 0; sfx('tap');
+          return;
+        }
         if (t.closest('.fm-ba')) { e.preventDefault(); held.a = true; t.closest('.fm-ba').classList.add('on'); cap(e); held.aid = e.pointerId; return; }
         if (t.closest('.fm-bb')) { e.preventDefault(); held.b = true; t.closest('.fm-bb').classList.add('on'); cap(e); held.bid = e.pointerId; return; }
         e.preventDefault();

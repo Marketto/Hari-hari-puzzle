@@ -210,15 +210,15 @@
     const m = M.create(H, A, { seed: matchSeed(s, h, a) });
     return M.run(m);
   }
-  // rigori per la coppa: cinque a testa, poi a oltranza (deterministici)
+  // rigori simulati per la coppa (risultato immediato e partite degli altri): tiri alternati, cinque a testa e poi a
+  // oltranza, chiusi appena una squadra non può più essere raggiunta (stessa regola di HH.fmRules.soOver)
   function penalties(s, h, a) {
     const sk = (tid) => strength(s, tid);
-    const ph = clamp(0.74 + (sk(h) - sk(a)) / 400, 0.6, 0.88), pa = clamp(0.74 + (sk(a) - sk(h)) / 400, 0.6, 0.88);
-    let x = 0, y = 0;
-    for (let i = 0; i < 5; i++) { if (rnd(s) < ph) x++; if (rnd(s) < pa) y++; }
-    for (let i = 0; x === y && i < 30; i++) { if (rnd(s) < ph) x++; if (rnd(s) < pa) y++; }
-    if (x === y) x++;
-    return [x, y];
+    const p = [clamp(0.74 + (sk(h) - sk(a)) / 400, 0.6, 0.88), clamp(0.74 + (sk(a) - sk(h)) / 400, 0.6, 0.88)];
+    const so = { g: [0, 0], n: [0, 0] };
+    while (!HH.fmRules.soOver(so) && so.n[1] < 40) for (let t = 0; t < 2 && !HH.fmRules.soOver(so); t++) { so.n[t]++; if (rnd(s) < p[t]) so.g[t]++; }
+    if (so.g[0] === so.g[1]) so.g[0]++;
+    return so.g;
   }
 
   // gioca la giornata: mine = risultato della nostra partita (da M.result) o null per simularla
@@ -236,7 +236,8 @@
       const row = { h, a, hg: r.hg, ag: r.ag };
       if (f.kind === 'L') { row.d = f.n; s.res[T(s, h).div].push(row); }
       else {
-        if (r.hg === r.ag) row.pen = penalties(s, h, a);
+        // rigori: quelli guardati o giocati (motore, r.pen) oppure simulati (risultato immediato e altre partite)
+        if (r.hg === r.ag) row.pen = r.pen && r.pen[0] !== r.pen[1] ? r.pen.slice() : penalties(s, h, a);
         row.w = r.hg > r.ag || (row.pen && row.pen[0] > row.pen[1]) ? h : a;
         if (!s.cup.res[f.n]) s.cup.res[f.n] = [];
         s.cup.res[f.n].push(row);

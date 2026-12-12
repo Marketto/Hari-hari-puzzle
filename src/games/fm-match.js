@@ -10,13 +10,18 @@
  * chi ha la palla sceglie tra tiro, passaggio (corto, lungo, cross) e dribbling; uno o due pressano (pressing);
  * mentalità e modulo cambiano l'altezza della squadra, la voglia di tirare e quanto si sale.
  *
- * HH.fmMatch.create(home, away, { seed, human, half }) · step(m, input) · run(m) · result(m)
+ * Regole: fuorigioco (offside: posizione presa al momento del passaggio di un compagno, punito quando l'attaccante tocca
+ * la palla; niente fuorigioco su rimessa laterale, dal fondo e calcio d'angolo; punizione indiretta per la difesa),
+ * rigori per i falli in area e lotteria dei rigori dopo il pareggio in coppa (o.ko), tutto in fm-rules.js.
+ *
+ * HH.fmMatch.create(home, away, { seed, human, half, ko }) · step(m, input) · run(m) · result(m) · offside(m, j, bx)
  * sub(m, side, outId, inId) · tactic(m, side, { form, ment, press }) · FORM (moduli) · constanti LEN, WID, GW, DT
  */
 (function (G) {
   const HH = (G.HH = G.HH || {});
   const LEN = 105, WID = 68, GW = 3.66, BAR = 2.44, DT = 1 / 30, HALF = 88, MAX_SUBS = 5;
   const BOX_D = 16.5, BOX_W = 20.16;
+  const OFF_TOL = 0.3;   // fuorigioco: chi è in linea (entro 30 cm) è in gioco, il vantaggio va all'attacco
   // moduli: per ogni posto (oltre al portiere) [profondità 0..1 dalla propria porta, larghezza -1..1, ruolo 1 DF 2 MF 3 FW]
   const D4 = [[0.2, -0.72, 1], [0.16, -0.16, 1], [0.16, 0.16, 1], [0.2, 0.72, 1]];
   const D3 = [[0.19, -0.66, 1], [0.16, 0, 1], [0.19, 0.66, 1]];
@@ -57,8 +62,9 @@
     o = o || {};
     const m = { v: 1, rs: (o.seed >>> 0) || 1, t: 0, half: 1, hl: o.half || HALF, ph: 'set', pt: 0, tick: 0, sc: [0, 0], ev: [], log: [],
       hum: o.human == null ? -1 : o.human, act: -1, hold: [0, 0], at: 0, lastIn: [0, 0], rc: -1, poss: [0, 0], shots: [0, 0], ot: [0, 0],
-      tm: [], pl: [], bench: [[], []], out: [[], []], subs: [0, 0],
-      b: { x: LEN / 2, y: WID / 2, z: 0, vx: 0, vy: 0, vz: 0, sp: 0, own: -1, last: -1, lt: -1, np: -1, npt: 0 }, set: null, cam: 0 };
+      tm: [], pl: [], bench: [[], []], out: [[], []], subs: [0, 0], up: [0, 0], ko: o.ko ? 1 : 0, offs: [0, 0], pk: [0, 0], pkg: [0, 0], so: null,
+      // ol = compagni in fuorigioco al momento dell'ultimo calcio della squadra olt; pk = rigore in volo (1 parata, 2 no), pkg = portiere
+      b: { x: LEN / 2, y: WID / 2, z: 0, vx: 0, vy: 0, vz: 0, sp: 0, own: -1, last: -1, lt: -1, np: -1, npt: 0, ol: [], olt: -1, pk: 0, pkg: -1 }, set: null, cam: 0 };
     // valore per il ruolo (stessi pesi di fm-gen.js): velocità, tiro, passaggio, contrasto, parata
     const W = [[0.1, 0, 0.1, 0, 0.8], [0.25, 0.05, 0.2, 0.5, 0], [0.25, 0.2, 0.4, 0.15, 0], [0.35, 0.45, 0.15, 0.05, 0]];
     const sk = (p) => { const w = W[p.r] || W[2]; return p.pac * w[0] + p.sho * w[1] + p.pas * w[2] + p.tck * w[3] + p.kee * w[4]; };
@@ -100,15 +106,21 @@
     const f = FORM[T.form][p.s - 1];
     const owner = b.own >= 0 ? m.pl[b.own].t : (m.rc >= 0 ? m.pl[m.rc].t : -1);
     let d;
+    // linea del fuorigioco (penultimo avversario o metà campo) in profondità; il taglio non è sempre perfetto
+    const ln = f[2] >= 2 ? depth(m, p.t, offX(m, p.t)) - 0.008 + OFF_WIG * (2.4 - 2.5 * T.q) * Math.sin(m.t * 0.8 + p.s * 1.9 + p.t * 3) : 1;
     if (owner === p.t) {
       d = f[0] * 0.6 + 0.2 + (bd - 0.42) * 0.55 + T.ment * (f[2] === 1 ? 0.05 : 0.025);
       if (f[2] === 3) d = clamp(d + 0.04, bd - 0.05, bd + 0.3);
       if (f[2] === 1) d = Math.min(d, bd - 0.06 + T.ment * 0.04);
+      // gli attaccanti salgono fino alla linea (taglio sul filo del fuorigioco), i centrocampisti non la superano
+      if (f[2] === 3) d = Math.max(Math.min(d + ATT_UP, ln, bd + ATT_AHEAD, Math.max(ATT_MAXD, bd)), Math.min(d, ln));
+      else if (f[2] === 2) d = Math.min(d, ln);
     } else {
-      d = f[0] * 0.55 + 0.07 + (bd - 0.5) * 0.48 + T.ment * 0.045 + (T.press - 1) * 0.03;
-      if (f[2] < 3) d = Math.min(d, bd - (f[2] === 1 ? 0.07 : 0.02));
-      // gli attaccanti restano alti per il contropiede (più alti con la mentalità offensiva)
-      else d = Math.max(d, 0.5 + (bd - 0.5) * 0.3 + T.ment * 0.05);
+      d = f[0] * 0.55 + 0.07 + (bd - 0.5) * 0.48 + T.ment * (f[2] === 1 ? (T.ment < 0 ? 0 : MENT_DU) : 0.045) + (T.press - 1) * 0.03 + (f[2] < 3 ? DEF_HI * (f[2] === 1 ? 1 : MF_HI) * clamp(bd * 2 - 0.4, 0, 1) : 0);
+      // la linea difensiva non va oltre DEF_MAX (circa metà campo): dietro resta spazio, ma non tutto il campo
+      if (f[2] < 3) d = Math.min(d, bd - (f[2] === 1 ? 0.07 : 0.02), f[2] === 1 ? DEF_MAX : 1);
+      // gli attaccanti restano alti per il contropiede (più alti con la mentalità offensiva), appoggiati alla linea
+      else d = Math.max(d, 0.5 + (bd - 0.5) * 0.3 + T.ment * 0.05, Math.min(ln, ATT_HI + T.ment * 0.05));
     }
     out[0] = xAt(m, p.t, clamp(d, 0.035, 0.94));
     out[1] = clamp(WID / 2 + f[1] * (owner === p.t ? 28 : 22 + T.ment * 3) + (b.y - WID / 2) * 0.32, 2, WID - 2);
@@ -137,12 +149,13 @@
   function placeBall(m, x, y) {
     const b = m.b;
     b.x = x; b.y = y; b.z = 0; b.vx = b.vy = b.vz = 0; b.sp = 0; b.own = -1; b.np = -1; b.npt = 0;
+    b.ol = []; b.olt = -1; b.pk = 0; b.pkg = -1;
     m.rc = -1;
   }
-  // palla inattiva per la squadra t: k = 'throw' | 'corner' | 'gk' | 'fk'
+  // palla inattiva per la squadra t: k = 'throw' | 'corner' | 'gk' | 'fk' | 'ifk' (indiretta, dopo il fuorigioco)
   function setPiece(m, k, t, x, y) {
     m.ph = 'set';
-    m.set = { k, t, x, y, w: k === 'fk' ? 1.0 : 0.8, tk: -1 };
+    m.set = { k, t, x, y, w: k === 'fk' || k === 'ifk' ? 1.0 : 0.8, tk: -1 };
     placeBall(m, x, y);
     // chi batte: il portiere per il rinvio, altrimenti il più vicino (non il portiere)
     let best = -1, bd = 1e9;
@@ -165,9 +178,46 @@
     dx /= d; dy /= d;
     b.vx = dx * v; b.vy = dy * v; b.vz = vz; b.sp = sp || 0; b.own = -1; b.last = i; b.lt = p.t; b.np = i; b.npt = 0.3;
     p.a = 'kick'; p.at = 0.25; p.fx = dx; p.fy = dy;
+    offMark(m, i);
+    // rinvio o lancio lungo dalla propria metà: la difesa sale insieme (trappola del fuorigioco)
+    if (v > 14 && b.vx * m.tm[p.t].dir > 10 && depth(m, p.t, b.x) < 0.45) m.up[p.t] = UP_T;
     p.st = Math.max(0, p.st - 0.003);
     ev(m, 'kick', { p: i, v });
   }
+  /* ---------- fuorigioco ---------- */
+  // metri percorsi verso la porta avversaria della squadra t
+  const prog = (m, t, x) => (m.tm[t].dir > 0 ? x : LEN - x);
+  // x del penultimo avversario della squadra t (il portiere di solito è l'ultimo)
+  function secondLast(m, t) {
+    let a = -1e9, b2 = -1e9;
+    for (const o of m.pl) if (o.t !== t && !o.off) { const v = prog(m, t, o.x); if (v > a) { b2 = a; a = v; } else if (v > b2) b2 = v; }
+    return b2;
+  }
+  // linea del fuorigioco per chi attacca (squadra t) con la palla in bx: la più avanzata tra metà campo, palla e penultimo
+  function offLine(m, t, bx) { return Math.max(LEN / 2, prog(m, t, bx), secondLast(m, t)); }
+  // x della linea senza la palla (per l'IA degli attaccanti), calcolata una volta per passo
+  const OXC = { m: null, tick: -1, x: [0, 0] };
+  function offX(m, t) {
+    if (OXC.m !== m || OXC.tick !== m.tick) { OXC.m = m; OXC.tick = m.tick; for (let k = 0; k < 2; k++) { const v = Math.max(LEN / 2, secondLast(m, k)); OXC.x[k] = m.tm[k].dir > 0 ? v : LEN - v; } }
+    return OXC.x[t];
+  }
+  // il giocatore j è in posizione di fuorigioco se la palla è in bx (al momento del passaggio di un compagno)
+  function offside(m, j, bx) { const p = m.pl[j]; return !p.off && prog(m, p.t, p.x) > offLine(m, p.t, bx) + OFF_TOL; }
+  // al calcio del giocatore i: i compagni in fuorigioco (saranno puniti se toccano la palla per primi)
+  function offMark(m, i) {
+    const b = m.b, t = m.pl[i].t;
+    b.ol = []; b.olt = t;
+    const line = offLine(m, t, b.x) + OFF_TOL;
+    for (let j = 0; j < m.pl.length; j++) { const q = m.pl[j]; if (j !== i && q.t === t && !q.off && q.s && prog(m, t, q.x) > line) b.ol.push(j); }
+  }
+  // fuorigioco fischiato: punizione indiretta per la difesa dove l'attaccante ha giocato la palla
+  function offCall(m, j) {
+    const p = m.pl[j];
+    m.offs[p.t]++;
+    ev(m, 'offside', { p: j, x: p.x, y: p.y, side: p.t });
+    setPiece(m, 'ifk', 1 - p.t, clamp(p.x, 1, LEN - 1), clamp(p.y, 1, WID - 1));
+  }
+
   // velocità per arrivare a distanza L con ~3 m/s (attrito della palla a terra)
   const passV = (L) => clamp(7 + L * 0.66, 9, 25);
   function shoot(m, i, power) {
@@ -184,7 +234,7 @@
     kick(m, i, gx + T.dir * 2, aim, v, 1 + R(m) * (2.2 + dist * 0.06), 0, err);
     // un difensore sulla traiettoria può murare il tiro (difese chiuse e numerose contano)
     const blk = laneRisk(m, p.t, b.x, b.y, gx, aim);
-    if (blk > 0 && R(m) < blk * (0.2 - m.tm[1 - p.t].ment * 0.12)) { b.vx *= -0.2 + R(m) * 0.5; b.vy = b.vy * 0.4 + (R(m) - 0.5) * 9; b.vz = R(m) * 4; b.lt = 1 - p.t; ev(m, 'block'); }
+    if (blk > 0 && R(m) < blk * (0.2 - m.tm[1 - p.t].ment * 0.25)) { b.vx *= -0.2 + R(m) * 0.5; b.vy = b.vy * 0.4 + (R(m) - 0.5) * 9; b.vz = R(m) * 4; b.lt = 1 - p.t; ev(m, 'block'); }
     m.shots[p.t]++;
     ev(m, 'shot', { p: i });
   }
@@ -224,6 +274,10 @@
     const p = m.pl[i], T = m.tm[p.t];
     let best = -1, bs = -1e9, bl = 0;
     const d0 = depth(m, p.t, p.x);
+    // compagni in fuorigioco (bit per indice): chi passa li vede e li evita, ma non sempre
+    let offQ = 0;
+    const offPen = OFF_PEN + (p.pas - 60) * OFF_PAS;
+    if (!cone) { const line = offLine(m, p.t, p.x) + OFF_TOL; for (let j = 0; j < m.pl.length; j++) { const q = m.pl[j]; if (q.t === p.t && !q.off && prog(m, p.t, q.x) > line) offQ |= 1 << j; } }
     for (let j = 0; j < m.pl.length; j++) {
       const q = m.pl[j];
       if (j === i || q.t !== p.t || q.off) continue;
@@ -243,6 +297,7 @@
           const risk = laneRisk(m, p.t, p.x, p.y, tx, ty);
           sc = prog * (2.4 + T.ment * 0.3) + openness(m, p.t, tx, ty) * 0.45 - risk * 1.6 - L * 0.004 - (prog < 0 ? 0.18 : 0) - k * 0.08;
           if (q.s === 0) sc -= 0.6;
+          if (offQ >> j & 1) sc -= offPen;
         }
         if (sc > bs) { bs = sc; best = j; bl = lead; }
       }
@@ -274,10 +329,10 @@
       else { const tx = xAt(m, p.t, 0.62), ty = WID / 2 + (R(m) - 0.5) * 36; kick(m, i, tx, ty, 23, 9, 0, 6); m.rc = -1; }
       return;
     }
-    const range = 26 + p.sho * 0.05 + T.ment * 2;
+    const range = 26 + p.sho * 0.05 + T.ment * MENT_R;
     const angOk = Math.abs(p.y - WID / 2) < 14 + (dg < 16 ? 5 : 0);
     if (dg < range && angOk) {
-      const ps = clamp((range - dg) / range * 3 + pres * 0.25 + T.ment * 0.08, 0, 0.95) * (1 - laneRisk(m, p.t, p.x, p.y, gx, WID / 2) * 0.3);
+      const ps = clamp((range - dg) / range * 3 + pres * 0.25 + T.ment * MENT_S, 0, 0.95) * (1 - laneRisk(m, p.t, p.x, p.y, gx, WID / 2) * 0.3);
       if (R(m) < ps) { shoot(m, i, 0); return; }
     }
     // cross dal fondo
@@ -371,14 +426,17 @@
         if (own !== p.t && p.r <= 2 && depth(m, p.t, b.x) < (p.r === 1 ? 0.62 : 0.78)) {
           let mk = null, md = p.r === 1 ? 144 : 110;
           for (const o of m.pl) if (o.t !== p.t && !o.off && o.s) { const d = (o.x - P2[0]) ** 2 + (o.y - P2[1]) ** 2; if (d < md) { md = d; mk = o; } }
-          const w = p.r === 1 ? 0.7 : 0.5;
-          if (mk) { P2[0] = P2[0] * (1 - w) + (mk.x - T.dir * 1.6) * w; P2[1] = P2[1] * (1 - w) + (mk.y + (WID / 2 - mk.y) * 0.08) * w; }
+          // i difensori stringono di traverso ma tengono la linea (in profondità seguono poco: fuorigioco)
+          const w = p.r === 1 ? 0.7 : 0.5, wx = p.r === 1 ? DEF_WX : 0.5;
+          if (mk) { P2[0] = P2[0] * (1 - wx) + (mk.x - T.dir * 1.6) * wx; P2[1] = P2[1] * (1 - w) + (mk.y + (WID / 2 - mk.y) * 0.08) * w; }
         }
+        // dopo un rinvio la linea difensiva sale insieme (trappola del fuorigioco), sempre dietro la palla
+        if (p.r === 1 && own !== p.t && m.up[p.t] > 0) P2[0] = xAt(m, p.t, Math.max(depth(m, p.t, P2[0]), Math.min(depth(m, p.t, P2[0]) + STEP_UP / LEN, depth(m, p.t, b.x) - 0.04)));
         // attaccanti e centrocampisti si smarcano un po' (movimento continuo, deterministico)
         if (own === p.t && p.r >= 2) { P2[1] += Math.sin(m.t * 0.7 + i * 1.7) * 4; P2[0] += T.dir * Math.sin(m.t * 0.5 + i) * 2.5; }
         p.tx = P2[0]; p.ty = clamp(P2[1], 1.5, WID - 1.5);
         const far = hyp(p.tx - p.x, p.ty - p.y);
-        p.run = far > 8 ? 0.9 : 0.55;
+        p.run = far > 8 ? (own === p.t && p.r === 3 ? 1 : 0.9) : far > 3 && own === p.t && p.r === 3 ? 0.8 : 0.55;
       }
     }
   }
@@ -422,7 +480,8 @@
       p.sl = ok ? 1 : 0;
     } else if (ok) {
       win(m, i);
-    } else { p.cd = 0.5; }
+    } else if (R(m) < (inBox(m, p.t, o.x, o.y) ? BOX_TRIP : 0)) { foul(m, i); }
+    else { p.cd = 0.5; }
   }
   // contrasto riuscito: la palla schizza via un po' o resta al difensore
   function win(m, i) {
@@ -438,18 +497,17 @@
     if (!o) return;
     o.a = 'fall'; o.at = 0.6;
     const yellow = R(m) < 0.3;
-    ev(m, 'foul', { p: i });
+    // fallo del difendente dentro la propria area: rigore
+    const pen = inBox(m, p.t, o.x, o.y);
+    ev(m, 'foul', { p: i, x: o.x, y: o.y, pen });
     if (yellow) {
       p.yc++;
       m.log.push({ k: p.yc >= 2 ? 'red' : 'yel', id: p.id, side: p.t, min: minute(m) });
       ev(m, 'card', { p: i, red: p.yc >= 2 });
       if (p.yc >= 2) sendOff(m, i);
     }
-    // punizione (in area: punizione dal limite, niente rigori)
-    const t = o.t, gx = ownX(m, p.t);
-    let fx = o.x, fy = o.y;
-    if (inBox(m, p.t, fx, fy)) fx = gx + m.tm[p.t].dir * (BOX_D + 1);
-    setPiece(m, 'fk', t, fx, fy);
+    if (pen) HH.fmRules.penalty(m, o.t);
+    else setPiece(m, 'fk', o.t, clamp(o.x, 1, LEN - 1), clamp(o.y, 1, WID - 1));
   }
   function sendOff(m, i) {
     const p = m.pl[i];
@@ -538,34 +596,40 @@
     for (let i = 0; i < m.pl.length; i++) {
       const p = m.pl[i];
       if (p.off || i === b.np || p.a === 'fall') continue;
-      const d = (p.x - b.x) ** 2 + (p.y - b.y) ** 2;
-      const keeper = p.s === 0 && inBox(m, p.t, b.x, b.y);
-      const reach = keeper ? (p.a === 'dive' ? 1.6 : 1.25) : p.a === 'slide' ? 1.1 : 0.85;
+      if (b.pk === 2 && i === b.pkg) continue;     // rigore: il portiere ha sbagliato tempo o lato
+      // rigore parato: il tuffo arriva sulla palla quando passa davanti a lui
+      const d = b.pk === 1 && i === b.pkg ? (p.x - b.x) ** 2 : (p.x - b.x) ** 2 + (p.y - b.y) ** 2;
+      const keeper = p.s === 0 && (inBox(m, p.t, b.x, b.y) || b.pkg === i);
+      const reach = keeper ? (b.pk === 1 && i === b.pkg ? 1.2 : p.a === 'dive' ? 1.6 : 1.25) : p.a === 'slide' ? 1.1 : 0.85;
       const zmax = keeper ? BAR + 0.4 : 2.2;
       if (d < reach * reach && b.z < zmax && d < bd) { bd = d; best = i; }
     }
     if (best < 0) return;
     const p = m.pl[best], s = hyp(b.vx, b.vy);
-    const keeper = p.s === 0 && inBox(m, p.t, b.x, b.y);
+    // fuorigioco: chi era oltre la linea al calcio di un compagno tocca per primo la palla
+    if (b.ol.length && b.ol.indexOf(best) >= 0) { offCall(m, best); return; }
+    const keeper = p.s === 0 && (inBox(m, p.t, b.x, b.y) || b.pkg === best);
     if (keeper) {
       const shot = b.lt !== p.t && s > 12;
       if (shot) {
-        // parata: più difficile per tiri forti e lontani dal portiere
+        // parata: più difficile per tiri forti e lontani dal portiere (sul rigore l'esito è già deciso al calcio)
         const off = Math.abs(b.y - p.y);
-        const pSave = clamp(0.13 + p.kee / 100 * 0.42 - (s - 17) * 0.028 - off * 0.08 - (p.a === 'dive' && !p.dv ? 0.3 : 0), 0.08, 0.95);
+        const pSave = b.pk ? (b.pk === 1 ? 1 : 0) : clamp(GK_B + p.kee / 100 * 0.42 - (s - 17) * 0.028 - off * 0.08 - (p.a === 'dive' && !p.dv ? 0.3 : 0), 0.08, 0.95);
         if (R(m) >= pSave) { b.np = best; b.npt = 0.4; return; }       // la palla passa
         ev(m, 'save', { p: best });
         m.ot[b.lt]++;
+        b.pk = 0; if (m.so) m.so.sv = 1;
+        // la respinta del portiere non annulla il fuorigioco di chi era oltre al tiro
         if (s < 21 && R(m) < 0.55) { gkHold(m, best); return; }
         // respinta
-        const T = m.tm[p.t];
-        b.vx = T.dir * (4 + R(m) * 5); b.vy = (b.y > p.y ? 1 : -1) * (5 + R(m) * 6); b.vz = 2 + R(m) * 3; b.sp = 0;
+        b.vx = (p.x < LEN / 2 ? 1 : -1) * (4 + R(m) * 5); b.vy = (b.y > p.y ? 1 : -1) * (5 + R(m) * 6); b.vz = 2 + R(m) * 3; b.sp = 0;
         b.last = best; b.lt = p.t; b.np = best; b.npt = 0.4; m.rc = -1;
         return;
       }
       gkHold(m, best);
       return;
     }
+    b.ol.length = 0; b.pk = 0;     // un tocco giocato: il fuorigioco di prima non conta più
     if (b.z > 0.9) {
       // colpo di testa
       if (b.z > 2.3) return;
@@ -593,7 +657,7 @@
   }
   function gkHold(m, i) {
     const b = m.b, p = m.pl[i];
-    b.own = i; b.last = i; b.lt = p.t; b.vx = b.vy = b.vz = 0; b.z = 0; b.sp = 0; m.rc = -1;
+    b.own = i; b.last = i; b.lt = p.t; b.vx = b.vy = b.vz = 0; b.z = 0; b.sp = 0; m.rc = -1; b.ol.length = 0; b.pk = 0;
     p.cd = 0.9; p.a = p.a === 'dive' ? 'dive' : '';
     ev(m, 'catch', { p: i });
   }
@@ -631,14 +695,25 @@
   function goal(m, t) {
     m.sc[t]++;
     const b = m.b, scorer = b.last >= 0 && m.pl[b.last].t === t ? m.pl[b.last] : null;
-    m.log.push({ k: 'goal', id: scorer ? scorer.id : null, side: t, min: minute(m), og: scorer ? 0 : 1 });
-    ev(m, 'goal', { side: t, p: scorer ? m.pl.indexOf(scorer) : -1 });
+    const pen = b.pk ? 1 : 0;
+    if (pen) m.pkg[t]++;
+    m.log.push(pen ? { k: 'goal', id: scorer ? scorer.id : null, side: t, min: minute(m), og: scorer ? 0 : 1, pen } : { k: 'goal', id: scorer ? scorer.id : null, side: t, min: minute(m), og: scorer ? 0 : 1 });
+    ev(m, 'goal', { side: t, p: scorer ? m.pl.indexOf(scorer) : -1, pen });
+    b.pk = 0;
     m.ph = 'goal'; m.pt = 3.2; m.gs = t;
     b.own = -1; b.vx *= 0.15; b.vy *= 0.15; b.vz = 0; b.z = 0;
     b.x = clamp(b.x, -1.5, LEN + 1.5);
     for (const p of m.pl) if (p.t === t && !p.off && p.s) { p.a = 'celeb'; p.at = 3; p.tx = clamp(b.x - m.tm[t].dir * 6, 4, LEN - 4); p.ty = b.y < WID / 2 ? 6 : WID - 6; p.run = 0.8; }
   }
   /* ---------- tempo, cambi, tattiche ---------- */
+  // taratura di fuorigioco, linee e rigori (npm run bench): OFF_PEN/OFF_PAS = quanto chi passa evita i compagni in
+  // fuorigioco (i più bravi a passare di più); OFF_WIG = errore nel tempo del taglio (meno nelle squadre forti);
+  // DEF_WX = quanto i difensori seguono l'attaccante in profondità; STEP_UP/UP_T = salita della linea dopo un rinvio;
+  // ATT_UP/ATT_HI/ATT_AHEAD/ATT_MAXD = quanto salgono gli attaccanti fino alla linea (con e senza palla);
+  // DEF_HI/DEF_MAX/MF_HI = difesa (fino a DEF_MAX) e centrocampo più alti col pallone lontano; MENT_* = effetto della mentalità; GK_B = parata di base;
+  // BOX_TRIP = contrasto sbagliato in area che diventa fallo (rigore)
+  const OFF_PEN = 0, BOX_TRIP = 0.38, OFF_WIG = 0.08, DEF_WX = 0.5, STEP_UP = 6, UP_T = 3, ATT_UP = 0.6, ATT_HI = 0.8, DEF_HI = 0.24,
+    OFF_PAS = 0.06, ATT_AHEAD = 0.3, ATT_MAXD = 0.78, MENT_DU = 0.045, MENT_R = 4, MENT_S = 0.15, GK_B = 0.1, DEF_MAX = 0.4, MF_HI = 0.8;
   const minute = (m) => Math.min(m.half * 45, Math.floor(m.t / m.hl * 45) + (m.half - 1) * 45 + 1);
   function aiSubs(m, t) {
     const min = minute(m);
@@ -682,6 +757,8 @@
     if (o.press != null) T.press = clamp(o.press, 0, 2);
   }
   function endHalf(m) {
+    // coppa in parità: dopo una breve pausa, i rigori (fm-rules.js)
+    if (m.half === 2 && m.ko && m.sc[0] === m.sc[1] && !m.so) { m.t = m.hl; m.ph = 'half'; m.pt = 2; ev(m, 'whistle'); return; }
     if (m.half === 2) { m.ph = 'end'; m.t = m.hl; ev(m, 'end'); return; }
     m.ph = 'half'; m.pt = 1.5; ev(m, 'half');
   }
@@ -691,6 +768,7 @@
     if (m.ph === 'end') return;
     m.tick++;
     const b = m.b;
+    if (m.so) { HH.fmRules.soStep(m, inp); return; }
     if (m.ph === 'goal' || m.ph === 'half') {
       m.pt -= DT;
       for (const p of m.pl) if (!p.off && p.a !== 'celeb') { p.tx = p.x; p.ty = p.y; p.run = 0.3; }
@@ -698,6 +776,7 @@
       ballPhys(m);
       if (b.y < 0 || b.y > WID) { b.vy = 0; b.y = clamp(b.y, 0, WID); }
       if (m.pt <= 0) {
+        if (m.ph === 'half' && m.half === 2) { HH.fmRules.shootout(m); return; }
         if (m.ph === 'half') {
           m.half = 2; m.t = 0;
           m.tm.forEach((T) => { T.dir = -T.dir; });
@@ -710,7 +789,9 @@
       return;
     }
     m.t += DT;
-    if (m.t >= m.hl && (m.ph === 'set' || depth(m, 0, b.x) > 0.25 && depth(m, 0, b.x) < 0.75 || m.t >= m.hl + 4)) { endHalf(m); return; }
+    // fine del tempo (a palla lontana dalle aree); un rigore si batte sempre, anche a tempo scaduto
+    const pen = b.pk || (m.ph === 'set' && m.set.k === 'pen');
+    if (m.t >= m.hl && !pen && (m.ph === 'set' || depth(m, 0, b.x) > 0.25 && depth(m, 0, b.x) < 0.75 || m.t >= m.hl + 4)) { endHalf(m); return; }
     if (m.tick % 30 === 0) { aiSubs(m, 0); aiSubs(m, 1); }
     // un acciacco leggero ogni tanto (raffreddore o caviglia storta): il giocatore rallenta finché non esce
     if (R(m) < 0.25 / (m.hl * 2 / DT)) {
@@ -718,7 +799,9 @@
       if (!p.off && !p.inj && p.s) { p.inj = R(m) < 0.5 ? 1 : 2; m.log.push({ k: 'inj', id: p.id, side: p.t, min: minute(m), w: p.inj }); ev(m, 'inj', { p: i }); }
     }
     if (m.hum >= 0) HH.fmRules.switchActive(m);
-    if (m.ph === 'set') { HH.fmRules.doSet(m); move(m); if (m.ph === 'play') ballPhys(m); return; }
+    if (m.ph === 'set') { HH.fmRules.doSet(m, inp); move(m); if (m.ph === 'play') ballPhys(m); return; }
+    if (m.up[0] > 0) m.up[0] -= DT;
+    if (m.up[1] > 0) m.up[1] -= DT;
     think(m, inp);
     move(m);
     ballPhys(m);
@@ -733,7 +816,7 @@
   function run(m) {
     let guard = 0;
     QUIET = true;
-    try { while (m.ph !== 'end' && guard++ < 40000) step(m, null); } finally { QUIET = false; }
+    try { while (m.ph !== 'end' && guard++ < 60000) step(m, null); } finally { QUIET = false; }
     m.ev.length = 0;
     return result(m);
   }
@@ -742,10 +825,15 @@
     m.pl.forEach((p) => { fit[p.id] = Math.round(p.st * 100); });
     m.out.forEach((o) => o.forEach((p) => { fit[p.id] = Math.round(p.st * 100); }));
     const pt = m.poss[0] + m.poss[1] || 1;
-    return { hg: m.sc[0], ag: m.sc[1], log: m.log.slice(), fit, shots: m.shots.slice(), ot: m.ot.slice(), poss: [Math.round(m.poss[0] / pt * 100), Math.round(m.poss[1] / pt * 100)] };
+    const r = { hg: m.sc[0], ag: m.sc[1], log: m.log.slice(), fit, shots: m.shots.slice(), ot: m.ot.slice(), poss: [Math.round(m.poss[0] / pt * 100), Math.round(m.poss[1] / pt * 100)],
+      offs: m.offs.slice(), pk: m.pk.slice(), pkg: m.pkg.slice() };
+    // lotteria dei rigori finita (solo Guarda e Gioca; col risultato immediato la simula fm-logic.js)
+    if (m.so && m.ph === 'end') r.pen = m.so.g.slice();
+    return r;
   }
 
   // funzioni interne condivise con fm-rules.js (palle inattive e giocatore umano)
-  const X = { R, ev, kick, shoot, decide, bestPass, passTo, passV, laneRisk, openness, pressure, depth, xAt, goalX, ownX, slotPos, shapePos, clamp, hyp };
-  HH.fmMatch = { X, LEN, WID, GW, BAR, DT, HALF, MAX_SUBS, BOX_D, BOX_W, FORM, FORMS, create, step, run, result, sub, tactic, minute, depth, inBox };
+  const X = { R, ev, kick, shoot, decide, bestPass, passTo, passV, laneRisk, openness, pressure, depth, xAt, goalX, ownX, slotPos, shapePos, clamp, hyp,
+    placeBall, setPiece, move, ballPhys, contacts, foul, offLine, offMark, offCall };
+  HH.fmMatch = { X, LEN, WID, GW, BAR, DT, HALF, MAX_SUBS, BOX_D, BOX_W, OFF_TOL, FORM, FORMS, create, step, run, result, sub, tactic, minute, depth, inBox, offside };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

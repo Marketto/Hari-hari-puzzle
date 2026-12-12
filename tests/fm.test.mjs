@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { load } from './_load.mjs';
 
 const HH = load('src/games/fm-gen.js', 'src/games/fm-match.js', 'src/games/fm-rules.js', 'src/games/fm-logic.js');
-const { fm: FM, fmMatch: M, fmGen: Gn } = HH;
+const { fm: FM, fmMatch: M, fmGen: Gn, fmRules: RU } = HH;
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 /* ---------- oracoli ---------- */
@@ -237,7 +237,7 @@ test('motore: palla e giocatori dentro il campo (o fermi per la rimessa), al mas
 
 test('motore: statistica su migliaia di partite (media dei gol, la squadra più forte vince più spesso, niente risultati assurdi)', () => {
   const N = 1000;
-  let goals = 0, sw = 0, sl = 0, big = 0, maxT = 0;
+  let goals = 0, sw = 0, sl = 0, big = 0, maxT = 0, offs = 0, pk = 0, pkg = 0;
   for (let k = 0; k < N; k++) {
     const r = Gn.rng(1000 + k);
     const f1 = M.FORMS[k % 7], f2 = M.FORMS[(k * 3 + 2) % 7];
@@ -250,6 +250,7 @@ test('motore: statistica su migliaia di partite (media dei gol, la squadra più 
     const ga = home ? res.hg : res.ag, gb = home ? res.ag : res.hg;
     goals += ga + gb;
     maxT = Math.max(maxT, ga, gb);
+    offs += res.offs[0] + res.offs[1]; pk += res.pk[0] + res.pk[1]; pkg += res.pkg[0] + res.pkg[1];
     if (Math.abs(ga - gb) >= 6) big++;
     if (!even) { if (ga > gb) sw++; else if (ga < gb) sl++; }
   }
@@ -259,6 +260,10 @@ test('motore: statistica su migliaia di partite (media dei gol, la squadra più 
   assert.ok(sl / half <= 0.3, `la più forte perde ${(100 * sl / half).toFixed(0)}%`);
   assert.ok(sw > sl * 2, 'vince molto più spesso di quanto perda');
   assert.ok(big / N < 0.01 && maxT <= 9, `risultati larghi ${big}, massimo ${maxT}`);
+  // fuorigioco e rigori con frequenze realistiche (circa 2–4 fuorigioco a squadra, un rigore ogni 4–5 partite, ~75% segnati)
+  assert.ok(offs / N / 2 >= 1.5 && offs / N / 2 <= 4.5, `fuorigioco a squadra ${(offs / N / 2).toFixed(2)}`);
+  assert.ok(pk / N >= 0.12 && pk / N <= 0.35, `rigori a partita ${(pk / N).toFixed(3)}`);
+  assert.ok(pkg / pk >= 0.6 && pkg / pk <= 0.9, `rigori segnati ${(100 * pkg / pk).toFixed(0)}%`);
 });
 
 test('motore: modulo e tattica cambiano qualcosa in modo misurabile', () => {
@@ -305,6 +310,230 @@ test('motore: col giocatore umano si segna (levetta verso la porta e tiro tenuto
     goals += m.sc[0];
   }
   assert.ok(goals >= 4, `gol dell'umano in 4 partite: ${goals}`);
+});
+
+/* ---------- fuorigioco ---------- */
+// oracolo: posizione di fuorigioco secondo la regola (metà avversaria, oltre la palla e oltre il penultimo avversario;
+// in linea = in gioco, con la tolleranza dichiarata del motore), scritto da zero sulle coordinate
+function offOracle(m, j, bx) {
+  const p = m.pl[j], dir = m.tm[p.t].dir;
+  const fwd = (x) => (dir > 0 ? x : M.LEN - x);          // metri verso la porta che attacca
+  const opp = m.pl.filter((o) => o.t !== p.t && !o.off).map((o) => fwd(o.x)).sort((a, b) => b - a);
+  const x = fwd(p.x);
+  return x > M.LEN / 2 + M.OFF_TOL && x > fwd(bx) + M.OFF_TOL && x > opp[1] + M.OFF_TOL;
+}
+// campo costruito a mano: squadra 0 attacca verso x = 105 (primo tempo), squadra 1 verso x = 0
+function lineup(att, def, ball) {
+  const r = Gn.rng(1), m = M.create(team(r, 65), team(r, 65, '4-4-2', 0, 1, 100), { seed: 1 });
+  m.ph = 'play'; m.set = null;
+  m.pl.forEach((p, i) => { const q = (p.t ? def : att)[p.t ? i - 11 : i]; p.x = q[0]; p.y = q[1]; p.vx = p.vy = 0; });
+  Object.assign(m.b, { x: ball[0], y: ball[1], z: 0, vx: 0, vy: 0, own: -1, ol: [], olt: -1, pk: 0, pkg: -1 });
+  return m;
+}
+const ATT = (fw) => [[3, 34], [20, 10], [20, 25], [20, 43], [20, 58], [40, 10], [40, 25], [40, 43], [40, 58], fw, [45, 30]];
+const DEF = (dx) => [[104, 34], [dx, 10], [dx - 6, 25], [dx - 6, 43], [dx - 6, 58], [dx - 15, 10], [dx - 15, 25], [dx - 15, 43], [dx - 15, 58], [dx - 20, 30], [dx - 20, 40]];
+
+test('fuorigioco: posizioni costruite a mano (in linea, propria metà, dietro la palla) e confronto con l\'oracolo', () => {
+  const J = 9;   // l'attaccante della squadra 0
+  // penultimo difendente in x = 90 (il portiere è l'ultimo)
+  const cases = [
+    ['oltre il penultimo e la palla', [95, 34], 90, [70, 34], true],
+    ['in linea col penultimo', [90, 34], 90, [70, 34], false],
+    ['in linea entro 30 cm', [90.25, 34], 90, [70, 34], false],
+    ['mezzo metro oltre', [90.6, 34], 90, [70, 34], true],
+    ['dietro la palla', [95, 34], 90, [97, 30], false],
+    ['in linea con la palla', [95, 20], 90, [95, 40], false],
+    ['nella propria metà, oltre tutti i difensori', [50, 34], 40, [30, 34], false],
+    ['appena oltre metà campo con la difesa alta', [54, 34], 40, [30, 34], true],
+  ];
+  for (const [name, fw, dx, ball, want] of cases) {
+    const m = lineup(ATT(fw), DEF(dx), ball);
+    assert.equal(M.offside(m, J, m.b.x), want, name);
+    assert.equal(offOracle(m, J, m.b.x), want, `oracolo: ${name}`);
+  }
+  // squadra 1 (attacca verso x = 0): stesso caso specchiato (la squadra 0 difende la porta in x = 0)
+  const mir = (a) => a.map(([x, y]) => [M.LEN - x, y]);
+  const m = lineup(mir(DEF(90)), mir(ATT([95, 34])), [M.LEN - 70, 34]);
+  assert.equal(M.offside(m, 20, m.b.x), true, 'specchiato');
+  assert.equal(offOracle(m, 20, m.b.x), true, 'oracolo: specchiato');
+  // posizioni a caso: motore = oracolo
+  const r = Gn.rng(77);
+  for (let k = 0; k < 400; k++) {
+    const mm = lineup(ATT([50 + r() * 50, 34]), DEF(55 + r() * 45), [40 + r() * 60, 34]);
+    for (const p of mm.pl) if (p.s) { p.x = 5 + r() * 95; p.y = 2 + r() * 64; }
+    for (let j = 0; j < 22; j++) assert.equal(M.offside(mm, j, mm.b.x), offOracle(mm, j, mm.b.x), `caso ${k} giocatore ${j}`);
+  }
+});
+
+test('fuorigioco: punito solo se tocca la palla chi era oltre al passaggio; mai su rimessa laterale, dal fondo, angolo', () => {
+  // passaggio corto a un attaccante in fuorigioco: punizione indiretta per la difesa dove gioca la palla
+  const run = (fw, ball) => {
+    const m = lineup(ATT(fw), DEF(80), ball);
+    const kicker = 7;
+    m.pl[kicker].x = ball[0] - 0.5; m.pl[kicker].y = ball[1];
+    M.X.kick(m, kicker, fw[0], fw[1], 9, 0, 0, 0);
+    m.rc = 9;
+    for (let i = 0; i < 90 && m.ph === 'play' && m.b.own < 0; i++) { M.step(m, null); m.ev.length = 0; }
+    return m;
+  };
+  const off = run([86, 34], [78, 34]);
+  assert.equal(off.ph, 'set'); assert.equal(off.set.k, 'ifk'); assert.equal(off.set.t, 1, 'la palla va alla difesa');
+  assert.ok(Math.abs(off.set.x - off.pl[9].x) < 2.5 && off.offs[0] === 1, 'dal punto dell\'infrazione');
+  const on = run([79, 34], [70, 34]);
+  assert.ok(on.ph === 'play' && on.offs[0] === 0, 'in gioco: niente fischio');
+  // stesso attaccante in fuorigioco, ma la palla arriva da rimessa laterale, dal fondo o d'angolo: nessun fuorigioco
+  for (const [k, t, x, y] of [['throw', 0, 80, 0], ['corner', 0, 104.5, 0.5], ['gk', 1, 99.5, 30], ['fk', 0, 75, 34], ['ifk', 0, 75, 34]]) {
+    const m = lineup(ATT([95, 34]), DEF(80), [x, y]);
+    M.X.setPiece(m, k, t, x, y);
+    const tk = m.pl[m.set.tk];
+    m.set.w = 0; tk.x = x - m.tm[t].dir * 0.6 * (k === 'throw' ? 0 : 1); tk.y = y + (k === 'throw' ? -0.3 : 0);
+    const was = M.offside(m, 9, x);
+    RU.doSet(m, null);
+    assert.equal(m.ph, 'play', k);
+    if (k === 'throw' || k === 'corner' || k === 'gk') assert.deepEqual(m.b.ol, [], `${k}: niente fuorigioco`);
+    else assert.equal(m.b.ol.includes(9), was, `${k}: fuorigioco come al passaggio`);
+  }
+});
+
+/* ---------- rigori ---------- */
+// oracolo dell'area di rigore: 16,5 m dalla linea di porta di chi difende, 40,32 m di larghezza
+const inArea = (m, defT, x, y) => Math.abs(x - (m.tm[defT].dir > 0 ? 0 : M.LEN)) < 16.5 && Math.abs(y - M.WID / 2) < 20.16;
+test('rigori: solo per i falli in area (fuori area punizione dove è avvenuto il fallo), dal dischetto a 11 m', () => {
+  const r = Gn.rng(3);
+  for (const [x, y, pen] of [[96, 34, true], [90, 20, true], [87, 34, false], [96, 12, false], [60, 34, false]]) {
+    const m = M.create(team(r, 65), team(r, 65, '4-4-2', 0, 1, 100), { seed: 5 });
+    m.ph = 'play';
+    const att = m.pl.findIndex((p) => p.t === 0 && p.r === 3), def = m.pl.findIndex((p) => p.t === 1 && p.r === 1);
+    m.pl[att].x = x; m.pl[att].y = y; m.b.own = att;
+    m.pl[def].x = x + 0.6; m.pl[def].y = y;
+    M.X.foul(m, def);
+    assert.equal(m.set.k, pen ? 'pen' : 'fk', `fallo in ${x},${y}`);
+    assert.equal(inArea(m, 1, x, y), pen);
+    if (pen) { assert.equal(m.set.x, M.LEN - 11); assert.equal(m.set.y, M.WID / 2); assert.equal(m.set.t, 0); assert.equal(m.pk[0], 1); }
+    else assert.deepEqual([m.set.x, m.set.y], [x, y]);
+  }
+  // in partita: ogni fallo in area diventa rigore e nessun altro
+  let fouls = 0, pens = 0;
+  for (let k = 0; k < 40; k++) {
+    const rr = Gn.rng(300 + k), m = M.create(team(rr, 64, M.FORMS[k % 7]), team(rr, 64, M.FORMS[(k + 3) % 7], 0, 1, 100), { seed: 300 + k });
+    while (m.ph !== 'end') {
+      M.step(m, null);
+      for (const e of m.ev) if (e.k === 'foul') {
+        fouls++;
+        const defT = m.pl[e.p].t;
+        assert.equal(e.pen, inArea(m, defT, e.x, e.y), 'area dell\'oracolo');
+        assert.equal(m.set.k, e.pen ? 'pen' : 'fk');
+        if (e.pen) pens++;
+      }
+      m.ev.length = 0;
+    }
+  }
+  assert.ok(fouls > 100 && pens > 0, `falli ${fouls}, rigori ${pens}`);
+});
+
+test('rigori: deterministici e ripresi da JSON a metà rigore (anche col giocatore che tira o para)', () => {
+  const mk = (human) => { const r = Gn.rng(8); const m = M.create(team(r, 66), team(r, 64, '4-3-3', 0, 1, 100), { seed: 21, human }); for (let i = 0; i < 300; i++) { M.step(m, null); m.ev.length = 0; } return m; };
+  // l'umano tira: mira con la levetta, carica il tiro e lascia (k = passi da quando il tiratore è pronto)
+  const shoot = (k) => ({ mx: 0, my: 0.6, a: false, b: k > 20 && k < 38 });
+  // l'umano para: sceglie il tuffo
+  const dive = (k) => ({ mx: 0, my: 0, a: false, b: false, dive: k === 25 ? -1 : null });
+  for (const [human, side, inp] of [[-1, 0, () => null], [0, 0, shoot], [0, 1, dive]]) {
+    const a = mk(human);
+    RU.penalty(a, side);
+    let k0 = 0;
+    while (a.set.k === 'pen' && a.ph === 'set' && !(a.set.tt > 0) && k0++ < 900) { M.step(a, {}); a.ev.length = 0; }
+    for (let k = 0; k < 10; k++) { M.step(a, inp(k)); a.ev.length = 0; }
+    assert.ok(a.set.k === 'pen' && a.ph === 'set', 'a metà rigore');
+    const b = clone(a);
+    let res = '', dv = null;
+    for (let k = 10; k < 400; k++) {
+      M.step(a, inp(k)); M.step(b, inp(k));
+      if (a.set.k === 'pen' && a.set.dv != null && dv == null) dv = a.set.dv;
+      for (const e of a.ev) if (e.k === 'goal' || e.k === 'save' || e.k === 'shot') res = res || e.k;
+      a.ev.length = 0; b.ev.length = 0;
+    }
+    assert.equal(JSON.stringify(a), JSON.stringify(b), `rigore (umano ${human}, tira ${side})`);
+    assert.ok(res, 'il rigore è stato tirato');
+    if (human === 0 && side === 1) assert.equal(dv, -1, 'il tuffo scelto');
+    if (human === 0 && side === 0) assert.ok(a.pk[0] === 1 && a.shots[0] >= 1);
+  }
+});
+
+// oracolo della lotteria: con le sequenze di tiri, una lotteria è finita quando l'esito non può più cambiare.
+// Nei primi cinque tiri a testa: si provano TUTTI i modi di finire i tiri rimasti; finita se il vincitore è sempre lo stesso.
+function soDecided(seq, first) {
+  const g = [0, 0], n = [0, 0];
+  for (const [t, , ok] of seq) { n[t]++; g[t] += ok; }
+  if (n[0] >= 5 && n[1] >= 5) return n[0] === n[1] && g[0] !== g[1];
+  const rest = [5 - Math.min(5, n[0]), 5 - Math.min(5, n[1])];
+  const wins = new Set();
+  for (let a = 0; a <= rest[0]; a++) for (let b = 0; b <= rest[1]; b++) { const x = g[0] + a, y = g[1] + b; wins.add(x > y ? 0 : x < y ? 1 : -1); }
+  return wins.size === 1 && !wins.has(-1);
+}
+test('lotteria dei rigori: tiri alternati, chiusura anticipata corretta, poi a oltranza; ripresa da JSON a metà', () => {
+  let kicks = 0, goals = 0, sudden = 0;
+  for (let k = 0; k < 120; k++) {
+    const r = Gn.rng(900 + k), m = M.create(team(r, 60 + (k % 4) * 5), team(r, 64, '4-3-3', 0, 1, 100), { seed: 900 + k, ko: true });
+    RU.shootout(m);
+    M.run(m);
+    const so = m.so, seq = so.seq;
+    seq.forEach(([t], i) => assert.equal(t, i % 2 ? 1 - so.first : so.first, 'alternati'));
+    for (let i = 1; i < seq.length; i++) assert.ok(!soDecided(seq.slice(0, i), so.first), `finita troppo tardi (dopo ${i} tiri di ${seq.length})`);
+    assert.ok(soDecided(seq, so.first), 'finita');
+    // ogni squadra fa tirare tutti prima di ricominciare dal primo
+    for (const t of [0, 1]) { const ids = seq.filter((x) => x[0] === t).map((x) => x[1]); const n = so.ord[t].length; ids.forEach((id, i) => assert.equal(id, so.ord[t][i % n])); assert.equal(new Set(ids.slice(0, n)).size, Math.min(n, ids.length)); }
+    const res = M.result(m);
+    assert.deepEqual(res.pen, [0, 1].map((t) => seq.filter((x) => x[0] === t && x[2]).length));
+    assert.notEqual(res.pen[0], res.pen[1]);
+    assert.equal(res.hg, 0); assert.equal(res.ag, 0, 'i rigori non cambiano il risultato della partita');
+    kicks += seq.length; goals += seq.filter((x) => x[2]).length; if (seq.length > 10) sudden++;
+  }
+  assert.ok(goals / kicks > 0.65 && goals / kicks < 0.85, `rigori segnati ${(100 * goals / kicks).toFixed(0)}%`);
+  assert.ok(sudden > 0, 'qualche lotteria a oltranza');
+  // a metà lotteria: si salva, si ricarica e finisce identica (anche col giocatore umano)
+  for (const human of [-1, 1]) {
+    const r = Gn.rng(5), a = M.create(team(r, 65), team(r, 65, '4-4-2', 0, 1, 100), { seed: 55, ko: true, human });
+    RU.shootout(a);
+    const inp = (k) => (human < 0 ? null : { mx: 0, my: (k % 200) / 100 - 1, a: false, b: k % 70 > 50, dive: k % 150 === 60 ? 1 : null });
+    for (let k = 0; k < 900; k++) { M.step(a, inp(k)); a.ev.length = 0; }
+    assert.ok(a.so.seq.length > 0 && a.ph !== 'end', 'a metà');
+    const b = clone(a);
+    for (let k = 900; a.ph !== 'end' && k < 30000; k++) { M.step(a, inp(k)); M.step(b, inp(k)); a.ev.length = 0; b.ev.length = 0; }
+    assert.equal(a.ph, 'end');
+    assert.equal(JSON.stringify(a), JSON.stringify(b));
+  }
+  // in coppa la partita pari va ai rigori solo con ko; senza (campionato) finisce pari
+  const r = Gn.rng(6), m = M.create(team(r, 65), team(r, 65, '4-4-2', 0, 1, 100), { seed: 6, ko: true });
+  M.run(m);
+  if (m.sc[0] === m.sc[1]) assert.ok(M.result(m).pen); else assert.equal(M.result(m).pen, undefined);
+});
+
+test('rigori simulati della coppa (risultato immediato): punteggi possibili solo con la chiusura anticipata', () => {
+  // tutti i punteggi finali raggiungibili con la regola, enumerando le sequenze fino a 8 tiri a testa
+  const ok = new Set();
+  const walk = (seq) => {
+    if (seq.length && soDecided(seq, 0)) { const g = [0, 1].map((t) => seq.filter((x) => x[0] === t && x[2]).length); ok.add(g.join('-')); return; }
+    if (seq.length >= 12) return;
+    const t = seq.length % 2;
+    for (const v of [0, 1]) walk(seq.concat([[t, 0, v]]));
+  };
+  walk([]);
+  const s = FM.newCareer(4, 2);
+  const ids = s.divs[0];
+  for (let k = 0; k < 300; k++) {
+    const p = FM.penalties(s, ids[k % 8], ids[(k + 3) % 8]);
+    // a oltranza (oltre i 6 tiri a testa) si chiude sempre con un gol di scarto
+    assert.ok(ok.has(p.join('-')) || (Math.abs(p[0] - p[1]) === 1 && Math.min(...p) >= 5), `rigori ${p.join('-')}`);
+  }
+  // la partita di coppa guardata o giocata porta i suoi rigori nel risultato della giornata
+  while (s.cal[s.slot][0] !== 'C') FM.play(s);
+  const T = FM.matchTeams(s, false);
+  const res = { hg: 1, ag: 1, log: [], fit: {}, shots: [3, 3], ot: [1, 1], poss: [50, 50], offs: [0, 0], pk: [0, 0], pkg: [0, 0], pen: [2, 4] };
+  const rows = FM.play(s, res), mine = rows.find((x) => x.ours);
+  assert.deepEqual(mine.pen, [2, 4]);
+  assert.equal(mine.w, mine.a, 'vince chi ha vinto i rigori (2–4: la squadra in trasferta)');
+  assert.ok(mine.h === s.me || mine.a === s.me);
+  assert.equal(T.kind, 'C');
 });
 
 /* ---------- salvataggio ---------- */

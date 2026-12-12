@@ -5,7 +5,7 @@ retrocessioni, coppa, rosa, formazione e tattica, allenamenti, mercato, bilancio
 uno di tre modi: **Risultato immediato**, **Guarda** (campo visto dall'alto in stile calcio anni '90, ma tutto originale
 e in stile Hari Hari) e **Gioca** (controlli il giocatore attivo con levetta e pulsanti, o col trascinamento per tirare).
 
-- id `fm`, brand **Hari Calcio Manager** (non tradotto), regole `r_fm`, tutorial `tu_fm_1..4`, testi `fm_*` (160 chiavi
+- id `fm`, brand **Hari Calcio Manager** (non tradotto), regole `r_fm`, tutorial `tu_fm_1..4`, testi `fm_*` (170 chiavi
   in 43 lingue), brano `fm` (percussioni `stadium` + coro del pubblico), tinta `--tint-fm`, token `--fm-*` (fm.css).
 - Nessun nome, logo o grafica di giochi o squadre reali: club inventati (Ricci Rossi, Panda United, Volpi Volanti,
   Conigli FC…) in città vere, calciatori-animali con nomi generati (non si traducono), maglie generate.
@@ -15,14 +15,14 @@ e in stile Hari Hari) e **Gioca** (controlli il giocatore attivo con levetta e p
 | File | Righe | Cosa |
 |---|---|---|
 | `fm-gen.js` | ~150 | generatore con seme (mulberry32 con stato in JSON), mondo (16 club, 330 giocatori), giocatori, maglie, valore e stipendio |
-| `fm-match.js` | ~750 | motore di partita: fisica della palla e dei giocatori, IA a ruoli, moduli, tattica, stanchezza, cambi, gol, rimesse, risultato |
-| `fm-rules.js` | ~140 | parte del motore: palle inattive (calcio d'inizio, rimessa, angolo, rinvio, punizione) e giocatore umano (modo Gioca) |
+| `fm-match.js` | ~840 | motore di partita: fisica della palla e dei giocatori, IA a ruoli, moduli, tattica, stanchezza, cambi, gol, rimesse, fuorigioco, risultato |
+| `fm-rules.js` | ~330 | parte del motore: palle inattive (calcio d'inizio, rimessa, angolo, rinvio, punizione diretta e indiretta), rigori, lotteria dei rigori, giocatore umano (modo Gioca) |
 | `fm-logic.js` | ~520 | carriera: calendario, giornate, classifica, coppa, promozioni, rosa e formazione, allenamento, mercato, bilancio, fragoline |
 | `fm-art.js` | ~160 | testi di riserva (inglese), musetti degli animali, maglie SVG, icone, card e tutorial |
-| `fm-pitch.js` | ~370 | campo dall'alto su canvas 2D: tribune col pubblico, cartelloni, porte con la rete, bandierine, tabellone, sprite, palla, radar |
+| `fm-pitch.js` | ~420 | campo dall'alto su canvas 2D: tribune col pubblico, cartelloni, porte con la rete, bandierine, guardalinee, tabellone, sprite, palla, mirino del rigore, radar |
 | `fm-hub.js` | ~225 | schermate del gestionale (HTML): scelta della squadra, schede, fine stagione |
-| `fm-ui.js` | ~500 | `create()`, azioni, partita in tempo reale (ciclo, input touch e tastiera, pausa con cambi e tattica), registrazione |
-| `fm.css` | ~200 | token (chiaro, scuro = notturna, alto contrasto, daltonici) e stile |
+| `fm-ui.js` | ~560 | `create()`, azioni, partita in tempo reale (ciclo, input touch e tastiera, rigori, pausa con cambi e tattica), registrazione |
+| `fm.css` | ~225 | token (chiaro, scuro = notturna, alto contrasto, daltonici) e stile |
 
 Ordine di caricamento (catalogo, lazy load): `fm.css, fm-gen, fm-match, fm-rules, fm-logic, fm-art, fm-pitch, fm-hub, fm-ui`.
 Test: `tests/fm.test.mjs`; benchmark in `tools/selftest.mjs`; prova nel browser `tools/fm-e2e.mjs`.
@@ -46,8 +46,10 @@ Test: `tests/fm.test.mjs`; benchmark in `tools/selftest.mjs`; prova nel browser 
 - 16 club: 8 in prima divisione, 8 in seconda. Girone all'italiana con il metodo del cerchio (`roundRobin`): andata in
   7 giornate, ritorno con le stesse coppie a campi invertiti; casa e fuori alternati (al più 3 di fila).
 - Classifica: punti 3/1/0, poi differenza reti, gol fatti, scontri diretti (punti), nome.
-- Coppa: sorteggio di tutte le 16 squadre (ottavi), poi quarti, semifinali e finale in gara secca; pareggio = rigori
-  (5 a testa e poi a oltranza, deterministici, la probabilità di segnare dipende di poco dalla forza).
+- Coppa: sorteggio di tutte le 16 squadre (ottavi), poi quarti, semifinali e finale in gara secca; pareggio = lotteria dei
+  rigori (5 a testa alternati, poi a oltranza, chiusa appena una squadra non può più essere raggiunta). La nostra partita
+  guardata o giocata li batte nel motore (si vedono e, nel modo Gioca, si tirano e si parano); col risultato immediato e
+  per le altre squadre sono simulati (`penalties`, stessa regola di chiusura, ~74% a tiro, di poco più per la più forte).
 - Fine stagione: le ultime 2 della prima divisione scendono, le prime 2 della seconda salgono. I club del computer si
   rinforzano un po' in prima divisione e calano in seconda; il nostro ha la forza della rosa.
 - Stagione dopo: età +1, crescita fino al potenziale per chi ha ≤ 24 anni, declino da 31, ritiri dai 34–36 anni (rose
@@ -102,29 +104,70 @@ Test: `tests/fm.test.mjs`; benchmark in `tools/selftest.mjs`; prova nel browser 
   passaggio (sui piedi o in profondità, valutato per avanzamento, spazio libero del compagno e rischio di intercetto,
   alto se la linea è chiusa o lungo), oppure dribbling scansando l'avversario. Portiere: si piazza tra palla e porta,
   esce sulle palle lente in area, si tuffa se ci arriva; la parata dipende dalla sua bravura, dalla forza del tiro e da
-  quanto è lontano (presa o respinta). Contrasti in piedi o in scivolata pulita; un fallo ogni tanto (punizione).
+  quanto è lontano (presa o respinta). Contrasti in piedi o in scivolata pulita; un fallo ogni tanto (punizione, o rigore
+  se il fallo del difendente è nella sua area).
+- **Linee**: gli attaccanti salgono fino alla linea del fuorigioco (penultimo avversario) con e senza palla, i
+  centrocampisti non la superano; il tempo del taglio non è perfetto (un'oscillazione deterministica, più ampia nelle
+  squadre deboli), così a volte restano oltre. I difensori stringono di traverso ma in profondità seguono poco
+  l'attaccante (tengono la linea), la linea sale col pallone lontano (fino a circa metà campo, `DEF_MAX`) e dopo un rinvio
+  lungo sale tutta insieme per 3 s (trappola del fuorigioco). Chi passa vede i compagni in fuorigioco e li evita, tanto
+  più quanto è bravo a passare (`OFF_PAS`).
 - **Moduli**: 4-4-2, 4-3-3, 3-5-2, 5-3-2, 4-5-1, 4-2-3-1, 3-4-3. **Mentalità** difensiva/equilibrata/offensiva (altezza
   della squadra, voglia di tirare, larghezza in difesa, muri sui tiri). **Pressing** basso/medio/alto (pressatori,
   altezza, fatica). Si cambiano in pausa o al volo (bottoni della mentalità durante Guarda).
 - **Stanchezza** e **cambi**: correre forte stanca, il pressing alto di più; massimo 5 cambi; il computer cambia i più
   stanchi o acciaccati dal 58'. Nel modo Gioca i cambi sono solo tuoi; in Guarda Hari cambia finché non ne fai uno tu.
+### Regole: fuorigioco e rigori
+- **Fuorigioco** (`offside(m, j, bx)`): al momento di ogni calcio di un compagno (passaggio, cross, tiro, punizione) il
+  motore segna in `b.ol` i compagni in posizione di fuorigioco: nella metà avversaria e più vicini alla linea di porta sia
+  della palla sia del penultimo avversario (in linea, entro 30 cm `OFF_TOL`, è in gioco: il vantaggio va all'attacco).
+  È punito solo se uno di loro tocca la palla per primo (anche di testa o sulla respinta del portiere o di un muro); un
+  tocco giocato da chiunque altro azzera l'elenco. Niente fuorigioco su rimessa laterale, rimessa dal fondo e calcio
+  d'angolo (l'elenco si svuota). Sanzione: punizione indiretta (`ifk`) per la difesa nel punto in cui l'attaccante ha
+  giocato la palla (la indiretta non si tira in porta). Contati in `m.offs` e nelle statistiche di fine partita se ci sono.
+- **Rigore**: un fallo del difendente dentro la propria area (16,5 × 40,32 m) dà rigore (`HH.fmRules.penalty`), anche a
+  tempo scaduto (il tempo non finisce finché il rigore non è stato tirato). Sequenza: fischio, tutti fuori dall'area e
+  dalla lunetta (10 m dal dischetto: quasi tutti al limite dell'area, restano indietro i difensori di chi tira e gli
+  attaccanti di chi difende), portiere sulla linea, il rigorista (il più bravo a tirare tra chi è vicino) prende la
+  rincorsa; parte quando tutti sono al loro posto (almeno 2,4 s, al massimo 7 s, il portiere sempre sulla linea). L'esito si decide al calcio con il caso del motore: mira (`aim`, oltre ±1,1 = fuori),
+  forza (`pw`: forte = più difficile da parare ma rischio traversa), bravura del tiratore e del portiere, tuffo (`dv`:
+  -1, 0, 1). Poi la fisica lo mostra (palla, tuffo, respinta che resta in gioco). L'IA tira all'angolo l'85% delle volte,
+  il portiere indovina a caso (16% resta al centro). Tutto lo stato è in `m.set` (JSON): si salva e riprende anche a metà.
+- **Lotteria dei rigori** (`shootout`, solo coppa con `ko`, Guarda e Gioca): dopo il 90' in parità, pausa e tutti a
+  centrocampo; si tira sempre verso la porta in x = 105; chi tira per primo a sorte; tiri alternati; ogni squadra fa
+  tirare tutti i giocatori in campo (dal più bravo, portiere ultimo; con un'espulsione lo stesso numero per parte) prima
+  di ricominciare; 5 a testa, poi a oltranza; chiusura anticipata appena l'esito non può più cambiare (`soOver`). Stato
+  in `m.so` (`g` gol, `n` tiri, `seq` [squadra, giocatore, segnato], `first`, `ord`). I gol della lotteria non
+  cambiano il risultato della partita: `result(m).pen` porta il punteggio dei rigori a `FM.play`.
+
 - **Livello alla pari**: all'inizio della partita le abilità di tutti e 22 si spostano insieme verso una media di 66
   (`m.adj`): la differenza tra le due squadre resta, ma una partita di seconda divisione ha tanti gol quanto una di prima.
-- **Statistiche** (`npm run bench`, 2000 partite alla pari con moduli misti): 2,55 gol a partita (40% / 26% / 34%);
-  70 contro 58: la più forte vince il 56% e perde il 22%; 80 contro 50: 75% / 8%; stagioni intere 2,5–2,7 gol a
-  partita. Mentalità offensiva: più tiri e più gol da entrambe le parti; difensiva: meno gol fatti e subiti. Modulo
-  contro 4-4-2 (girone tra moduli, punti a partita): tutti tra 1,27 e 1,38.
-- Prestazioni (Node): 12–14 ms a partita intera, ~2 µs a passo; una giornata (8 partite) 80–130 ms.
+- **Statistiche** (`npm run bench`, 2000 partite alla pari con moduli misti): 2,61 gol a partita (41% / 26% / 33%);
+  70 contro 58: la più forte vince il 52% e perde il 24%; 80 contro 50: 68% / 9%; stagioni intere 2,6–3,0 gol a
+  partita. Fuorigioco: 2,3 a squadra a partita (2,3–2,7 nelle coppie di forze); un rigore ogni 4 partite, 73% segnati;
+  lotteria dei rigori: 75% segnati, 11 tiri in media, un terzo a oltranza. Mentalità offensiva: più tiri e più gol fatti
+  (e totali); difensiva: tira la metà e segna meno, ma non sempre subisce meno (la squadra resta bassa e lascia la palla
+  all'avversario). Modulo contro 4-4-2 (punti a partita, 150 partite): tra 0,9 e 1,5 (3-5-2 e 4-5-1 i più deboli).
+- Prestazioni (Node): 15–25 ms a partita intera (prima delle regole 12–14); una giornata (8 partite) ~105 ms; una
+  lotteria dei rigori ~2 ms.
 
 ### Modo Gioca (`fm-rules.js`)
 - Giocatore attivo: chi ha la palla, altrimenti il più vicino (cambia se un compagno è più vicino di 2,5 m), il
-  ricevente di un passaggio. Freccia gialla e cerchio sotto i piedi.
+  ricevente di un passaggio; mai il portiere (con la palla in mano rinvia da solo; lo comandi solo sui rigori). Freccia gialla e cerchio sotto i piedi.
 - Levetta (dove appoggi il pollice, metà sinistra) o frecce/WASD. **Passaggio** (Z o K): al compagno nella direzione
   della levetta; senza palla cambia giocatore. **Tiro** (X, L o spazio): tenuto premuto si carica (anello sul pulsante,
   0,7 s = pieno); verso la porta mira tra i pali; senza palla scivolata pulita. **After-touch**: nei 0,5 s dopo il
   calcio la levetta di traverso dà l'effetto, avanti/indietro abbassa o alza. **Trascinamento** sulla metà destra:
   tiro nella direzione del gesto, forza dalla lunghezza e dalla velocità.
 - Calci d'inizio, rimesse, angoli e punizioni li batte la squadra in automatico.
+- **Rigore a favore**: il rigorista è tuo; levetta di lato per mirare (mirino giallo sulla porta; tutta di lato = quasi
+  sul palo, con l'imprecisione si può sbagliare), Tiro tenuto per la
+  forza (0,7 s = pieno: oltre l'85% rischi la traversa) e lasciato per tirare; oppure trascina verso la porta (direzione
+  e forza dal gesto). Tastiera: frecce + X. Dopo 12 s senza scelta tira da solo.
+- **Rigore contro**: tre pulsanti per il tuffo del portiere (frecce nel verso della porta sullo schermo: ← ● → in
+  verticale, ↑ ● ↓ in orizzontale), da scegliere prima del tiro; oppure levetta + un pulsante (al centro senza levetta).
+  Dopo 10 s senza scelta decide il portiere. Il tiratore del computer non vede la tua scelta.
+- **Lotteria dei rigori** della coppa: tiri tu i rigori della tua squadra e pari quelli degli altri, come sopra.
 
 ## Grafica (`fm-pitch.js`)
 - Campo, linee, porte con la rete, cartelloni (fragola, ghianda, pallone), tribune con il pubblico di animali (musetti
@@ -139,6 +182,11 @@ Test: `tests/fm.test.mjs`; benchmark in `tools/selftest.mjs`; prova nel browser 
   (trasferta); maglia di riserva se i colori principali coincidono.
 - Telecamera che segue la palla con un po' di anticipo; in verticale il campo è in verticale (porta di sopra x = 105).
   Interpolazione tra due passi del motore (30/s) per 60 fotogrammi. Densità dei pixel limitata a 2.
+- **Fuorigioco**: il guardalinee della metà giusta (uno per fascia, ciascuno segue la linea del fuorigioco nella sua
+  metà) alza la bandierina che sventola, una riga tratteggiata segna il punto, il tabellone scrive "FUORIGIOCO" e Hari
+  dice "Fuorigioco!". **Rigore**: il tabellone scrive "RIGORE", Hari lo annuncia, i giocatori escono dall'area.
+  **Lotteria**: sotto il punteggio due file di pallini (segnato ●, sbagliato ✕, da tirare ○, almeno 5), il tabellone
+  mostra i rigori al posto del minuto.
 - Tema scuro = notturna (prato più scuro, velo di luce dei riflettori); alto contrasto e daltonici nei token.
 - Ridisegno dopo `visibilitychange`, `pageshow` e la perdita del contesto; pausa automatica quando la pagina si nasconde.
 - Misure (`tools/fm-e2e.mjs`, Chromium headless senza GPU): JavaScript per fotogramma (motore + disegno) 0,8–0,9 ms,
@@ -156,8 +204,8 @@ campanelle), `fmSave`, `fmPost` ("clang"), `fmCheer` (applauso a fine partita vi
   teams[16] { id, name, short, city, kit, div, rep, form, ment, press, xi[11], bench[7], fans }, pl { id: giocatore },
   next, free, divs, fix, res, cup { rounds, res, winner }, cal, cash, cash0, ledger, train, obj, news, last, live, hist,
   market, youth, trophies }`.
-- `s.live = { mode, side, m }` = partita in corso (Guarda o Gioca) con tutto lo stato del motore: riaprendo l'app la
-  partita riparte in pausa dallo stesso punto.
+- `s.live = { mode, side, m }` = partita in corso (Guarda o Gioca) con tutto lo stato del motore (anche un rigore a metà,
+  `m.set`, e la lotteria, `m.so`): riaprendo l'app la partita riparte in pausa dallo stesso punto.
 - Copia in `HH.store('fm:career')`: la vittoria di fine stagione cancella il salvataggio dell'app, la carriera resta.
   `awarded` evita di assegnare due volte la stessa stagione (anche se si esce durante la vittoria).
 
@@ -172,13 +220,29 @@ campanelle), `fmSave`, `fmPost` ("clang"), `fmCheer` (applauso a fine partita vi
   palla inattiva sulle linee), ≤ 11 per parte, ≤ 22 in tutto, ≤ 5 cambi; 1000 partite: media dei gol tra 2,3 e 3,3, la
   più forte di 12 punti vince ≥ 45% e perde ≤ 30%, nessun 6 gol di scarto in più dell'1%, massimo 9 gol; la mentalità
   offensiva tira di più e fa più gol totali, il pressing alto stanca di più, il modulo cambia il gioco; l'umano con
-  levetta e tiro segna.
+  levetta e tiro segna; fuorigioco tra 1,5 e 4,5 a squadra, rigori tra 0,12 e 0,35 a partita, 60–90% segnati.
+- **Fuorigioco**: oracolo scritto da zero sulle coordinate, confrontato con `offside` su posizioni costruite a mano (in
+  linea = in gioco, entro 30 cm, mezzo metro oltre, dietro la palla, in linea con la palla, nella propria metà, appena
+  oltre metà campo, squadra che attacca verso x = 0) e su 400 campi a caso; passaggio a un attaccante oltre la linea =
+  punizione indiretta per la difesa nel punto giusto, in gioco = niente fischio; rimessa laterale, dal fondo e angolo
+  non segnano nessuno, punizione diretta e indiretta sì.
+- **Rigori**: area dell'oracolo (16,5 × 40,32 m); falli costruiti a mano in area e fuori; 40 partite con gli eventi:
+  ogni fallo in area e solo quello diventa rigore. Determinismo e ripresa da JSON a metà rigore (IA, umano che tira con
+  levetta e Tiro, umano che para col tuffo).
+- **Lotteria**: 120 lotterie: tiri alternati, ogni squadra fa tirare tutti prima di ricominciare, oracolo della chiusura
+  anticipata a forza bruta (tutti i modi di finire i 5 tiri: chiusa solo quando il vincitore non può più cambiare, mai
+  prima e mai dopo), punteggio = tiri segnati, risultato della partita invariato, 65–85% segnati; ripresa da JSON a metà
+  lotteria (anche col giocatore umano); rigori simulati del risultato immediato: solo punteggi raggiungibili con la
+  regola (enumerati); il risultato dei rigori giocati arriva alla coppa.
 - **Stagioni intere** (2 carriere × 2 stagioni) senza errori; **salvataggio e ripresa** a metà stagione identici, anche con
   una partita in corso; fragoline coerenti con posizione e obiettivo.
 
 ## Limiti noti
-- Niente fuorigioco e niente rigori in partita (un fallo in area diventa punizione dal limite); i rigori ci sono solo
-  per la coppa e sono simulati.
-- Nel modo Gioca palle inattive automatiche; il portiere non si comanda.
+- Fuorigioco semplificato: conta solo chi tocca la palla (niente fuorigioco "attivo" senza toccarla, per esempio chi
+  ostacola il portiere); niente VAR né vantaggio. Il guardalinee e la riga sono solo grafica.
+- I rigori si danno solo per i contrasti sbagliati in area (niente mani, niente rigori per altri falli); la ribattuta
+  dopo un rigore parato resta in gioco ma senza ingresso anticipato in area.
+- Nel modo Gioca le altre palle inattive sono automatiche; il portiere si comanda solo sui rigori.
+- Moduli non perfettamente bilanciati (contro il 4-4-2: 3-5-2 e 4-5-1 sotto 1 punto a partita in 150 partite).
 - Le altre squadre comprano e vendono solo tra una stagione e l'altra (rose riempite con giovani).
 - Fps reali su telefono da misurare (vedi TODO): le misure sono di Chromium headless senza GPU.

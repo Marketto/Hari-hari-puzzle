@@ -38,6 +38,9 @@
     fm_h_save: 'What a save!', fm_h_post: 'The post! So close!', fm_h_halft: 'Half time: drink some water!', fm_h_card: 'Yellow card: calm down, friends!',
     fm_h_inj: '{name} is not well: maybe a substitution?', fm_h_sub: 'Fresh legs!', fm_h_start: 'Let’s play!', fm_h_tired: 'Some players are tired: try a substitution',
     fm_obj_ok: 'Objective reached!', fm_squad_n: 'Players', fm_value: 'Squad value', fm_week: 'Week',
+    fm_offside: 'Offside', fm_pen: 'Penalty', fm_h_offside: 'Offside! The flag is up.', fm_h_pen: 'Penalty! Fingers crossed…',
+    fm_h_so: 'Penalty shoot-out: good luck, everyone!', fm_pk_aim: 'Aim with the stick, hold Shoot for power. Or swipe!',
+    fm_pk_dive: 'Where does the keeper dive? Choose before the kick!', fm_dive: 'Dive', fm_pk_stay: 'Stay in the middle', fm_h_pkmiss: 'Missed!',
     // già tradotte
     pa_paused: 'Paused', pa_tap: 'Tap to continue', pa_pause: 'Pause', play: 'Play', next: 'Next', level: 'Level', er_close: 'Close',
   };

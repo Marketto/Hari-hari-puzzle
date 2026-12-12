@@ -5,6 +5,8 @@
  * il numero, gambe che corrono, tiro, scivolata, tuffo del portiere, esultanza), la palla con l'ombra e il radar.
  * La telecamera segue la palla. In verticale il campo è in verticale (la porta "di sopra" è x = 105).
  * Le posizioni sono interpolate tra due passi del motore (30 al secondo) per 60 fotogrammi fluidi.
+ * Guardalinee sulle due fasce (uno per metà campo): al fuorigioco alzano la bandierina e una riga tratteggiata segna il
+ * punto; il tabellone scrive "fuorigioco" o "rigore"; sul rigore da tirare (modo Gioca) un mirino sulla porta.
  * Tutti i colori arrivano dai token --fm-* (letti dalla UI con getComputedStyle e passati in theme(C)).
  */
 (function (G) {
@@ -25,6 +27,9 @@
     const cam = { x: LEN / 2, y: WID / 2 };
     const prev = new Float32Array(24 * 2 + 3), ph = new Float32Array(24);
     let have = false, exc = 0, flash = 0, flashSide = 0, confetti = [];
+    // guardalinee (solo grafica): x lungo la fascia; bandierina alzata per offT secondi nel punto offX
+    const lin = [LEN * 0.25, LEN * 0.75];
+    let offT = 0, offX = 0, ledT = 0, ledK = '';
 
     /* ---------- misura e trasformazioni ---------- */
     function resize(w, h, d) {
@@ -261,12 +266,58 @@
       g.fillStyle = flash > 0 && Math.floor(now / 150) % 2 ? C['led-2'] : C.led;
       g.font = `700 ${Math.round(h * 0.42)}px system-ui, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      const txt = flash > 0 ? (Math.floor(now / 300) % 2 ? A.L('fm_goal') : `${m.tm[flashSide].short}`) : `${m.tm[0].short} ${m.sc[0]} - ${m.sc[1]} ${m.tm[1].short}`;
+      const txt = flash > 0 ? (Math.floor(now / 300) % 2 ? A.L('fm_goal') : `${m.tm[flashSide].short}`)
+        : ledT > 0 ? (Math.floor(now / 350) % 2 ? A.L(ledK).toUpperCase() : `${m.tm[0].short} ${m.sc[0]} - ${m.sc[1]} ${m.tm[1].short}`)
+          : `${m.tm[0].short} ${m.sc[0]} - ${m.sc[1]} ${m.tm[1].short}`;
       g.fillText(txt, 0, -h * 0.12);
       g.font = `600 ${Math.round(h * 0.22)}px system-ui, sans-serif`;
       g.fillStyle = C['led-2'];
-      g.fillText(`${M.minute(m)}'`, 0, h * 0.3);
+      g.fillText(m.so ? `${A.L('fm_pens')} ${m.so.g[0]} - ${m.so.g[1]}` : `${M.minute(m)}'`, 0, h * 0.3);
       g.restore();
+    }
+    // guardalinee: uno sulla fascia di sopra (metà x < 52,5), uno su quella di sotto; seguono la linea del fuorigioco
+    function linesmen(m, u, now, dt) {
+      for (let k = 0; k < 2; k++) {
+        // la linea del fuorigioco di chi difende la porta di quella metà: palla o penultimo difendente, non oltre metà campo
+        const dt0 = m.tm[0].dir > 0 === !k ? 0 : 1, xs = [];
+        for (const p of m.pl) if (p.t === dt0 && !p.off) xs.push(p.x);
+        xs.sort((a, b) => a - b);
+        const line = k ? Math.max(LEN / 2, m.b.x, xs[xs.length - 2] || LEN) : Math.min(LEN / 2, m.b.x, xs[1] || 0);
+        const want = offT > 0 && (offX < LEN / 2) === !k ? offX : line;
+        lin[k] += (want - lin[k]) * Math.min(1, dt * 3);
+        const up = offT > 0 && (offX < LEN / 2) === !k;
+        const wy = k ? WID + 1.3 : -1.3;
+        let X = sx(lin[k], wy), Y = sy(lin[k], wy);
+        // con la bandierina alzata il guardalinee resta visibile anche fuori inquadratura (al bordo dello schermo)
+        if (up) { X = Math.max(16, Math.min(W - 34, X)); Y = Math.max(90, Math.min(H - 20, Y)); }
+        if (X < -30 || X > W + 30 || Y < -40 || Y > H + 30) continue;
+        g.fillStyle = C.shadow; g.beginPath(); g.ellipse(X, Y, 4 * u, 1.5 * u, 0, 0, TAU); g.fill();
+        g.strokeStyle = C.ink; g.lineWidth = Math.max(1.4, u * 1.3); g.lineCap = 'round';
+        g.beginPath(); g.moveTo(X - 1.3 * u, Y - 5 * u); g.lineTo(X - 1.3 * u, Y); g.moveTo(X + 1.3 * u, Y - 5 * u); g.lineTo(X + 1.3 * u, Y); g.stroke();
+        g.fillStyle = C['led-bg']; rr(X - 3.6 * u, Y - 12.5 * u, 7.2 * u, 7.5 * u, 2 * u); g.fill(); g.stroke();
+        g.fillStyle = C['sp-hedgehog']; g.beginPath(); g.arc(X, Y - 15.5 * u, 3.4 * u, 0, TAU); g.fill(); g.stroke();
+        // bandierina: in basso col braccio, alzata e sventolante al fuorigioco
+        const fx = X + 4.5 * u, fy = up ? Y - 26 * u : Y - 9 * u, wv = up ? Math.sin(now / 90) * 2 * u : 0;
+        g.beginPath(); g.moveTo(X + 3 * u, Y - 10 * u); g.lineTo(fx, fy + (up ? 8 * u : 6 * u)); g.stroke();
+        g.lineWidth = Math.max(1.2, u); g.beginPath(); g.moveTo(fx, fy + (up ? 8 * u : 6 * u)); g.lineTo(fx, fy); g.stroke();
+        const fw = up ? 10 * u : 4 * u;
+        g.fillStyle = C.flag; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + fw, fy + wv); g.lineTo(fx + fw, fy + fw * 0.7 + wv); g.lineTo(fx, fy + fw * 0.7); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = C['flag-2']; g.fillRect(fx + fw * 0.5, fy + wv * 0.5, fw * 0.5, fw * 0.35);
+      }
+    }
+    // riga del fuorigioco (tratteggiata) dove l'attaccante ha giocato la palla
+    function offLineDraw() {
+      if (offT <= 0) return;
+      g.save(); g.strokeStyle = C.flag; g.lineWidth = Math.max(2, S * 0.18); g.setLineDash([S * 0.8, S * 0.6]); g.globalAlpha = Math.min(1, offT);
+      g.beginPath(); g.moveTo(sx(offX, 0), sy(offX, 0)); g.lineTo(sx(offX, WID), sy(offX, WID)); g.stroke(); g.restore();
+    }
+    // mirino sulla porta per il rigore da tirare
+    function aimMark(pen, now) {
+      const y = WID / 2 + pen.aim * 3.3, X = sx(pen.gx, y), Y = sy(pen.gx, y), r = Math.max(5, S * 0.55) * (1 + Math.sin(now / 160) * 0.12);
+      g.save(); g.strokeStyle = C.active; g.lineWidth = Math.max(2, S * 0.16);
+      g.beginPath(); g.arc(X, Y, r, 0, TAU); g.moveTo(X - r * 1.5, Y); g.lineTo(X - r * 0.5, Y); g.moveTo(X + r * 0.5, Y); g.lineTo(X + r * 1.5, Y);
+      g.moveTo(X, Y - r * 1.5); g.lineTo(X, Y - r * 0.5); g.moveTo(X, Y + r * 0.5); g.lineTo(X, Y + r * 1.5); g.stroke();
+      g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath(); g.arc(X, Y, r + 1.5, 0, TAU); g.stroke(); g.restore();
     }
     function radar(m, top) {
       const rw = port ? 46 : 70, rh = port ? 70 : 46, x0 = W - rw - 8, y0 = top || !port ? 56 : H - rh - 8;
@@ -297,6 +348,8 @@
       if (e.k === 'goal') { exc = 3.2; flash = 3; flashSide = e.side; burst(); }
       else if (e.k === 'save' || e.k === 'post') exc = Math.max(exc, 1.2);
       else if (e.k === 'shot') exc = Math.max(exc, 0.6);
+      else if (e.k === 'offside') { offT = 2.6; offX = e.x; ledT = 2.6; ledK = 'fm_offside'; }
+      else if (e.k === 'pen') { ledT = 3; ledK = 'fm_pen'; exc = Math.max(exc, 1.5); }
     }
     function burst() {
       confetti = [];
@@ -325,6 +378,7 @@
       else g.drawImage(bg, sx(-MX, -MY), sy(-MX, -MY), bg.width * s0, bg.height * s0);
       flags(now);
       scoreboard(m, now);
+      offLineDraw();
       // giocatori in ordine di profondità (chi è più in basso sullo schermo sta davanti)
       const u = S * 0.1, ord = [];
       for (let i = 0; i < m.pl.length; i++) {
@@ -343,6 +397,8 @@
         player(m.pl[i], i, X, Y, m.tm[m.pl[i].t].kit, u, now, opts.act === i);
       }
       if (!ballDone) ball(m.b, bx, by, bz, u, now);
+      linesmen(m, u, now, dt);
+      if (opts.pen) aimMark(opts.pen, now);
       // freccetta sopra il giocatore attivo
       if (opts.act >= 0 && m.pl[opts.act] && !m.pl[opts.act].off) {
         const p = m.pl[opts.act], X = sx(L(prev[opts.act * 2], p.x), L(prev[opts.act * 2 + 1], p.y)), Y = sy(L(prev[opts.act * 2], p.x), L(prev[opts.act * 2 + 1], p.y)) - 27 * u;
@@ -358,6 +414,8 @@
       if (opts.radar !== false) radar(m, opts.radarTop);
       if (exc > 0) exc -= dt;
       if (flash > 0) flash -= dt;
+      if (offT > 0) offT -= dt;
+      if (ledT > 0) ledT -= dt;
     }
     function theme(c) { C = c; bgKey = ''; }
     return { resize, theme, draw, snap, event, toWorld, sx, sy, get port() { return port; }, get S() { return S; }, get excitement() { return Math.max(0, exc); } };
