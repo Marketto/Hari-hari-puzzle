@@ -7,7 +7,7 @@ const HH = load('src/core/audio.js');
 const { TRACKS, deg } = HH.music;
 
 test('brani: menu + uno per gioco', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'cards', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongRussia', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'cards', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'fm', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongRussia', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
 });
 
 for (const [name, tr] of Object.entries(TRACKS)) {
@@ -118,4 +118,19 @@ test('giochi di carte: brano da osteria (mandolino e fisarmonica) condiviso da t
   assert.equal(M.current(), 'cards');
   for (const id of ['tresette', 'rubamazzo', 'solitario']) { M.play(id, 0.3); assert.equal(M.current(), 'cards', id); }
   M.play('menu', 0);
+});
+
+test('Hari Calcio Manager: brano da stadio, coro del pubblico ed effetti (senza audio non fanno niente e non si rompono)', () => {
+  const { sfx } = HH.audio, M = HH.music;
+  assert.equal(TRACKS.fm.perc, 'stadium');
+  for (const k of ['fmWhistle', 'fmKick', 'fmGoal', 'fmSave', 'fmPost', 'fmCheer']) {
+    assert.equal(typeof sfx[k], 'function', k);
+    assert.doesNotThrow(() => sfx[k](2));
+  }
+  M.play('fm', 0.5);
+  assert.equal(M.current(), 'fm');
+  M.crowd(1);
+  assert.ok(M.crowdLevel() > 0.6, 'il coro sale subito con un gol');
+  for (let i = 0; i < 20; i++) M.crowd(0);
+  assert.ok(M.crowdLevel() < 0.05, 'e poi si calma');
 });

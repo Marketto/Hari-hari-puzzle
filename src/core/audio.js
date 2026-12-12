@@ -1,7 +1,8 @@
 /* Audio di Hari Hari Puzzle — tutto sintetizzato con WebAudio: nessun file, funziona offline.
  *
  * HH.audio.unlock()            al primo tocco (i browser bloccano l'audio prima di un gesto)
- * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong')
+ * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong', 'fm')
+ * HH.music.crowd(x)            coro del pubblico di Hari Calcio Manager (brano 'fm', percussioni 'stadium'): 0..1
  * HH.music.variant(id, alt)    il brano id suona come alt (null = di nuovo il suo): tessere siciliane e russe di Hari Mahjong
  *                              (ALIAS: brani condivisi da più giochi, es. 'cards' per tutti i giochi di carte)
  * HH.music.setIntensity(p)     0..1 = quanto manca alla soluzione; gli strumenti entrano a strati:
@@ -295,6 +296,9 @@
       mel: ['8 . 5 8 10 . 8 .', '9 . 6 9 8 . 5 .', '6 8 10 . 9 8 6 .', '5 - 7 . 9 - - .',
         '8 . 10 12 10 . 8 .', '9 . 8 6 8 . 9 10', '9 8 6 . 5 6 7 .', '8 . 5 . 8 - - .'],
     },
+    // Hari Calcio Manager: inno da stadio allegro in Fa (marimba + pluck), battimani e coro del pubblico (perc 'stadium', HH.music.crowd)
+    fm: { bpm: 128, root: 65, lead: 'marimba', arp: 'pluck', swing: 0.08, perc: 'stadium', chords: [1, 4, 5, 1, 6, 4, 5, 1], bass: 'R . F . O . F .',
+      mel: ['8 . 8 . 10 8 5 .', '6 . 8 10 11 - 10 .', '9 . 7 5 7 . 9 .', '8 - - . 5 . . .', '10 . 10 . 12 10 8 .', '11 . 10 8 6 . 8 .', '9 . 10 9 7 . 5 .', '8 . 5 . 8 - - .'] },
     // Hari Rally: corsa nel bosco, galoppo energico in Re con le sincopi (pluck + marimba), basso che spinge sulle ottave
     rally: {
       bpm: 138, root: 62, lead: 'pluck', arp: 'marimba', swing: 0.06, perc: 'pop',
@@ -397,7 +401,7 @@
   const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
   /* ---------- sequencer ---------- */
-  const M = { tr: TRACKS.menu, name: 'menu', step: 0, next: 0, level: 0.45, target: 0.45, bpmMul: 1, timer: 0 };
+  const M = { tr: TRACKS.menu, name: 'menu', step: 0, next: 0, level: 0.45, target: 0.45, bpmMul: 1, timer: 0, crowd: 0.2 };
   const stepDur = () => 60 / (M.tr.bpm * M.bpmMul) / 2;
 
   function perc(style, d, pos, t, l, sd) {
@@ -412,6 +416,13 @@
       if (pos === 0 || pos === 4) V.kick(d, t, 0.26 * l);
       V.shaker(d, t, 0.035 * l);
       if (pos === 3 || (pos === 7 && Math.random() < 0.7)) V.bubble(d, t, 0.07 * l);
+    } else if (style === 'stadium') {
+      // grancassa, battimani del pubblico sul 2 e sul 4, brusio continuo e "oh-oh" del coro che crescono con M.crowd
+      const c = M.crowd;
+      if (pos === 0 || pos === 4) V.kick(d, t, 0.26 * l);
+      if (pos === 2 || pos === 6) { noiseHit(d, t, 0.06, (0.05 + 0.1 * c) * l, 'bandpass', 1500, 1.4); noiseHit(d, t + 0.012, 0.05, (0.03 + 0.07 * c) * l, 'bandpass', 2300, 1.2); }
+      noiseHit(d, t, sd * 1.1, 0.012 + 0.05 * c * c, 'bandpass', 700 + c * 500, 0.6);
+      if (c > 0.45 && (pos === 0 || pos === 3)) { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = 750; b.Q.value = 3; b.connect(env(d, t, 0.04, 0.05 * c, t + sd * 1.6)); osc(b, 'sawtooth', mtof(deg(M.tr, M.tr.chords[(M.step >> 3) % 8] + (pos ? 4 : 0)) - 12), t, t + sd * 1.6, 8); }
     } else if (style === 'night') {
       if (pos === 0) V.kick(d, t, 0.15 * l);
       if (pos === 4) V.wood(d, t, 0.07 * l, 520);
@@ -483,6 +494,9 @@
       }
     },
     setIntensity(p) { M.target = Math.max(0, Math.min(1, p)); },
+    // coro del pubblico (brano 'fm'): 0 = brusio, 1 = stadio in festa (gol)
+    crowd(x) { M.crowd += (Math.max(0, Math.min(1, x)) - M.crowd) * (x > M.crowd ? 0.7 : 0.25); },
+    crowdLevel: () => M.crowd,
     intensity: () => M.level,
     duck(on) { ducked = on; busVolume(); },
     setOn(on) { musicOn = on; if (ac) { M.next = ac.currentTime + 0.1; busVolume(true); } },
@@ -578,6 +592,14 @@
       osc(lowpass(env(sfxBus, t, 0.01, 0.05, t + 0.22), 1400), 'sawtooth', 311, t, t + 0.22);
       osc(lowpass(env(sfxBus, t, 0.01, 0.04, t + 0.22), 1400), 'sawtooth', 392, t, t + 0.22);
     }),
+    // Hari Calcio Manager: fischio dell'arbitro (n = 1 corto, 2 doppio, 3 triplo di fine), calcio (v = forza), gol (boato + coro),
+    // parata (guantoni), palo ("clang"), applauso
+    fmWhistle: S((t, n = 1) => { for (let i = 0; i < n; i++) { const s0 = t + i * 0.28, e = s0 + (i === n - 1 && n > 1 ? 0.5 : 0.2); osc(lowpass(env(sfxBus, s0, 0.01, 0.05, e), 4200), 'sine', 2900, s0, e, 0, 3100, 0.05); osc(env(sfxBus, s0, 0.01, 0.02, e), 'square', 2950, s0, e, 30); } }),
+    fmKick: S((t, v = 0.5) => { osc(env(sfxBus, t, 0.002, 0.05 + v * 0.08, t + 0.09), 'sine', 180 + v * 60, t, t + 0.09, 0, 70, 0.08); noiseHit(sfxBus, t, 0.03, 0.02 + v * 0.03, 'bandpass', 1200, 1); }),
+    fmGoal: S((t) => { noiseHit(sfxBus, t, 1.6, 0.11, 'bandpass', 900, 0.5); noiseHit(sfxBus, t + 0.2, 1.4, 0.07, 'bandpass', 1700, 0.7); [5, 8, 10, 12].forEach((d, i) => V.bell(sfxBus, sc(d), t + 0.1 + i * 0.1, 0.25, 0.07)); }),
+    fmSave: S((t) => { noiseHit(sfxBus, t, 0.12, 0.06, 'bandpass', 600, 1.2); osc(env(sfxBus, t + 0.02, 0.002, 0.08, t + 0.12), 'sine', 140, t + 0.02, t + 0.12, 0, 90, 0.1); noiseHit(sfxBus, t + 0.1, 0.5, 0.04, 'bandpass', 1100, 0.6); }),
+    fmPost: S((t) => { [523, 1310, 2093].forEach((f, i) => osc(env(sfxBus, t, 0.001, 0.06 / (i + 1), t + 0.6), 'triangle', f, t, t + 0.6, i * 7)); noiseHit(sfxBus, t + 0.05, 0.6, 0.05, 'bandpass', 800, 0.6); }),
+    fmCheer: S((t) => { for (let i = 0; i < 9; i++) noiseHit(sfxBus, t + i * 0.07 + Math.random() * 0.03, 0.05, 0.05, 'bandpass', 1400 + Math.random() * 900, 1.3); V.bell(sfxBus, sc(8), t + 0.1, 0.2, 0.06); }),
     // Hari Metro: "din" di una stazione nuova, "pop" del passeggero arrivato, arrivo morbido del treno, avviso di affollamento
     mtDing: S((t) => { V.bell(sfxBus, sc(5), t, 0.35, 0.05); V.bell(sfxBus, sc(8), t + 0.09, 0.5, 0.045); }),
     mtPop: S((t) => osc(env(sfxBus, t, 0.003, 0.035, t + 0.08), 'sine', 880, t, t + 0.08, 0, 1320, 0.05)),

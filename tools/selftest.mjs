@@ -641,6 +641,49 @@ for (const level of [1, 4, 8, 16]) {
   }
 }
 
+// Hari Calcio Manager: mondo nuovo (16 squadre, 330 giocatori; < 10 ms), partita col motore senza disegno per 4 coppie di
+// forze (media dei gol, vittorie della più forte, ms a partita), statistica su 2000 partite e stagione intera (127 partite)
+{
+  for (const f of ['fm-gen.js', 'fm-match.js', 'fm-rules.js', 'fm-logic.js']) vm.runInThisContext(fs.readFileSync(path.join(root, 'src/games', f), 'utf8'), { filename: f });
+  const { fm: FM, fmMatch: MT, fmGen: GN } = globalThis.HH;
+  let t = performance.now();
+  for (let k = 0; k < 20; k++) GN.world(k + 1);
+  const wms = (performance.now() - t) / 20;
+  ok(wms < 10, `Hari Calcio Manager mondo nuovo: ${wms.toFixed(2)} ms`);
+  const team = (rnd, lvl, form, base) => {
+    const roles = [0, ...MT.FORM[form].map((x) => x[2])];
+    return { name: 'T', short: 'T', kit: { c1: 0, c2: 1, sh: 4, pat: 0 }, form, ment: 0, press: 1,
+      xi: roles.map((r, i) => Object.assign(GN.player(rnd, base + i, r, lvl, 25), { num: i + 1 })),
+      bench: [0, 1, 2, 3].map((r, i) => Object.assign(GN.player(rnd, base + 50 + i, r, lvl, 25), { num: 12 + i })) };
+  };
+  const duel = (la, lb, N, seed) => {
+    let g = 0, w = 0, l = 0, ms = 0;
+    for (let k = 0; k < N; k++) {
+      const r = GN.rng(seed + k), A = team(r, la, MT.FORMS[k % 7], 1), B = team(r, lb, MT.FORMS[(k * 3 + 1) % 7], 100), home = k % 2 === 0;
+      const t0 = performance.now(), res = MT.run(MT.create(home ? A : B, home ? B : A, { seed: seed * 7 + k }));
+      ms += performance.now() - t0;
+      const a = home ? res.hg : res.ag, b = home ? res.ag : res.hg;
+      g += a + b; if (a > b) w++; else if (a < b) l++;
+    }
+    return { g: g / N, w: w / N, l: l / N, ms: ms / N };
+  };
+  for (const [la, lb] of [[55, 55], [75, 75], [70, 58], [80, 50]]) {
+    const r = duel(la, lb, 150, la * 1000 + lb);
+    ok(r.g > 2 && r.g < 3.5 && (la === lb || r.w > r.l * 2), `Hari Calcio Manager partita ${la} contro ${lb}: ${r.g.toFixed(2)} gol a partita, vince la prima ${(r.w * 100).toFixed(0)}% (perde ${(r.l * 100).toFixed(0)}%), ${r.ms.toFixed(1)} ms a partita`);
+  }
+  const big = duel(64, 64, 2000, 777);
+  ok(big.g >= 2.3 && big.g <= 3.3, `Hari Calcio Manager 2000 partite alla pari: ${big.g.toFixed(2)} gol a partita, ${(big.w * 100).toFixed(0)}% / ${((1 - big.w - big.l) * 100).toFixed(0)}% / ${(big.l * 100).toFixed(0)}%`);
+  for (const seed of [1, 2, 3]) {
+    const s = FM.newCareer(seed, seed * 5 % 16);
+    t = performance.now();
+    while (s.phase === 'season') FM.play(s);
+    const ms = performance.now() - t, rows = s.res[0].concat(s.res[1]);
+    const g = rows.reduce((a, r) => a + r.hg + r.ag, 0) / rows.length;
+    const bal = s.cash - s.cash0 === s.ledger.reduce((a, x) => a + x[2], 0);
+    ok(bal && g > 2 && g < 3.4, `Hari Calcio Manager stagione intera (seme ${seed}): ${(ms / 1000).toFixed(2)} s, ${(ms / 18).toFixed(0)} ms a giornata, ${g.toFixed(2)} gol a partita, ${s.teams[s.me].name} ${s.hist[0].pos}°, bilancio ${bal ? 'coerente' : 'NON coerente'}`);
+  }
+}
+
 const L = vm.runInThisContext(fs.readFileSync(path.join(root, 'src/i18n/locales.js'), 'utf8'));
 ok(Object.keys(globalThis.HH.LOCALES).length >= 43, `Lingue: ${Object.keys(globalThis.HH.LOCALES).length}`);
 process.exit(fail ? 1 : 0);

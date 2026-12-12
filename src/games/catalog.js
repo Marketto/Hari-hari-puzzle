@@ -109,6 +109,11 @@
       rulesEn: 'A first-person adventure without violence: hungry animals are coming and Hari feeds them with snack launchers! Each animal has a favourite food; when full it yawns and falls asleep. Find the key cookies, press switches, look for secrets and feed the giant at the end to open the exit.',
       files: f('munch.css', 'munch-logic.js', 'munch-art.js', 'toon3d.js', 'munch-models.js', 'munch-render.js', 'munch-ui.js'),
       extra: f('munch-levels-a.js', 'munch-levels-b.js') },
+    // gestionale di calcio con partite dall'alto (canvas 2D): generazione in fm-gen, motore di partita in fm-match +
+    // fm-rules (palle inattive, giocatore umano), carriera in fm-logic; grafica in fm-art, fm-pitch, fm-hub, fm-ui (per ultima)
+    { id: 'fm', name: 'Hari Calcio Manager', since: '0.41.0', rules: 'r_fm',
+      rulesEn: 'Choose a club of kawaii animals and guide it for many seasons: league with promotions and relegations, cup, formation and tactics, training, market and acorn budget. Play every match as you like: instant result, watch it from above with substitutions, or play it yourself with stick and buttons!',
+      files: f('fm.css', 'fm-gen.js', 'fm-match.js', 'fm-rules.js', 'fm-logic.js', 'fm-art.js', 'fm-pitch.js', 'fm-hub.js', 'fm-ui.js') },
     { id: 'memory', name: 'Hari Memory', since: '0.15.0', rules: 'r15',
       rulesEn: 'Turn over two cards at a time and find the pairs: forest animals, nuts, berries, trees and leaves. Remember where each picture hides: fewer moves, more strawberries!',
       files: f('memory.css', 'memory-logic.js', 'memory-art.js', 'memory-ui.js') },
