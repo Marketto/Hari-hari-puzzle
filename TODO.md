@@ -7,7 +7,6 @@
 - [ ] Hari Home su telefono: fluidità del canvas (~30 fps), dimensione dei tocchi nel menu radiale e nel catalogo
 
 ## In revisione (prossima versione)
-- [ ] **Hari Calcio Manager: fuorigioco e rigori** (branch `wip/fm-rules`). Fuorigioco nel motore unico (posizione al passaggio di un compagno, punito al primo tocco, niente su rimessa laterale/dal fondo/angolo, punizione indiretta per la difesa), attaccanti sul filo e difesa che sale; bandierina del guardalinee, riga e "Fuorigioco!" di Hari, conteggio a fine partita. Rigori per i falli in area con sequenza leggibile; nel modo Gioca si tirano (levetta + Tiro o trascinamento, mirino) e si parano (tuffo ← ● →). Lotteria dei rigori della coppa guardabile e giocabile (5 + oltranza, chiusura anticipata); col risultato immediato simulata con la stessa regola. 10 chiavi nuove in 43 lingue (`fm_offside`, `fm_pen`, `fm_h_offside`, `fm_h_pen`, `fm_h_so`, `fm_pk_aim`, `fm_pk_dive`, `fm_dive`, `fm_pk_stay`, `fm_h_pkmiss`: revisione madrelingua). Da verificare su telefono vero: leggibilità della bandierina e dei pulsanti del tuffo, comodità della mira col pollice; bilanciamento dei moduli (3-5-2 e 4-5-1 più deboli)
 
 ## Prossimo
 - [ ] Multigiocatore: riprovare l'abbinamento tra due Android veri dopo la v0.40.2 (suono e QR); se fallisce ancora, provare con l'hotspot di uno dei due (isolamento dei client sul router)
@@ -46,6 +45,9 @@
 - [ ] Boba Sort: "+1 bicchiere" una volta per livello
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
+
+## Fatto (v0.42.0)
+- [x] **Hari Calcio Manager: fuorigioco e rigori**. Fuorigioco nel motore unico (posizione al passaggio di un compagno, punito al primo tocco, niente su rimessa laterale/dal fondo/angolo, punizione indiretta per la difesa), attaccanti sul filo e difesa che sale; bandierina del guardalinee, riga e "Fuorigioco!" di Hari, conteggio a fine partita. Rigori per i falli in area con sequenza leggibile; nel modo Gioca si tirano (levetta + Tiro o trascinamento, mirino) e si parano (tuffo ← ● →). Lotteria dei rigori della coppa guardabile e giocabile (5 + oltranza, chiusura anticipata); col risultato immediato simulata con la stessa regola. 10 chiavi nuove in 43 lingue (`fm_offside`, `fm_pen`, `fm_h_offside`, `fm_h_pen`, `fm_h_so`, `fm_pk_aim`, `fm_pk_dive`, `fm_dive`, `fm_pk_stay`, `fm_h_pkmiss`: revisione madrelingua). Da verificare su telefono vero: leggibilità della bandierina e dei pulsanti del tuffo, comodità della mira col pollice; bilanciamento dei moduli (3-5-2 e 4-5-1 più deboli)
 
 ## Fatto (v0.41.1)
 - [x] Home: i giochi «Nuovo!» stanno in cima all'elenco (tranne in ordine alfabetico) finché non li apri, così si vedono subito dopo l'aggiornamento
