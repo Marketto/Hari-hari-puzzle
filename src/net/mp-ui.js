@@ -50,6 +50,7 @@
       ov.className = 'mp-ov';
       ov.setAttribute('role', 'dialog');
       ov.setAttribute('aria-modal', 'true');
+      ov.setAttribute('aria-label', label('mp_title', 'Play together')); // poi, se la schermata ha un titolo, aria-labelledby (screen)
       ov.innerHTML = '<div class="mp-sheet"><div class="mp-body"></div></div>';
       const body = ov.querySelector('.mp-body');
       const host = () => D.fullscreenElement || D.webkitFullscreenElement || D.body;
@@ -82,6 +83,9 @@
         if (done) return;
         body.className = 'mp-body mp-' + cls;
         body.innerHTML = html;
+        // R22: la finestra prende il nome dal titolo della schermata; le schermate senza titolo tengono il nome generale
+        const t = body.querySelector('.mp-title');
+        if (t) { t.id = 'mpTitle'; ov.setAttribute('aria-labelledby', 'mpTitle'); } else ov.removeAttribute('aria-labelledby');
         body.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); act(b.dataset.act, b); }));
         if (wire) wire(body);
         const f = body.querySelector('.mp-btn.main, .mp-btn');

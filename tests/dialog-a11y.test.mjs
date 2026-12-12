@@ -5,9 +5,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Finestre ancora senza titolo, da sistemare su richiesta (togli la voce quando è a posto).
-const DA_SISTEMARE = new Set(['src/games/express-hud.js:75']);
-
 function files(d) {
   return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
 }
@@ -21,8 +18,10 @@ test('ogni role="dialog" ha un titolo collegato', () => {
         const tag = m[0], dove = `${f}:${i + 1}`;
         const id = /aria-labelledby="([^"]+)"/.exec(tag)?.[1];
         if (id) assert.ok(testo.includes(`id="${id}"`), `${dove}: aria-labelledby="${id}" senza l'elemento con quell'id`);
-        else if (!/aria-label="/.test(tag) && !DA_SISTEMARE.has(dove)) senza.push(dove);
+        else if (!/aria-label="/.test(tag)) senza.push(dove);
       }
+      // finestre create da JavaScript: etichetta impostata subito dopo
+      if (/setAttribute\(\s*['"]role['"]\s*,\s*['"](alert)?dialog['"]/.test(riga) && !/setAttribute\(\s*['"]aria-label(ledby)?['"]/.test(righe.slice(i, i + 4).join('\n'))) senza.push(`${f}:${i + 1}`);
     });
   }
   assert.deepEqual(senza, []);

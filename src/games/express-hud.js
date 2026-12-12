@@ -72,7 +72,7 @@
         </div>
         <div class="ex-confirm" hidden></div>
         <nav class="ex-tools" aria-label="${esc(L('ex_t_info'))}">${TOOLS.map(([id, k, lock], i) => `<button class="ex-tool" type="button" data-t="${id}" aria-pressed="false"${lock ? ' aria-disabled="true"' : ''} title="${esc(L(k))}${lock ? '' : ` (${[1, 2, 3, 0, 0, 4, 5][i]})`}">${IC[id]}${lock ? `<span class="lock">${IC.lock}</span>` : ''}<span>${esc(L(k))}</span></button>`).join('')}</nav>
-        <section class="ex-sheet" hidden role="dialog" aria-modal="false"></section>
+        <section class="ex-sheet" hidden role="dialog" aria-modal="false" aria-labelledby="exSheetT"></section>
         <div class="ex-home" hidden></div>
       </div>`;
       const q = (s) => el.querySelector(s);
@@ -252,7 +252,7 @@
     }
     function close() { const sh = X.ui.sheet; if (sh.hidden) return; sh.hidden = true; sh.innerHTML = ''; sheetKind = null; sheetArg = null; X.onSheet(null); }
     const isOpen = () => !X.ui.sheet.hidden;
-    const head = (ic, title, sub) => `<header><span class="ic">${ic}</span><div><h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button class="ex-btn soft" type="button" data-k="close" aria-label="${esc(L('er_close'))}">${IC.close}</button></header>`;
+    const head = (ic, title, sub) => `<header><span class="ic">${ic}</span><div><h3 id="exSheetT">${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button class="ex-btn soft" type="button" data-k="close" aria-label="${esc(L('er_close'))}">${IC.close}</button></header>`;
     function refresh() {
       if (!isOpen() || X.picking) return;
       const y = X.ui.sheet.scrollTop;

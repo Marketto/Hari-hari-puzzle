@@ -74,6 +74,7 @@
       v = document.createElement('div');
       v.id = 'fsVeil'; v.className = 'overlay fs-veil';
       v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true');
+      v.setAttribute('aria-label', lab('full', 'Full screen')); // R22: nome della finestra
       document.body.appendChild(v);
       v.addEventListener('click', onVeilTap);
       v.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onVeilTap(); } });
