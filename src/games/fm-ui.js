@@ -135,7 +135,7 @@
       clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 2400);
     }
     function confirmNew() {
-      confEl.innerHTML = `<div class="fm-sheet" role="dialog" aria-modal="true"><h3>${esc(L('fm_newcareer'))}</h3><p style="text-align:center">${esc(L('fm_confirm_new'))}</p>
+      confEl.innerHTML = `<div class="fm-sheet" role="dialog" aria-modal="true" aria-labelledby="fmConfT"><h3 id="fmConfT">${esc(L('fm_newcareer'))}</h3><p style="text-align:center">${esc(L('fm_confirm_new'))}</p>
         <div class="fm-big"><button class="fm-btn" data-act="cno">${esc(L('fm_no'))}</button><button class="fm-btn main" data-act="cyes">${esc(L('fm_yes'))}</button></div></div>`;
       confEl.hidden = false;
     }
@@ -359,7 +359,7 @@
           <span class="fm-role r${p.r}">${esc(L('fm_r_' + p.r))}</span>${A.face(p.sp)}<span class="fm-nm"><b>${p.num} · ${esc(p.n)}</b></span>${extra}</button>`;
         const stam = (v) => `<span class="fm-bar${v < 0.6 ? ' low' : ''}"><i style="width:${Math.round(v * 100)}%"></i></span>`;
         const chips = (k, list, cur, lab) => `<div class="fm-chips">${list.map((v) => `<button class="fm-chip${v === cur ? ' on' : ''}" data-act="${k}" data-id="${v}">${esc(lab(v))}</button>`).join('')}</div>`;
-        pov.innerHTML = `<div class="fm-sheet" dir="${DIR()}" role="dialog" aria-modal="true"><h3>${esc(L('pa_paused'))} · ${m.sc[0]}–${m.sc[1]} · ${Mt.minute(m)}'</h3>
+        pov.innerHTML = `<div class="fm-sheet" dir="${DIR()}" role="dialog" aria-modal="true" aria-labelledby="fmPauseT"><h3 id="fmPauseT">${esc(L('pa_paused'))} · ${m.sc[0]}–${m.sc[1]} · ${Mt.minute(m)}'</h3>
           <button class="fm-btn main" data-act="resume">${IC.play}<span>${esc(L('pa_tap'))}</span></button>
           <h4 style="margin:0">${esc(L('fm_subs'))} · ${left}</h4><p class="fm-sub" style="margin:0">${esc(left ? L('fm_sub_pick') : L('fm_nosubs'))}</p>
           <div class="fm-subs"><div><p class="fm-sub" style="margin:0 0 2px">${esc(L('fm_xi'))}</p>${mine.map(([p]) => prow(p, 'out', p.id, selOut === p.id, p.inj ? IC.ankle : stam(p.st))).join('')}</div>
@@ -382,7 +382,7 @@
         }).join('');
         const sayK = gf > ga || pf > pa ? 'fm_h_win1' : gf === ga && pf === pa ? 'fm_h_draw' : 'fm_h_loss1';
         const stat = (k, a, b) => `<span>${a}</span><span>${esc(L(k))}</span><span>${b}</span>`;
-        pov.innerHTML = `<div class="fm-sheet" dir="${DIR()}" role="dialog" aria-modal="true"><h3>${esc(L('fm_fulltime'))}</h3>
+        pov.innerHTML = `<div class="fm-sheet" dir="${DIR()}" role="dialog" aria-modal="true" aria-labelledby="fmEndT"><h3 id="fmEndT">${esc(L('fm_fulltime'))}</h3>
           <div class="fm-score-big">${kitSvg(T(0).kit, null, 'fm-kit big')}<span>${r.hg}–${r.ag}</span>${kitSvg(T(1).kit, null, 'fm-kit big')}</div>
           ${r.pen ? `<p class="fm-pens">${esc(L('fm_pens'))} ${r.pen[0]}–${r.pen[1]}</p>` : ''}
           <div class="fm-stats"><b>${esc(T(0).short)}</b><span></span><b>${esc(T(1).short)}</b>${stat('fm_shots', r.shots[0], r.shots[1])}
