@@ -70,17 +70,17 @@ I file `atlas-data.js`, `atlas-map.js`, `atlas-flags.js` sono generati e non si 
 | Nomi dei paesi in 43 lingue | Unicode CLDR tramite `Intl.DisplayNames` di Node | Unicode License v3 |
 | Capitali in 43 lingue | Wikidata (P36 + etichette; Malabo per la Guinea Equatoriale, Tokyo senza «都») | CC0 1.0 |
 | Confini politici | Natural Earth 1:50m via `world-atlas` 2.0 (Antartide tolta, semplificata del 50 %) | pubblico dominio |
-| Bandiere | [flag-icons](https://github.com/lipis/flag-icons) 7.8, 4:3, ridotte con svgo (id con prefisso per paese) | MIT |
+| Bandiere | [flag-icons](https://github.com/lipis/flag-icons) 7.8, 4:3, ridotte con svgo (id con prefisso per paese): per ogni bandiera la precisione più bassa che in Chromium resta uguale all'originale (stelle e stemmi non si deformano) | MIT |
 
-Pesi: dati 135 KB, mappa 206 KB, bandiere 629 KB (≈ 180 KB compressi): si scaricano solo aprendo il gioco.
+Pesi: dati 135 KB, mappa 206 KB, bandiere 1,2 MB (≈ 390 KB compressi): si scaricano solo aprendo il gioco.
 
 Rigenerare (i pacchetti non sono dipendenze del progetto):
 ```sh
 mkdir -p /tmp/geo && cd /tmp/geo
 npm pack world-atlas world-countries flag-icons && for f in *.tgz; do mkdir -p "${f%.tgz}"; tar xzf "$f" -C "${f%.tgz}"; done
-npm i svgo topojson-client topojson-simplify d3-geo
+npm i svgo topojson-client topojson-simplify d3-geo   # + Playwright (Chromium) per il confronto delle bandiere
 # capitali da Wikidata (query SPARQL): pick.json = { ISO2: [QID, etichetta inglese] }, caplabels.json = { QID: { lingua: etichetta } }
-cd - && GEO_SRC=/tmp/geo node tools/gen-atlas.mjs
+cd - && GEO_SRC=/tmp/geo node tools/gen-atlas.mjs           # solo le bandiere: aggiungi --flags (basta flag-icons + svgo)
 ```
 La prima query cerca `?paese wdt:P297 ?iso; wdt:P36 ?capitale` e si sceglie la capitale con l'etichetta inglese uguale a
 `capital[0]` di world-countries; la seconda chiede le etichette `rdfs:label` delle capitali scelte nelle 43 lingue

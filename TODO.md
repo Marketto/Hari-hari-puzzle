@@ -46,6 +46,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.43.1)
+- [x] Hari Atlas: bandiere ridotte senza deformazioni (stelle di Cina, Turchia, Vietnam…, stelle della Nuova Zelanda che sparivano): precisione dei numeri scelta per ogni bandiera confrontando il disegno in Chromium con l'originale (`tools/gen-atlas.mjs --flags`), test che lo controlla
+
 ## Fatto (v0.43.0)
 - [x] **Hari Atlas** (`atlas`): gioco di geografia a livelli con cinque prove alternate a caso (bandiera → paese, bandiere ↔ nomi, nomi sulla mappa politica, paesi ↔ capitali, bandiere sulla mappa); difficoltà crescente (paesi meno noti, più domande, risposte dello stesso continente, mappa di un continente e poi del mondo, paesi più piccoli). 195 paesi, nomi (CLDR) e capitali (Wikidata) in 43 lingue, mappa Natural Earth con zoom, bandiere flag-icons. 25 chiavi nuove in 43 lingue (`r_atlas`, `tu_atlas_*`, `at_*`: revisione madrelingua). Docs `docs/games/atlas.md`, test `tests/atlas.test.mjs`, prova `tools/atlas-e2e.mjs`. Da verificare su telefono vero: tocchi sui paesi piccoli (Europa, Caraibi), zoom con due dita, nomi lunghi nei pulsanti
 

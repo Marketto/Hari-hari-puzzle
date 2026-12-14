@@ -73,6 +73,14 @@ test('dati: 195 paesi con bandiera, nomi e capitali in tutte le lingue, mappa', 
     assert.doesNotMatch(svg, /<script|on[a-z]+=|href="http/i, code(i));
     for (const [, id] of svg.matchAll(/\bid="([^"]+)"/g)) { assert.ok(!ids.has(id), `id doppio ${id}`); ids.add(id); }
   });
+  // bandiere con figure piccole ingrandite da <use> (stelle di Cina e Nuova Zelanda): i numeri del disegno base
+  // devono avere i decimali, altrimenti arrotondati all'intero le stelle si deformano o spariscono
+  F.forEach((svg, i) => {
+    const big = [...svg.matchAll(/(?:scale\(|matrix\()(-?[\d.]+)/g)].some((m) => Math.abs(+m[1]) >= 8);
+    if (big) assert.match(svg.replace(/transform="[^"]*"/g, ''), /\d\.\d|[a-zA-Z\s,-]\.\d/, `${code(i)}: disegno arrotondato troppo`);
+  });
+  const cn = F[D.codes.indexOf('CN')];
+  assert.match(cn, /d="M-\.6\.8 0-1 \.6\.8-1-\.3h2z"/, 'stella della Cina come nell\'originale');
   // mappa: un percorso per ogni paese tranne i più piccoli (meno di un punto alla scala della mappa), riquadri dentro il mondo
   assert.deepEqual(D.codes.filter((_, i) => !MP.paths[i]), ['MH', 'MV', 'NR', 'TV', 'VA']);
   assert.ok(MP.other.length >= 30, 'territori non in gioco disegnati in grigio');
