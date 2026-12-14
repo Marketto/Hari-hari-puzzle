@@ -28,7 +28,7 @@
 - `destroy()` ferma subito RAF, timer (anche la vittoria in ritardo), sensori (`deviceorientation`/`devicemotion`),
   voce (`speechSynthesis.cancel`), WebGL e rete: nel multigiocatore chiude il link con `link.close()` (motivo `'local'`),
   come prima; l'altro telefono passa all'IA/CPU. Lo implementano fish, colors, street, rally (+ rally-net), drive, snack,
-  parade, flight, escape, life, memory, sudoku, hedgedoku, spot, sushi.
+  parade, flight, escape, life, memory, sudoku, hedgedoku, spot, sushi, atlas.
 - Il controllo `el.isConnected` (setInterval o nel ciclo) resta come rete di sicurezza per i giochi che non hanno destroy.
 - Prova: `tools/lifecycle-e2e.mjs` (Memory risolta e uscita nel ritardo; spie su Fishing e Colors).
 

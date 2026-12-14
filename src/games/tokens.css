@@ -1525,6 +1525,41 @@
 .mm-art .mm-a-card { transform-box: fill-box; transform-origin: center; }
 .mm-art .mm-a-flip { animation: mm-a-flip 3.2s ease-in-out infinite; }
 @keyframes mm-a-flip { 0%, 40%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.05); } 60%, 90% { transform: scaleX(1); } }
+/* atlas */
+:root {
+  --tint-atlas: #d8ecf7;
+  --at-line: #4a3a52; --at-text: #5b4566; --at-card: #fffaf2; --at-card-2: #f3e7d6; --at-card-line: #e2cfb4;
+  --at-btn: #ffffff; --at-btn-2: #f2e8f6; --at-btn-line: #d9c4e4; --at-sel: #ffd84a; --at-sel-2: #f0b62c;
+  --at-ok: #6cc47a; --at-ok-2: #3f9a52; --at-bad: #ff8a9a; --at-out: #e9e2ec; --at-out-text: #b3a7b9;
+  --at-heart: #ff6f9c; --at-star: #ffc93d; --at-new: #ff7fa3; --at-new-text: #ffffff; --at-track: #fff3e6;
+  
+  --at-sea: #bfe3f5; --at-sea-2: #a5d4ee; --at-land: #fbeec8; --at-land-2: #f9d9a8; --at-land-3: #cde9b0; --at-border: #9b7f6a;
+  --at-other-land: #e6e0dc; --at-grid: rgba(255, 255, 255, .55); --at-hover: #fff6dc; --at-wrongland: #ff9aa8; --at-shown: #d9d2e8;
+  --at-label: #4a3a52; --at-label-halo: #fffaf2; --at-tag: #ffffff; --at-tag-bad: #ffe1e6; --at-tag-ok: #e0f5e3;
+  
+  --at-c0: #ffc2d4; --at-c1: #bfe7c2; --at-c2: #c8d6ff; --at-c3: #ffe08a; --at-c4: #e3c6ff; --at-c5: #ffcfa6;
+  
+  --at-wood: #c98d55; --at-wood-2: #8a5530; --at-flag: #ff6f8e; --at-pin: #ffd84a; --at-hog: #c79a72; --at-hog-2: #8a5c3c;
+  --at-hat: #e9c27a; --at-shadow: rgba(74, 58, 82, .16); --at-t1: #44a96b; --at-t2: #fffaf2; --at-t3: #e5484d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tint-atlas: #24394a;
+    --at-text: #f3e3f7; --at-card: #33274a; --at-card-2: #2a2140; --at-card-line: #5e4a84; --at-line: #1f1828; --at-btn: #3d2f55; --at-btn-2: #33274a; --at-btn-line: #5e4a84; --at-out: #2a2140; --at-out-text: #7d6e96;
+    --at-track: #2a1f3d; --at-sea: #3d6a8c; --at-sea-2: #345d7c; --at-land: #e9dcc0; --at-land-2: #e2c79a; --at-other-land: #8e8796;
+    --at-border: #6b5646; --at-label: #2a1f33; --at-label-halo: #fff6ea; --at-tag: #3d2f55; --at-tag-bad: #6a2f45; --at-tag-ok: #2f5a3c;
+  }
+}
+:root[data-theme="dark"] {
+  --tint-atlas: #24394a;
+  --at-text: #f3e3f7; --at-card: #33274a; --at-card-2: #2a2140; --at-card-line: #5e4a84; --at-line: #1f1828; --at-btn: #3d2f55; --at-btn-2: #33274a; --at-btn-line: #5e4a84; --at-out: #2a2140; --at-out-text: #7d6e96;
+  --at-track: #2a1f3d; --at-sea: #3d6a8c; --at-sea-2: #345d7c; --at-land: #e9dcc0; --at-land-2: #e2c79a; --at-other-land: #8e8796;
+  --at-border: #6b5646; --at-label: #2a1f33; --at-label-halo: #fff6ea; --at-tag: #3d2f55; --at-tag-bad: #6a2f45; --at-tag-ok: #2f5a3c;
+}
+.at-art .at-a-spin { transform-box: fill-box; transform-origin: center; animation: at-a-wob 4s ease-in-out infinite; }
+.at-art .at-a-pin { transform-box: fill-box; transform-origin: 50% 100%; animation: at-a-pin 2.4s ease-in-out infinite; }
+@keyframes at-a-wob { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes at-a-pin { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(4deg); } }
 /* mahjong */
 :root {
   --tint-mahjong: #e4f1dc;

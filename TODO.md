@@ -46,6 +46,9 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.43.0)
+- [x] **Hari Atlas** (`atlas`): gioco di geografia a livelli con cinque prove alternate a caso (bandiera → paese, bandiere ↔ nomi, nomi sulla mappa politica, paesi ↔ capitali, bandiere sulla mappa); difficoltà crescente (paesi meno noti, più domande, risposte dello stesso continente, mappa di un continente e poi del mondo, paesi più piccoli). 195 paesi, nomi (CLDR) e capitali (Wikidata) in 43 lingue, mappa Natural Earth con zoom, bandiere flag-icons. 25 chiavi nuove in 43 lingue (`r_atlas`, `tu_atlas_*`, `at_*`: revisione madrelingua). Docs `docs/games/atlas.md`, test `tests/atlas.test.mjs`, prova `tools/atlas-e2e.mjs`. Da verificare su telefono vero: tocchi sui paesi piccoli (Europa, Caraibi), zoom con due dita, nomi lunghi nei pulsanti
+
 ## Fatto (v0.42.0)
 - [x] **Hari Calcio Manager: fuorigioco e rigori**. Fuorigioco nel motore unico (posizione al passaggio di un compagno, punito al primo tocco, niente su rimessa laterale/dal fondo/angolo, punizione indiretta per la difesa), attaccanti sul filo e difesa che sale; bandierina del guardalinee, riga e "Fuorigioco!" di Hari, conteggio a fine partita. Rigori per i falli in area con sequenza leggibile; nel modo Gioca si tirano (levetta + Tiro o trascinamento, mirino) e si parano (tuffo ← ● →). Lotteria dei rigori della coppa guardabile e giocabile (5 + oltranza, chiusura anticipata); col risultato immediato simulata con la stessa regola. 10 chiavi nuove in 43 lingue (`fm_offside`, `fm_pen`, `fm_h_offside`, `fm_h_pen`, `fm_h_so`, `fm_pk_aim`, `fm_pk_dive`, `fm_dive`, `fm_pk_stay`, `fm_h_pkmiss`: revisione madrelingua). Da verificare su telefono vero: leggibilità della bandierina e dei pulsanti del tuffo, comodità della mira col pollice; bilanciamento dei moduli (3-5-2 e 4-5-1 più deboli)
 

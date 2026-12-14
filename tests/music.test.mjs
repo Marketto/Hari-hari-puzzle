@@ -7,7 +7,7 @@ const HH = load('src/core/audio.js');
 const { TRACKS, deg } = HH.music;
 
 test('brani: menu + uno per gioco', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['binary', 'boba', 'cards', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'fm', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongRussia', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['atlas', 'binary', 'boba', 'cards', 'colors', 'drive', 'escape', 'express', 'fish', 'fixit', 'flight', 'fm', 'hedgedoku', 'lantern', 'life', 'mahjong', 'mahjongRussia', 'mahjongSicily', 'memory', 'menu', 'metro', 'munch', 'parade', 'pixel', 'rally', 'ropes', 'snack', 'spot', 'street', 'sudoku', 'sushi', 'yarn']);
 });
 
 for (const [name, tr] of Object.entries(TRACKS)) {

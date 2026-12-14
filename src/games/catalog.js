@@ -117,6 +117,11 @@
     { id: 'memory', name: 'Hari Memory', since: '0.15.0', rules: 'r15',
       rulesEn: 'Turn over two cards at a time and find the pairs: forest animals, nuts, berries, trees and leaves. Remember where each picture hides: fewer moves, more strawberries!',
       files: f('memory.css', 'memory-logic.js', 'memory-art.js', 'memory-ui.js') },
+    // geografia: cinque prove alternate a livelli (bandiere, nomi, capitali, mappa politica). Dati generati da tools/gen-atlas.mjs:
+    // paesi, nomi in 43 lingue e capitali (atlas-data), mappa Natural Earth (atlas-map), bandiere flag-icons (atlas-flags)
+    { id: 'atlas', name: 'Hari Atlas', since: '0.43.0', rules: 'r_atlas',
+      rulesEn: 'A trip around the world with Hari! Every level is a different geography game, chosen at random: guess the country from its flag, match flags and names, find countries on the map, match countries and capitals, put flags on the map. Levels get harder: less known countries, whole continents, then the whole world.',
+      files: f('atlas.css', 'atlas-data.js', 'atlas-map.js', 'atlas-flags.js', 'atlas-logic.js', 'atlas-ui.js') },
     // tessere disegnate dai temi condivisi di src/themes (index.js = HH.loadTheme): il Classico arriva con il gioco,
     // i temi delle regioni italiane (mazzo regionale + icone) sono file extra scaricati solo quando li si sceglie
     { id: 'mahjong', name: 'Hari Mahjong', since: '0.34.0', rules: 'r_mahjong',

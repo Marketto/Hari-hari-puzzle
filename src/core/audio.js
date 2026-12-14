@@ -1,7 +1,7 @@
 /* Audio di Hari Hari Puzzle — tutto sintetizzato con WebAudio: nessun file, funziona offline.
  *
  * HH.audio.unlock()            al primo tocco (i browser bloccano l'audio prima di un gesto)
- * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong', 'fm')
+ * HH.music.play(track, p)      'menu' | uno per gioco (stesso id: 'hedgedoku', 'boba', … 'snack', 'street', 'drive', 'rally', 'memory', 'spot', 'flight', 'sudoku', 'escape', 'life', 'colors', 'mahjong', 'fm', 'atlas')
  * HH.music.crowd(x)            coro del pubblico di Hari Calcio Manager (brano 'fm', percussioni 'stadium'): 0..1
  * HH.music.variant(id, alt)    il brano id suona come alt (null = di nuovo il suo): tessere siciliane e russe di Hari Mahjong
  *                              (ALIAS: brani condivisi da più giochi, es. 'cards' per tutti i giochi di carte)
@@ -312,6 +312,14 @@
       chords: [1, 6, 4, 5, 1, 6, 2, 1], bass: 'R . . F . R . .',
       mel: ['5 . 3 . 6 5 3 .', '5 . 3 . 6 5 3 .', '4 . 6 . 8 6 4 .', '5 - 3 . 2 - - .',
         '8 . 6 . 9 8 6 .', '8 . 6 . 9 8 6 .', '4 5 6 5 4 3 2 .', '1 . 3 . 1 - - .'],
+    },
+    // Hari Atlas: canzoncina «giramondo» in Sol, valzerino da viaggio (marimba + carillon), un tema che cambia paese
+    // ogni due battute salendo di tono come un aereo che decolla
+    atlas: {
+      bpm: 108, root: 67, lead: 'marimba', arp: 'musicbox', swing: 0.1, perc: 'pop',
+      chords: [1, 4, 5, 1, 6, 2, 5, 1], bass: 'R . F . O . F .',
+      mel: ['5 . 8 . 10 8 5 .', '6 . 8 6 4 . 3 .', '5 7 9 . 8 7 5 .', '4 - 5 . 6 - - .',
+        '8 . 10 . 12 10 8 .', '9 . 8 6 4 . 6 .', '7 . 9 8 7 5 4 .', '5 . 3 . 1 - - .'],
     },
     // Hari Spot: passeggiata tranquilla fra città e bosco, marimba curiosa che "guarda in giro" e carillon
     spot: {

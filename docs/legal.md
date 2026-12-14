@@ -64,6 +64,10 @@ un test controlla che sia aggiornato).
 | M PLUS Rounded 1c | Coji Morishita, M+ Fonts Project (Copyright 2016 The Rounded M+ Project Authors) | SIL OFL 1.1 | testo, incluso nell'app (`assets/fonts/`) |
 | Baloo Bhaijaan 2 | Ek Type (Copyright 2019 The Baloo 2 Project Authors) | SIL OFL 1.1 | arabo, incluso nell'app (`assets/fonts/`) |
 | Dati OpenStreetMap | © OpenStreetMap contributors | ODbL 1.0 | mappe reali di Hari Taxi ([osm-attribution.md](osm-attribution.md)) |
+| flag-icons 7.8 | © 2013 Panayiotis Lipiridis | MIT (`docs/licenses/flag-icons-MIT.txt`) | bandiere di Hari Atlas (`src/games/atlas-flags.js`) |
+| Natural Earth | Natural Earth | pubblico dominio | mappa politica di Hari Atlas (`src/games/atlas-map.js`) |
+| world-countries | © Mohammed Le Doze | ODbL 1.0 | elenco dei paesi e continenti di Hari Atlas (`src/games/atlas-data.js`) |
+| Wikidata · Unicode CLDR | Wikidata contributors · Unicode, Inc. | CC0 1.0 · Unicode License v3 | capitali e nomi dei paesi in 43 lingue di Hari Atlas |
 | QR Code | marchio registrato di DENSO WAVE INCORPORATED | avviso di marchio | codificatore/lettore QR del gioco in due: codice originale (MIT) |
 
 Codice scritto per l'app (nessuna libreria esterna): Reed-Solomon e modem acustico (`src/net/sonic.js`), QR
