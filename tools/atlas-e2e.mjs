@@ -2,6 +2,7 @@
 //   node tools/serve.mjs 5281 &  node tools/atlas-e2e.mjs [--port 5281] [--shots DIR]
 // - una partita per ogni prova (quiz, abbinamenti, capitali, mappa con nomi, mappa con bandiere) vinta toccando come un
 //   giocatore: risposta sbagliata (si spegne), coppia sbagliata, tocco sul mare e sul paese sbagliato (fumetto col nome);
+// - tre errori = cuori finiti, Riprova; dopo la vittoria il numero del livello si aggiorna anche nel logo;
 // - mappa: zoom con i pulsanti e con la rotellina, il paese si tocca anche dopo lo zoom; mondo intero ai livelli alti;
 // - tema scuro, telefono girato, arabo; ripresa dopo il ricaricamento della pagina; nessun errore in console.
 import fs from 'node:fs';
@@ -132,6 +133,27 @@ for (let L = 1; L <= 5; L++) {
   await sleep(300);
   await shot(page, `L${L}-start`);
   await play(page, `L${L}`);
+  await ctx.close();
+}
+// tre errori: finestra «cuori finiti», Riprova riapre lo stesso livello con i cuori pieni
+{
+  const { ctx, page } = await open({ level: 1 });
+  for (let k = 0; k < 3; k++) {
+    const ans = await page.evaluate(() => +document.querySelector('.at-big .at-flag').dataset.k);
+    const bad = await page.$(`.at-opt:not([data-o="${ans}"]):not([disabled])`);
+    if (!bad) { await page.tap(`.at-opt[data-o="${ans}"]`); await sleep(900); k--; continue; }
+    await bad.tap(); await sleep(500);
+  }
+  await sleep(1200);
+  check(await page.evaluate(() => !document.querySelector('#loseDlg').hidden), 'tre errori: cuori finiti');
+  await shot(page, 'lose');
+  await page.tap('#loseRetry'); await sleep(600);
+  check(await page.evaluate(() => document.querySelector('.at-count').textContent.startsWith('0/') && !document.querySelector('.at-opt.out')), 'Riprova: stesso livello da capo');
+  // vittoria → livello seguente: anche il numero nel logo dello schermo intero si aggiorna
+  await play(page, 'L1b');
+  await sleep(1500);
+  await page.tap('#winNext'); await sleep(800);
+  check(await page.evaluate(() => { const x = document.querySelector('#gFsMenu .fs-lv'); return !x || x.textContent.trim() === '2'; }), 'numero del livello aggiornato dopo la vittoria');
   await ctx.close();
 }
 // livelli alti: mondo intero, tema scuro, telefono girato, arabo

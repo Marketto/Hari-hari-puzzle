@@ -46,6 +46,10 @@
 - [ ] Impostazioni: tema chiaro/scuro/sistema, vibrazione, azzera progressi
 - [ ] Revisione madrelingua: mt, ga, cy, lb, eu, is (in particolare i nomi di attrezzi/guasti di Fix-It House)
 
+## Fatto (v0.43.2)
+- [x] Hari Atlas: 3 cuori, ogni errore ne costa uno e al terzo si ricomincia il livello (prima si vinceva sempre); fragoline 3/2/1 con 0/1/2 errori; tolto l'aiuto di Hari dopo 3 tocchi sbagliati sulla mappa (`at_reveal`), `tu_atlas_4` aggiornata in 43 lingue. Salvataggi della 0.43.0 ripresi con i cuori pieni
+- [x] Schermo intero: il numero del livello nel logo si aggiorna dopo «Livello seguente» (restava quello di apertura, in tutti i giochi)
+
 ## Fatto (v0.43.1)
 - [x] Hari Atlas: bandiere ridotte senza deformazioni (stelle di Cina, Turchia, Vietnam…, stelle della Nuova Zelanda che sparivano): precisione dei numeri scelta per ogni bandiera confrontando il disegno in Chromium con l'originale (`tools/gen-atlas.mjs --flags`), test che lo controlla
 

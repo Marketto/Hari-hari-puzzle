@@ -1,8 +1,8 @@
 # Hari Atlas
 
-Gioco di geografia a livelli: ogni livello è una di **cinque prove**, alternate a caso. Niente sconfitta: gli errori
-tolgono fragoline. Pensato per imparare: una risposta sbagliata si spegne e si riprova, un tocco sbagliato sulla mappa
-mostra il nome del paese toccato, dopo 3 tocchi sbagliati Hari mostra dove si trova il paese.
+Gioco di geografia a livelli: ogni livello è una di **cinque prove**, alternate a caso. **3 cuori**: ogni errore ne
+costa uno, al terzo si ricomincia il livello (stesse domande). Pensato anche per imparare: una risposta sbagliata si
+spegne e si riprova, un tocco sbagliato sulla mappa mostra il nome del paese toccato.
 
 File: `src/games/atlas-logic.js` (logica pura, `HH.atlas`) · `src/games/atlas-ui.js` · `src/games/atlas.css` (token `--at-*`,
 tinta card `--tint-atlas`) · dati generati `atlas-data.js` (`HH.atlasData`), `atlas-map.js` (`HH.atlasMap`),
@@ -54,11 +54,11 @@ Un gradino ogni 3 livelli (dal 16 in poi resta il 6).
 - Zoom con due dita, rotellina o pulsanti + − ⟲ (fino a 8×), trascinamento per spostarsi; la vista non esce dal
   riquadro di partenza.
 - Un tocco sul mare accanto a un paese piccolo vale per quel paese (entro il 3,5 % della vista).
-- Paesi trovati colorati (6 colori pastello) con il nome scritto sopra; paesi mostrati da Hari in lilla.
+- Paesi trovati colorati (6 colori pastello) con il nome scritto sopra.
 
 ## Fragoline e tempo
-`n` = domande / coppie / paesi della prova, errori = risposte, coppie o tocchi sbagliati.
-3 fragoline con errori ≤ ⌈0,2 n⌉, 2 con errori ≤ ⌈0,75 n⌉, altrimenti 1. Tempo di riferimento: `n` × 6 s (quiz),
+Errori = risposte, coppie o tocchi sbagliati (il tocco sul mare conta). 3 fragoline senza errori, 2 con un errore,
+1 con due; al terzo errore i cuori sono finiti e il livello si ripete. `n` = domande / coppie / paesi della prova. Tempo di riferimento: `n` × 6 s (quiz),
 7 s (bandiere), 9 s (capitali e mappa con nomi), 11 s (mappa con bandiere), × 1,3 dal gradino 5.
 
 ## Dati (`node tools/gen-atlas.mjs`)

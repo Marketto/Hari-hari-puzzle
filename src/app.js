@@ -486,6 +486,9 @@
     $('#winNext').onclick = () => {
       $('#winDlg').hidden = true;
       $('#gLevel').textContent = `${t('level')} ${P.get(slot(g)).level}`;
+      // anche il numero nel logo dello schermo intero (restava quello del livello con cui si era aperto il gioco)
+      const fsLv = $('#gFsMenu .fs-lv');
+      if (fsLv) fsLv.textContent = P.get(slot(g)).level;
       HH.music.duck(false);
       S.inst.fresh();
       setTimeout(() => say('start', true), 500);

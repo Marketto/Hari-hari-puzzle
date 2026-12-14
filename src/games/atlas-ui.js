@@ -7,6 +7,7 @@
  *   mapflag  come map, ma in alto c'è la bandiera
  * Mappa: pizzico o rotellina per lo zoom, trascinamento per spostarsi, pulsanti + − e ⟲. Un tocco sul mare vicino a un
  * paese piccolo vale come tocco sul paese più vicino. Un tocco sbagliato mostra il nome del paese toccato (si impara).
+ * 3 cuori: ogni errore ne costa uno (ctx.mistake), senza cuori l'app propone di ricominciare il livello.
  * Nomi dei paesi (CLDR) e capitali (Wikidata) nella lingua dell'app, dai dati generati (atlas-data.js); niente
  * stringhe fisse: i testi dell'interfaccia passano da HH.i18n.t.
  */
@@ -19,7 +20,7 @@
   const EN = {
     at_quiz: 'Which country has this flag?', at_pairs: 'Match each flag with its country', at_caps: 'Match each country with its capital',
     at_map: 'Find it on the map', at_mapflag: 'Whose flag is this? Find it on the map', at_wrong: 'That is {c}!', at_sea: 'That is the sea!',
-    at_reveal: 'Here it is!', at_zoom_in: 'Zoom in', at_zoom_out: 'Zoom out', at_zoom_reset: 'Whole map', at_zoom_tip: 'Pinch or use + to zoom in',
+    at_zoom_in: 'Zoom in', at_zoom_out: 'Zoom out', at_zoom_reset: 'Whole map', at_zoom_tip: 'Pinch or use + to zoom in',
     at_flag: 'Flag', at_new: 'New!', at_c_eu: 'Europe', at_c_af: 'Africa', at_c_as: 'Asia', at_c_na: 'North and Central America',
     at_c_sa: 'South America', at_c_oc: 'Oceania', at_c_world: 'World',
   };
@@ -74,7 +75,7 @@
     { key: 'tu_atlas_3', en: 'Matching games: tap a flag (or a country), then its partner in the other column.',
       art: () => `<svg viewBox="0 0 120 90" class="at-tu" aria-hidden="true">${tFlag(10, 10, 28, 'var(--at-t1)', 'var(--at-t2)', 'var(--at-t3)')}${tFlag(10, 50, 28, 'var(--at-t3)', 'var(--at-t2)', 'var(--at-t1)')}
         ${tBtn(66, 14, 46)}${tBtn(66, 56, 46)}<path class="at-tu-link" d="M40 20C54 20 52 62 64 62" fill="none" stroke="var(--at-ok)" stroke-width="3" stroke-linecap="round"/></svg>` },
-    { key: 'tu_atlas_4', en: 'Map games: tap the country on the map. Pinch or use + to zoom. After 3 misses Hari shows you where it is.',
+    { key: 'tu_atlas_4', en: 'Map games: tap the country on the map. Pinch or use + to zoom. Careful: every mistake costs a heart!',
       art: () => `<svg viewBox="0 0 120 90" class="at-tu" aria-hidden="true"><rect x="6" y="8" width="108" height="74" rx="8" fill="var(--at-sea)" stroke="var(--at-line)" stroke-width="1.6"/>
         <path d="M18 24l20-6 14 8-4 14-18 4-12-8z" fill="var(--at-land)" stroke="var(--at-line)" stroke-width="1.4"/><path class="at-tu-hit" d="M52 26l22-4 18 10-6 16-22 2-16-10z" fill="var(--at-land-2)" stroke="var(--at-line)" stroke-width="1.4"/>
         <path d="M30 48l18 2 8 16-14 10-16-6z" fill="var(--at-land)" stroke="var(--at-line)" stroke-width="1.4"/>${HH.tutHand ? HH.tutHand(72, 40) : ''}</svg>` },
@@ -154,10 +155,9 @@
       const r = A.answer(s, i);
       if (r.type === 'invalid') return;
       if (r.type === 'wrong') {
-        ctx.sfx.mark();
         btn.classList.add('out', 'shake'); btn.disabled = true;
-        ctx.react('oops');
         ctx.changed();
+        ctx.mistake(r.left);
         return;
       }
       btn.classList.add('ok');
@@ -203,10 +203,9 @@
         return;
       }
       paintPairs();
-      ctx.sfx.mark();
       [find('L', r.l), find('R', r.r)].forEach((b) => retrigger(b, 'shake'));
-      ctx.react('oops');
       ctx.changed();
+      ctx.mistake(r.left);
     }
 
     /* ----- mappa ----- */
@@ -241,8 +240,8 @@
       if (t === null) ask.innerHTML = '';
       else ask.innerHTML = s.mode === 'mapflag' ? flag(t, 'at-flag-ask') : `<span class="at-name">${esc(name(t))}</span>`;
       if (t !== null) retrigger(ask, 'in');
-      el.querySelectorAll('.at-land path.f, .at-land path.sh').forEach((p) => p.classList.remove('f', 'sh', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5'));
-      s.found.forEach((i, k) => { const p = pathEl(i); if (p) p.classList.add(s.shown.includes(i) ? 'sh' : 'f', 'c' + (k % 6)); });
+      el.querySelectorAll('.at-land path.f').forEach((p) => p.classList.remove('f', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5'));
+      s.found.forEach((i, k) => { const p = pathEl(i); if (p) p.classList.add('f', 'c' + (k % 6)); });
       labels();
     }
     // nomi dei paesi trovati, al centro del loro pezzo principale (dimensione in proporzione allo zoom)
@@ -346,7 +345,7 @@
       return best;
     }
     function tapCountry(i, cx, cy) {
-      if (won || busy) return;
+      if (won || busy || A.isLost(s)) return;
       const r = A.tapMap(s, i);
       if (r.type === 'invalid') { if (i >= 0) tag(name(i), cx, cy, 'ok'); return; }
       if (r.type === 'hit') {
@@ -361,25 +360,11 @@
         if (r.solved) celebrate();
         return;
       }
-      ctx.sfx.mark();
-      ctx.react('oops');
       if (i >= 0) { const p = pathEl(i); if (p) retrigger(p, 'bad'); }
       tag(i >= 0 ? L('at_wrong').replace('{c}', name(i)) : L('at_sea'), cx, cy, 'bad');
       retrigger(el.querySelector('.at-ask'), 'shake');
-      if (r.type === 'reveal') {
-        // Hari mostra dov'era: la mappa torna intera e il paese lampeggia
-        busy = true;
-        setVB(map.home);
-        const p = pathEl(r.t);
-        later(() => {
-          if (p) retrigger(p, 'blink');
-          const b = HH.atlasMap.boxes[r.t];
-          tagAt(L('at_reveal') + ' ' + name(r.t), b[4], b[5], 'reveal');
-          ctx.sfx.lightOn();
-        }, 300);
-        later(() => { busy = false; paintMap(); bar(); if (r.solved) celebrate(); }, 1500);
-      }
       ctx.changed();
+      ctx.mistake(r.left);
     }
     // fumetto con il nome del paese toccato, vicino al dito
     function tag(text, cx, cy, kind) {
@@ -394,12 +379,6 @@
       retrigger(t, 'in');
       clearTimeout(map.tagT);
       map.tagT = later(() => { t.hidden = true; }, 1400);
-    }
-    function tagAt(text, x, y, kind) {
-      const svg = el.querySelector('.at-svg'), m = svg.getScreenCTM();
-      if (!m) return;
-      const p = new DOMPoint(x, y).matrixTransform(m);
-      tag(text, p.x, p.y, kind);
     }
 
     /* ---------- effetti ---------- */
@@ -459,7 +438,7 @@
   }
 
   HH.games.push({
-    id: 'atlas', name: 'Hari Atlas', rules: 'r_atlas', art, create, tutorial,
+    id: 'atlas', name: 'Hari Atlas', rules: 'r_atlas', art, create, tutorial, lives: HH.atlas ? HH.atlas.LIVES : 3,
     rulesEn: 'A trip around the world with Hari! Every level is a different geography game, chosen at random: guess the country from its flag, match flags and names, find countries on the map, match countries and capitals, put flags on the map. Levels get harder: less known countries, whole continents, then the whole world.',
     rate: (s) => HH.atlas.rate(s),
     parTime: (s) => HH.atlas.parTime(s),

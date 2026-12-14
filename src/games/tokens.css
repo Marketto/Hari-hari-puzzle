@@ -1534,7 +1534,7 @@
   --at-heart: #ff6f9c; --at-star: #ffc93d; --at-new: #ff7fa3; --at-new-text: #ffffff; --at-track: #fff3e6;
   
   --at-sea: #bfe3f5; --at-sea-2: #a5d4ee; --at-land: #fbeec8; --at-land-2: #f9d9a8; --at-land-3: #cde9b0; --at-border: #9b7f6a;
-  --at-other-land: #e6e0dc; --at-grid: rgba(255, 255, 255, .55); --at-hover: #fff6dc; --at-wrongland: #ff9aa8; --at-shown: #d9d2e8;
+  --at-other-land: #e6e0dc; --at-grid: rgba(255, 255, 255, .55); --at-hover: #fff6dc; --at-wrongland: #ff9aa8;
   --at-label: #4a3a52; --at-label-halo: #fffaf2; --at-tag: #ffffff; --at-tag-bad: #ffe1e6; --at-tag-ok: #e0f5e3;
   
   --at-c0: #ffc2d4; --at-c1: #bfe7c2; --at-c2: #c8d6ff; --at-c3: #ffe08a; --at-c4: #e3c6ff; --at-c5: #ffcfa6;

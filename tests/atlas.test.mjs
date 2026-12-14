@@ -19,20 +19,21 @@ const TWINS = [['TD', 'RO'], ['ID', 'MC'], ['NL', 'LU'], ['ML', 'GN'], ['SN', 'M
 const twins = (codes) => TWINS.some(([a, b]) => codes.includes(a) && codes.includes(b));
 // alcuni paesi e il loro continente di gioco
 const CONT = { IT: 'eu', FR: 'eu', NO: 'eu', RU: 'eu', EG: 'af', KE: 'af', ZA: 'af', CN: 'as', JP: 'as', TR: 'as', US: 'na', MX: 'na', CU: 'na', BR: 'sa', AR: 'sa', AU: 'oc', FJ: 'oc' };
-// bot: legge la domanda e risponde giusto (wrong = quante risposte sbagliate dare prima di quella giusta)
+// bot: legge la domanda e risponde giusto; con wrong > 0 sbaglia a caso al massimo `wrong` volte
 function solve(s, rnd, wrong = 0) {
   let guard = 0;
-  while (!A.isSolved(s)) {
+  while (!A.isSolved(s) && !A.isLost(s)) {
     assert.ok(guard++ < 500, 'il bot non finisce');
+    const may = s.mistakes < wrong;
     if (s.q) {
       const q = s.q[s.at];
       const bad = q.opts.filter((o) => o !== q.a && !s.out.includes(o));
-      if (wrong && bad.length && rnd() < 0.5) { assert.equal(A.answer(s, bad[0]).type, 'wrong'); continue; }
+      if (may && bad.length && rnd() < 0.5) { assert.equal(A.answer(s, bad[0]).type, 'wrong'); continue; }
       assert.equal(A.answer(s, q.a).type, 'right');
     } else if (s.left) {
       const k = s.left.find((x) => !s.matched.includes(x));
       const other = s.right.find((x) => x !== k && !s.matched.includes(x));
-      if (wrong && other !== undefined && rnd() < 0.5) {
+      if (may && other !== undefined && rnd() < 0.5) {
         assert.equal(A.pick(s, 'L', k).type, 'select');
         assert.equal(A.pick(s, 'R', other).type, 'miss');
         continue;
@@ -41,7 +42,7 @@ function solve(s, rnd, wrong = 0) {
       assert.equal(A.pick(s, 'L', k).type, 'match');
     } else {
       const t = s.targets[s.at];
-      if (wrong && rnd() < 0.5) { const r = A.tapMap(s, -1); assert.ok(['miss', 'reveal'].includes(r.type)); continue; }
+      if (may && rnd() < 0.5) { assert.equal(A.tapMap(s, -1).type, 'miss'); continue; }
       assert.equal(A.tapMap(s, t).type, 'hit');
     }
   }
@@ -193,14 +194,14 @@ test('mappe: paesi da trovare nella vista, abbastanza grandi, del continente giu
   }
 });
 
-test('regole: errori, mosse non valide, aiuto di Hari sulla mappa dopo 3 tocchi sbagliati', () => {
+test('regole: errori, mosse non valide, 3 cuori', () => {
   // quiz
   let s = A.newGame(LEVELS.find((L) => A.modeFor(L) === 'quiz'), 5);
   const q = s.q[0], bad = q.opts.find((o) => o !== q.a);
   assert.equal(A.answer(s, bad).type, 'wrong');
   assert.equal(A.answer(s, bad).type, 'invalid', 'risposta già scartata');
   assert.equal(A.answer(s, -1).type, 'invalid');
-  assert.equal(s.errors, 1);
+  assert.equal(s.mistakes, 1);
   assert.equal(A.answer(s, q.a).type, 'right');
   assert.equal(s.at, 1);
   assert.deepEqual(s.out, []);
@@ -211,28 +212,45 @@ test('regole: errori, mosse non valide, aiuto di Hari sulla mappa dopo 3 tocchi 
   assert.equal(A.pick(s, 'L', a).type, 'select');
   assert.equal(A.pick(s, 'L', b).type, 'select', 'stesso lato: cambia selezione');
   assert.deepEqual(s.sel, { side: 'L', k: b });
-  assert.deepEqual(A.pick(s, 'R', a), { type: 'miss', l: b, r: a });
+  assert.deepEqual(A.pick(s, 'R', a), { type: 'miss', l: b, r: a, left: 2, lost: false });
   assert.equal(A.pick(s, 'R', a).type, 'select');
   assert.equal(A.pick(s, 'L', a).type, 'match');
   assert.equal(A.pick(s, 'L', a).type, 'invalid', 'coppia già fatta');
-  assert.equal(s.errors, 1);
-  // mappa
+  assert.equal(s.mistakes, 1);
+  // mappa: 3 cuori, al terzo errore la partita è persa e non si può più toccare
   const Lm = LEVELS.find((L) => A.modeFor(L) === 'map');
   s = A.newGame(Lm, 7);
   const t = s.targets[0], other = s.targets[1];
-  assert.equal(A.tapMap(s, -1).type, 'miss');
-  assert.equal(A.tapMap(s, other).type, 'miss');
-  const r = A.tapMap(s, other);
-  assert.equal(r.type, 'reveal');
-  assert.equal(r.t, t);
-  assert.deepEqual(s.shown, [t]);
-  assert.equal(s.at, 1);
-  assert.equal(s.errors, 3);
-  assert.equal(A.tapMap(s, t).type, 'invalid', 'paese già mostrato');
-  assert.equal(A.tapMap(s, other).type, 'hit');
+  assert.equal(A.LIVES, 3);
+  assert.deepEqual(A.tapMap(s, -1), { type: 'miss', i: -1, t, left: 2, lost: false });
+  assert.equal(A.tapMap(s, t).type, 'hit');
+  assert.equal(A.tapMap(s, t).type, 'invalid', 'paese già trovato');
+  assert.equal(A.tapMap(s, t).type, 'invalid');
+  assert.equal(A.tapMap(s, s.targets[0]).type, 'invalid');
+  assert.deepEqual(A.tapMap(s, -1), { type: 'miss', i: -1, t: other, left: 1, lost: false });
+  assert.equal(A.isLost(s), false);
+  const r = A.tapMap(s, s.targets[2]);
+  assert.equal(r.type, 'miss');
+  assert.equal(r.left, 0);
+  assert.equal(r.lost, true);
+  assert.equal(A.isLost(s), true);
+  assert.equal(A.tapMap(s, other).type, 'invalid', 'senza cuori non si gioca più');
+  assert.equal(A.isSolved(s), false);
+  // anche quiz e abbinamenti si fermano a 3 errori
+  const sq = A.newGame(LEVELS.find((L) => A.modeFor(L) === 'quiz'), 9);
+  for (let k = 0; k < 3; k++) {
+    const qq = sq.q[sq.at], wrongOpt = qq.opts.find((o) => o !== qq.a && !sq.out.includes(o));
+    if (wrongOpt === undefined) { A.answer(sq, qq.a); k--; continue; }
+    assert.equal(A.answer(sq, wrongOpt).lost, k === 2);
+  }
+  assert.ok(A.isLost(sq));
+  assert.equal(A.answer(sq, sq.q[sq.at].a).type, 'invalid');
+  const sp = A.newGame(LEVELS.find((L) => A.modeFor(L) === 'pairs'), 9);
+  for (let k = 0; k < 3; k++) { A.pick(sp, 'L', sp.left[0]); assert.equal(A.pick(sp, 'R', sp.left[1]).lost, k === 2); }
+  assert.equal(A.pick(sp, 'L', sp.left[0]).type, 'invalid');
 });
 
-test('bot: ogni livello si risolve; senza errori 3 fragoline, con tanti errori meno', () => {
+test('bot: ogni livello si risolve; 3 fragoline senza errori, 2 con uno, 1 con due', () => {
   let rs = 1;
   const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
   for (const L of LEVELS) {
@@ -241,21 +259,19 @@ test('bot: ogni livello si risolve; senza errori 3 fragoline, con tanti errori m
       assert.equal(A.isSolved(s), false, 'mai già risolto');
       assert.equal(A.progress(s), 0);
       solve(s, rnd);
-      assert.equal(s.errors, 0);
+      assert.equal(s.mistakes, 0);
       assert.equal(A.rate(s), 3);
       assert.equal(A.progress(s), 1);
       assert.equal(A.current(s), null);
       const s2 = A.newGame(L, L * 1009 + k);
-      solve(s2, rnd, 1);
-      assert.ok(A.isSolved(s2));
-      assert.ok(A.rate(s2) <= 3 && A.rate(s2) >= 1);
+      solve(s2, rnd, 2);
+      assert.ok(A.isSolved(s2), 'con 2 errori si vince ancora');
+      assert.equal(A.rate(s2), 3 - s2.mistakes);
       assert.ok(A.parTime(s2) > 0);
     }
   }
-  const s = A.newGame(1, 1), th = A.thresholds(s);
-  s.errors = th.three; assert.equal(A.rate(s), 3);
-  s.errors = th.three + 1; assert.equal(A.rate(s), 2);
-  s.errors = th.two + 1; assert.equal(A.rate(s), 1);
+  const s = A.newGame(1, 1);
+  [3, 2, 1].forEach((st, m) => { s.mistakes = m; assert.equal(A.rate(s), st); });
 });
 
 test('determinismo e ripresa da JSON', () => {
@@ -267,7 +283,13 @@ test('determinismo e ripresa da JSON', () => {
     if (c.q) { A.answer(c, c.q[0].a); assert.ok(A.validate(JSON.parse(JSON.stringify(c)))); }
   }
   assert.equal(A.validate(null), false);
-  assert.equal(A.validate({ v: 1, mode: 'quiz', seed: 1, errors: 0, q: [] }), false);
+  assert.equal(A.validate({ v: 1, mode: 'quiz', seed: 1, mistakes: 0, q: [] }), false);
+  // salvataggio della 0.43.0 (errors, tries, shown): valido, si riparte con i cuori pieni
+  const old = A.newGame(LEVELS.find((L) => A.modeFor(L) === 'map'), 3);
+  Object.assign(old, { errors: 5, tries: 1, shown: [] }); delete old.mistakes;
+  assert.ok(A.validate(old));
+  assert.equal(old.mistakes, 0);
+  assert.equal(old.errors, undefined);
   const s = A.newGame(LEVELS.find((L) => A.modeFor(L) === 'pairs'), 1);
   assert.equal(A.validate({ ...s, right: [...s.right.slice(1), 9999] }), false);
   const m = A.newGame(LEVELS.find((L) => A.modeFor(L) === 'map'), 1);

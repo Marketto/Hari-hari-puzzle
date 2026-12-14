@@ -10,7 +10,7 @@
   --at-heart: #ff6f9c; --at-star: #ffc93d; --at-new: #ff7fa3; --at-new-text: #ffffff; --at-track: #fff3e6;
   /* mappa */
   --at-sea: #bfe3f5; --at-sea-2: #a5d4ee; --at-land: #fbeec8; --at-land-2: #f9d9a8; --at-land-3: #cde9b0; --at-border: #9b7f6a;
-  --at-other-land: #e6e0dc; --at-grid: rgba(255, 255, 255, .55); --at-hover: #fff6dc; --at-wrongland: #ff9aa8; --at-shown: #d9d2e8;
+  --at-other-land: #e6e0dc; --at-grid: rgba(255, 255, 255, .55); --at-hover: #fff6dc; --at-wrongland: #ff9aa8;
   --at-label: #4a3a52; --at-label-halo: #fffaf2; --at-tag: #ffffff; --at-tag-bad: #ffe1e6; --at-tag-ok: #e0f5e3;
   /* colori delle coppie e dei paesi trovati */
   --at-c0: #ffc2d4; --at-c1: #bfe7c2; --at-c2: #c8d6ff; --at-c3: #ffe08a; --at-c4: #e3c6ff; --at-c5: #ffcfa6;
@@ -103,18 +103,16 @@
 .at-other path { fill: var(--at-other-land); stroke: var(--at-border); stroke-linejoin: round; }
 .at-land path { fill: var(--at-land); stroke: var(--at-border); stroke-linejoin: round; transition: fill .25s; }
 @media (hover: hover) { .at-land path:hover { fill: var(--at-hover); } }
-.at-land path.f, .at-land path.sh { stroke: var(--at-line); }
+.at-land path.f { stroke: var(--at-line); }
 .at-land path.f.c0 { fill: var(--at-c0); } .at-land path.f.c1 { fill: var(--at-c1); } .at-land path.f.c2 { fill: var(--at-c2); }
 .at-land path.f.c3 { fill: var(--at-c3); } .at-land path.f.c4 { fill: var(--at-c4); } .at-land path.f.c5 { fill: var(--at-c5); }
-.at-land path.sh { fill: var(--at-shown); }
 .at-land path.bad { animation: at-bad .7s ease-out; }
-.at-land path.blink { animation: at-blink .35s ease-in-out 4; }
 .at-land path.pop { animation: at-glow .6s ease-out; }
 .at-labels text { fill: var(--at-label); stroke: var(--at-label-halo); paint-order: stroke; font-family: var(--font-display); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
 .at-tag { position: absolute; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 12px; font-weight: 800; font-size: 13px; white-space: nowrap;
   background: var(--at-tag); color: var(--at-text); box-shadow: 0 0 0 2px var(--at-line), 0 3px 0 var(--at-shadow); pointer-events: none; z-index: 2; }
 .at-tag.bad { background: var(--at-tag-bad); }
-.at-tag.ok, .at-tag.reveal { background: var(--at-tag-ok); }
+.at-tag.ok { background: var(--at-tag-ok); }
 .at-tag.in { animation: at-in .35s cubic-bezier(.3, 1.5, .5, 1); }
 .at-zoom { position: absolute; inset-inline-end: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
 .at-zoom button { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; font: inherit; font-weight: 800; font-size: 20px; line-height: 1;
@@ -130,7 +128,6 @@
 @keyframes at-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-6px) scale(1.03); } }
 @keyframes at-in { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes at-bad { 0%, 40% { fill: var(--at-wrongland); } 100% { fill: var(--at-land); } }
-@keyframes at-blink { 0%, 100% { fill: var(--at-shown); } 50% { fill: var(--at-sel); } }
 @keyframes at-glow { 0% { fill: var(--at-sel); } 100% { } }
 
 /* ---------- illustrazione della card e tutorial ---------- */
@@ -156,7 +153,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .at-fill, .at-land path { transition: none; }
-  .at-big.in .at-flag, .at-opt.shake, .at-it.shake, .at-it.pop, .at-ask.in > *, .at-ask.shake > *, .at-land path.bad, .at-land path.blink, .at-land path.pop,
+  .at-big.in .at-flag, .at-opt.shake, .at-it.shake, .at-it.pop, .at-ask.in > *, .at-ask.shake > *, .at-land path.bad, .at-land path.pop,
   .at-tag.in, .at-wrap.solved .at-body, .at-art .at-a-spin, .at-art .at-a-pin, .at-tu .at-tu-off, .at-tu .at-tu-ok, .at-tu .at-tu-hit, .at-tu .at-tu-link { animation: none; }
   .at-burst { display: none; }
 }
